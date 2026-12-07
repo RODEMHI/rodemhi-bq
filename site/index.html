@@ -138,12 +138,12 @@ const MAIN=['beg','mid','adv','all','study'];
 const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
 const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
 const NEXT={beg:'mid',mid:'adv',adv:'all'};
-// 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 90% 이상이면 다음 단계가 열림 (기기별 기억)
+// 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 70% 이상이면 다음 단계가 열림 (기기별 기억)
 const GATE={mid:'beg',adv:'mid'};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const hist=()=>{const h=LS.get('bq-hist',{});return h&&typeof h==='object'?h:{}};
 const recent=m=>{const a=(Array.isArray(hist()[m])?hist()[m]:[]).filter(Number.isFinite);const r=a.slice(-3);return{n:a.length,avg:r.length?Math.round(r.reduce((x,y)=>x+y,0)/r.length):null}};
-const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=90};
+const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=70};
 const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(u&&u[m])||passed(GATE[m])};
 const myBQ=()=>{const v=LS.get('bq-my',null);return v&&Number.isFinite(+v.score)?v:null};
 const bqTag=()=>{const v=myBQ();return v?' <span class="bqtag">BQ '+esc(Math.round(+v.score))+'</span>':''};
@@ -162,7 +162,7 @@ const toBQ=t=>Math.round(Math.min(160,Math.max(40,100+15*t)));
 const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
 const topPct=t=>Math.max(0.1,(1-0.5*(1+erf(t/Math.SQRT2)))*100);
 const grade=q=>q>=130?'말씀의 달인':q>=115?'지혜의 단계':q>=100?'충실한 단계':q>=85?'성장 단계':'새싹 단계';
-const badge=p=>p>=90?'완벽 통과':p>=80?'통과':p>=60?'조금만 더':'다시 도전';
+const badge=p=>p>=90?'완벽 통과':p>=70?'통과':p>=50?'조금만 더':'다시 도전';
 
 // 고정 문제지: 난이도별 4문항씩 20문항, 누구에게나 같은 문제·같은 순서·같은 보기 순서
 function initBank(items){
@@ -236,10 +236,10 @@ function modeScreen(){
     dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
     $('back').onclick=renameScreen;$('go').onclick=begin;settleNow();return;
   }
-  say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
+  say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 70% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
   if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
-  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 90%</small>';if(k==='all'||k==='study')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
+  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 70%</small>';if(k==='all'||k==='study')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
   const books=[...new Set(BANK.map(b=>b.book).filter(Boolean))].map(bk=>[bk,BANK.filter(b=>b.book===bk).length]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
   if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
   dock.innerHTML=nickbar+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'</div>'
@@ -345,7 +345,7 @@ function finish(){
     const r=recent(S.mode);
     if(GATE[nx]&&passed(S.mode)){const u=LS.get('bq-open',{})||{};u[nx]=true;LS.set('bq-open',u)}
     if(GATE[nx]&&!before&&isOpen(nx))say('축하합니다! '+MODES[nx].label+' 단계가 열렸어요. ('+M.label+' '+r.n+'회 도전, 최근 3회 평균 '+r.avg+'%)','host ok');
-    else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 90% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
+    else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 70% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
     else say(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':MODES[nx].label+' 단계에 도전해 보세요.')}
   const wrongs=S.resp.map((r,i)=>[r,i]).filter(([r])=>!r.ok),wrong=wrongs.length;
   const box=say('<b>결과</b> · 전체 '+run.n+'문항 중 <b>정답 '+s.right+'</b> · <b>오답 '+wrong+'</b>'+(wrong?'<br><span class="note">틀린 문제만 아래에 정답과 함께 보여 드려요.</span>':'<br>모두 맞히셨습니다!'),wrong?'host':'host ok');
