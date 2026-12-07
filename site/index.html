@@ -47,6 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wineSoft);font-size:13px;font-weight:700;margin-right:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 .lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
+.nickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--wineSoft);border-radius:10px;padding:6px 6px 6px 14px}.nickbar button{min-height:40px;font-size:14px}.gnick{display:block;color:var(--hi);font-weight:700}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .modes button{display:grid;gap:2px;text-align:center}.modes small.lock{color:var(--bad)}.modes small{font-size:13px;color:var(--mute)}
 .pick button[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);font-weight:700}
@@ -97,6 +98,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
   <aside id="side" hidden>
     <div class="gauge">
+      <small id="gNick" class="gnick"></small>
       <small id="gLabel">현재 추정 BQ</small>
       <div class="big" id="gNow">–</div>
       <small id="gSub">모드를 고르고 시작해 주세요</small>
@@ -169,29 +171,48 @@ const say=(html,cls='host')=>{const d=document.createElement('div');d.className=
 
 function startScreen(){
   stopTimer();log.innerHTML='';S={};update();$('boardBand').hidden=true;$('boardBand').classList.remove('show');
-  say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 먼저 닉네임을 알려 주세요.');
+  const saved=String(LS.get('bq-nick','')||'').slice(0,20);
+  if(saved){cfg.nick=saved;if(!startScreen.seen)say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!');startScreen.seen=true;modeScreen();return}
+  startScreen.seen=true;
+  say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
   dock.innerHTML='<label class="lbl" for="nm">닉네임</label><div class="row"><input id="nm" placeholder="예: 다윗의물맷돌" maxlength="20" autocomplete="off" enterkeyhint="next" value="'+esc(cfg.nick)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">다음</button></div>';
-  const go=()=>{cfg.nick=$('nm').value.trim()||'참가자';say(esc(cfg.nick),'me');modeScreen()};
+  const go=()=>{cfg.nick=$('nm').value.trim().slice(0,20)||'참가자';LS.set('bq-nick',cfg.nick);say(esc(cfg.nick),'me');modeScreen()};
   $('nx').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};
   try{$('nm').focus({preventScroll:true})}catch(_){}
 }
+function renameScreen(){
+  const old=cfg.nick;
+  say('새 닉네임을 알려 주세요. 바꾸면 지금까지 순위표에 남은 이전 기록의 닉네임도 모두 함께 바뀌어요.');
+  dock.innerHTML='<label class="lbl" for="nm">새 닉네임</label><div class="row"><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="done" value="'+esc(old)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">바꾸기</button></div><button type="button" id="cancel">취소</button>';
+  const done=async()=>{
+    const nick=$('nm').value.trim().slice(0,20);
+    if(!nick||nick===old){modeScreen();return}
+    $('nx').disabled=true;cfg.nick=nick;LS.set('bq-nick',nick);say(esc(nick),'me');
+    const ok=await renameAll(nick);
+    say(ok?'닉네임을 바꿨어요. 이전 기록도 모두 "'+esc(nick)+'"(으)로 바꿨습니다.':'닉네임을 바꿨어요. 다만 지금은 이전 기록을 바꾸지 못했어요. 다음 결과부터 새 닉네임으로 저장됩니다.');
+    modeScreen();
+  };
+  $('nx').onclick=done;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();done()}};
+  $('cancel').onclick=modeScreen;
+  try{$('nm').focus({preventScroll:true});$('nm').select()}catch(_){}
+}
 function modeScreen(){
-  say(esc(cfg.nick)+'님, 반가워요. 어떤 단계로 도전해 볼까요? 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를 알아볼 수 있어요.');
+  say(esc(cfg.nick)+'님, 어떤 단계로 도전해 볼까요? 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를 알아볼 수 있어요.');
   if(!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
   const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 90%</small>';if(k==='all')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
-  dock.innerHTML='<div class="lbl">단계</div><div class="modes pick" id="modeSel">'+Object.entries(MODES).map(([k,v])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+(v.n?' · '+v.n+'문항':'')+' · '+LIMIT[k]+'초</small>'+status(k)+'</button>').join('')+'</div>'
+  dock.innerHTML='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b></span><button type="button" id="back">닉네임 바꾸기</button></div><div class="lbl">단계</div><div class="modes pick" id="modeSel">'+Object.entries(MODES).map(([k,v])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+(v.n?' · '+v.n+'문항':'')+' · '+LIMIT[k]+'초</small>'+status(k)+'</button>').join('')+'</div>'
    +'<div id="allOpt" '+(m==='all'?'':'hidden')+'><div class="lbl">종합 방식</div><div class="row pick" id="formSel" style="margin-top:8px">'
    +'<button type="button" data-f="adapt" aria-pressed="'+(cfg.form==='adapt')+'"><b>적응형</b><br><small class="note">답에 따라 난이도가 바뀜</small></button>'
    +'<button type="button" data-f="fixed" aria-pressed="'+(cfg.form==='fixed')+'"><b>고정 문제지</b><br><small class="note">모두 같은 40문항</small></button></div>'
    +'<div class="row pick" id="lenSel" style="margin-top:8px" '+(cfg.form==='adapt'?'':'hidden')+'>'+[30,40,50].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(n===cfg.len)+'">'+n+'문항</button>').join('')+'</div></div>'
    +'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
-   +'<div class="row"><button type="button" id="back">닉네임 바꾸기</button><button class="primary" id="go" type="button" style="flex:2 1 160px">시작하기</button></div>';
+   +'<button class="primary" id="go" type="button">시작하기</button>';
   const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
   $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('allOpt').hidden=cfg.mode!=='all'};
   $('formSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.form=b.dataset.f;press($('formSel'),'f',cfg.form);$('lenSel').hidden=cfg.form!=='adapt'};
   $('lenSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.len=+b.dataset.n;press($('lenSel'),'n',cfg.len)};
-  $('back').onclick=startScreen;$('go').onclick=begin;
+  $('back').onclick=renameScreen;$('go').onclick=begin;
 }
 function begin(){
   cfg.pub=$('pub').checked;
@@ -206,7 +227,7 @@ function begin(){
   }
   S.len=S.queue?S.queue.length:cfg.len;
   const desc=M.label+(cfg.mode==='all'?(S.form==='fixed'?' · 고정 문제지':' · 적응형'):'')+' · '+S.len+'문항';
-  say(desc,'me');
+  say(esc(S.nick)+' · '+desc,'me');
   say(cfg.mode==='all'&&S.form==='adapt'?'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':cfg.mode==='all'?'모두에게 똑같은 40문제가 쉬운 것부터 차례로 나옵니다.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
   say('한 문제에 '+LIMIT[S.mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
   update();next();
@@ -250,6 +271,7 @@ function update(){
   const n=S.resp?S.resp.length:0,isAll=S.mode==='all';
   $('side').hidden=!S.mode;document.querySelector('main').classList.toggle('solo',!S.mode);$('doms').hidden=!S.done;
   $('prog').textContent=n+' / '+(S.len||0)+' 문항';
+  $('gNick').textContent=S.nick?S.nick+'님 도전 중':'';
   if(n&&!S.done){$('gLabel').textContent=isAll?'BQ':MODES[S.mode].label+' 정답률';$('gNow').textContent='?';$('gSub').textContent='결과와 정답은 모두 푼 뒤 공개됩니다';$('doms').innerHTML=domRows({},isAll);return}
   $('gLabel').textContent=S.mode?(isAll?'현재 추정 BQ':MODES[S.mode].label+' 정답률'):'현재 추정 BQ';
   if(!n){$('gNow').textContent='–';$('gSub').textContent=S.mode?'첫 문제를 풀어 주세요':'모드를 고르고 시작해 주세요';$('doms').innerHTML=domRows({},isAll);return}
@@ -305,6 +327,10 @@ const timeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Er
 async function save(run){
   if(!API_URL)return false;
   try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(run)}),15000);const j=await res.json();return !!j.ok}catch(_){return false}
+}
+async function renameAll(nick){
+  if(!API_URL)return false;
+  try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'rename',dev:DEV,nick})}),15000);const j=await res.json();if(j.ok){loadBoard();return true}return false}catch(_){return false}
 }
 async function loadBoard(){
   if(!API_URL){$('boardNote').textContent='아직 저장소가 연결되지 않았습니다. index.html의 API_URL을 설정해 주세요.';return}

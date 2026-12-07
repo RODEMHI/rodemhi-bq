@@ -47,6 +47,23 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const b = JSON.parse(e.postData.contents);
+    // 닉네임 변경: 같은 기기(dev)로 저장된 이전 기록의 닉네임을 모두 바꿉니다.
+    if (b.action === 'rename') {
+      const dev = text_(b.dev, 40, '');
+      const nick = text_(b.nick, 20, '참가자');
+      if (!dev) return out_({ ok: false, error: 'dev' });
+      const sh = sheet_();
+      const last = sh.getLastRow();
+      let updated = 0;
+      if (last > 1) {
+        const rng = sh.getRange(2, 3, last - 1, 2);
+        const vals = rng.getValues();
+        vals.forEach(function (r) { if (String(r[0]) === dev) { r[1] = nick; updated++; } });
+        if (updated) rng.setValues(vals);
+      }
+      CacheService.getScriptCache().remove('board');
+      return out_({ ok: true, updated: updated });
+    }
     const mode = String(b.mode);
     if (MODES.indexOf(mode) < 0) return out_({ ok: false, error: 'mode' });
     const r = (Array.isArray(b.r) ? b.r : []).slice(0, 60).map(function (x) {
