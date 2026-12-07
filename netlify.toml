@@ -1,0 +1,4 @@
+# Netlify는 site 폴더만 공개합니다. 빌드 과정은 없습니다.
+[build]
+  publish = "site"
+  command = ""
