@@ -171,6 +171,8 @@ function initBank(items){
 const $=id=>document.getElementById(id);
 const log=$('log'),dock=$('dock');
 let S={},cfg={nick:'',mode:'all',form:'adapt',len:40,pub:true};
+// 휴대폰처럼 대화창이 화면보다 길어지면, 새 문제가 화면 맨 위에 오도록 자동으로 올려 줌
+const focusMsg=el=>{if(!el)return;requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top+window.scrollY-10;const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})})};
 const say=(html,cls='host')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
 
 function startScreen(){
@@ -237,7 +239,7 @@ function begin(){
   }
   S.len=S.queue?S.queue.length:M.n;
   const desc=(mode==='study'?'말씀 학습 · '+(S.book||'전체'):M.label)+' · '+S.len+'문항';
-  say(esc(S.nick)+' · '+esc(desc),'me');
+  S.introEl=say(esc(S.nick)+' · '+esc(desc),'me');
   say(mode==='all'?'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':mode==='grp'?'모두에게 똑같은 문제가 쉬운 것부터 차례로 나옵니다.':mode==='study'?esc(S.book||'성경 전체')+'에서 '+S.len+'문제를 냅니다. 풀 때마다 바로 정답을 알려 드려요.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
   say('한 문제에 '+LIMIT[mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
   update();next();
@@ -253,10 +255,11 @@ function next(){
   S.used.add(it.id);
   const opts=S.form==='fixed'?shuffle(it.opts,rng(hash(it.id))):shuffle(it.opts);
   S.cur={it,opts};
-  say('<div class="qhead"><span>'+(S.resp.length+1)+' / '+S.len+' 문제</span><span>'+esc(it.dom)+'</span><span class="stars" aria-label="난이도 '+it.lv+'">'+'★'.repeat(it.lv)+'☆'.repeat(5-it.lv)+'</span></div><div class="qtext">'+esc(it.q)+'</div>');
+  const qEl=say('<div class="qhead"><span>'+(S.resp.length+1)+' / '+S.len+' 문제</span><span>'+esc(it.dom)+'</span><span class="stars" aria-label="난이도 '+it.lv+'">'+'★'.repeat(it.lv)+'☆'.repeat(5-it.lv)+'</span></div><div class="qtext">'+esc(it.q)+'</div>');
   const lim=LIMIT[S.mode];
   dock.innerHTML='<div class="tm" id="tm" role="timer" aria-label="남은 시간"><div class="bar"><i id="tbar" style="width:100%"></i></div><b id="tnum">'+lim+'초</b></div><div class="opts">'+opts.map((o,k)=>'<button type="button" data-k="'+k+'"><span class="num">'+(k+1)+'</span>'+esc(o)+'</button>').join('')+'</div>';
   dock.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)};
+  focusMsg(S.resp.length===0&&S.introEl?S.introEl:qEl);
   stopTimer();const t0=performance.now(),cur=S.cur;let shown=lim;
   const tick=()=>{if(S.cur!==cur)return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
     $('tbar').style.width=(left/lim*100)+'%';const sec=Math.ceil(left);if(sec!==shown){shown=sec;$('tnum').textContent=sec+'초';$('tm').classList.toggle('warn',sec<=5)}
@@ -299,8 +302,8 @@ function finish(){
   const s=summary(S.resp,S.mode),M=MODES[S.mode],isAll=S.mode==='all';
   const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,r:S.resp.map(x=>[x.id,x.ok?1:0])};
   const study=S.mode==='study',grp=S.mode==='grp';
-  say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
-  const card=say('','result');
+  const endEl=say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
+  const card=say('','result');focusMsg(endEl);
   const top=isAll?topPct(s.th):0,topTxt=isAll?(top>=50?'평균 이하 구간':'상위 약 '+(top<1?top.toFixed(1):Math.round(top))+'%'):'';
   card.innerHTML=isAll
     ?'<small>'+esc(S.nick)+'님의 잠정 BQ</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
