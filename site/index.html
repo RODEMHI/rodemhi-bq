@@ -47,6 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wineSoft);font-size:13px;font-weight:700;margin-right:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 .lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
+.bqtag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--wine);color:#fff;font-size:13px;font-weight:700;vertical-align:1px}
 .nickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--wineSoft);border-radius:10px;padding:6px 6px 6px 14px}.nickbar button{min-height:40px;font-size:14px}.gnick{display:block;color:var(--hi);font-weight:700}
 .books{display:flex;flex-wrap:wrap;gap:8px}.books button{min-height:40px;padding:6px 12px;text-align:center}.books small{color:var(--mute);font-size:12px}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
@@ -144,6 +145,8 @@ const hist=()=>{const h=LS.get('bq-hist',{});return h&&typeof h==='object'?h:{}}
 const recent=m=>{const a=(Array.isArray(hist()[m])?hist()[m]:[]).filter(Number.isFinite);const r=a.slice(-3);return{n:a.length,avg:r.length?Math.round(r.reduce((x,y)=>x+y,0)/r.length):null}};
 const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=90};
 const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(u&&u[m])||passed(GATE[m])};
+const myBQ=()=>{const v=LS.get('bq-my',null);return v&&Number.isFinite(+v.score)?v:null};
+const bqTag=()=>{const v=myBQ();return v?' <span class="bqtag">BQ '+esc(Math.round(+v.score))+'</span>':''};
 const seenSet=()=>{const a=LS.get('bq-seen',[]);return new Set(Array.isArray(a)?a:[])};
 const LIMIT={beg:20,mid:20,adv:15,all:20,study:30,grp:20};let TIMER=null;
 const stopTimer=()=>{if(TIMER){cancelAnimationFrame(TIMER);TIMER=null}};
@@ -200,7 +203,7 @@ const say=(html,cls='host')=>{const d=document.createElement('div');d.className=
 function startScreen(){
   stopTimer();log.innerHTML='';S={};update();$('boardBand').hidden=true;$('boardBand').classList.remove('show');
   const saved=String(LS.get('bq-nick','')||'').slice(0,20);
-  if(saved){cfg.nick=saved;if(!startScreen.seen)say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!');startScreen.seen=true;modeScreen();return}
+  if(saved){cfg.nick=saved;if(!startScreen.seen){const v=myBQ();say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!'+(v?' 지금 나의 BQ는 <b>'+esc(Math.round(+v.score))+'</b>('+grade(+v.score)+')예요.':''))}startScreen.seen=true;modeScreen();return}
   startScreen.seen=true;
   const askEl=say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
   dock.innerHTML='<label class="lbl" for="nm">닉네임</label><div class="row"><input id="nm" placeholder="예: 다윗의물맷돌" maxlength="20" autocomplete="off" enterkeyhint="next" value="'+esc(cfg.nick)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">다음</button></div>';
@@ -225,7 +228,7 @@ function renameScreen(){
   typeHere(askEl,$('nm'));try{$('nm').select()}catch(_){}
 }
 function modeScreen(){
-  const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b></span><button type="button" id="back">닉네임 바꾸기</button></div>';
+  const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
   if(GROUP){
     cfg.mode='grp';
     say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+FIXED.length+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
@@ -308,7 +311,7 @@ function update(){
   const n=S.resp?S.resp.length:0,isAll=S.mode==='all';
   $('side').hidden=!S.mode;document.querySelector('main').classList.toggle('solo',!S.mode);$('doms').hidden=!S.done;
   $('prog').textContent=n+' / '+(S.len||0)+' 문항';
-  $('gNick').textContent=S.nick?S.nick+'님 도전 중':'';
+  {const v=myBQ();$('gNick').textContent=S.nick?S.nick+'님 도전 중'+(v?' · 나의 BQ '+Math.round(+v.score):''):''}
   if(n&&!S.done){$('gLabel').textContent=isAll?'BQ':MODES[S.mode].label+' 정답률';$('gNow').textContent='?';$('gSub').textContent='결과와 정답은 모두 푼 뒤 공개됩니다';$('doms').innerHTML=domRows({},isAll);return}
   $('gLabel').textContent=S.mode?(isAll?'현재 추정 BQ':MODES[S.mode].label+' 정답률'):'현재 추정 BQ';
   if(!n){$('gNow').textContent='–';$('gSub').textContent=S.mode?'첫 문제를 풀어 주세요':'모드를 고르고 시작해 주세요';$('doms').innerHTML=domRows({},isAll);return}
@@ -326,10 +329,12 @@ function finish(){
   const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,r:S.resp.map(x=>[x.id,x.ok?1:0])};
   const study=S.mode==='study',grp=S.mode==='grp';
   const endEl=say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
+  const prevBQ=myBQ();
+  if(isAll)LS.set('bq-my',{score:s.score,t:Date.now()});
   const card=say('','result');focusMsg(endEl);
   const top=isAll?topPct(s.th):0,topTxt=isAll?(top>=50?'평균 이하 구간':'상위 약 '+(top<1?top.toFixed(1):Math.round(top))+'%'):'';
   card.innerHTML=isAll
-    ?'<small>'+esc(S.nick)+'님의 잠정 BQ</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
+    ?'<small>'+esc(S.nick)+'님의 잠정 BQ'+(prevBQ?' · 지난번 '+esc(Math.round(+prevBQ.score)):'')+'</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
     :'<small>'+esc(S.nick)+'님의 '+(study?'말씀 학습('+esc(S.book||'전체')+')':M.label)+' 결과</small><div class="big">'+s.pct+'%</div><div><b>'+badge(s.pct)+'</b> · '+s.right+' / '+run.n+' 정답</div>';
   if(!isAll&&NEXT[S.mode]){const nx=NEXT[S.mode],before=isOpen(nx);const h=hist();h[S.mode]=(Array.isArray(h[S.mode])?h[S.mode]:[]).concat(s.pct).slice(-20);LS.set('bq-hist',h);
     const r=recent(S.mode);
