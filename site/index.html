@@ -173,6 +173,16 @@ const log=$('log'),dock=$('dock');
 let S={},cfg={nick:'',mode:'all',form:'adapt',len:40,pub:true};
 // 휴대폰처럼 대화창이 화면보다 길어지면, 새 문제가 화면 맨 위에 오도록 자동으로 올려 줌
 const focusMsg=el=>{if(!el)return;requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top+window.scrollY-10;const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})})};
+// 입력 칸: 화면을 위로 올리고, 휴대폰 자판이 올라와도 안내 문구와 입력 칸이 자판 위에 보이게 함
+const typeHere=(anchor,input)=>{
+  const fix=()=>{const r=anchor.getBoundingClientRect();if(Math.abs(r.top-8)>4)window.scrollBy({top:r.top-8,behavior:'auto'})};
+  input.addEventListener('focus',()=>{document.body.style.paddingBottom='60vh';setTimeout(fix,300);setTimeout(fix,700)});
+  input.addEventListener('blur',()=>{setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'))document.body.style.paddingBottom=''},200)});
+  if(window.visualViewport){const onR=()=>{if(!document.body.contains(input)){visualViewport.removeEventListener('resize',onR);return}if(document.activeElement===input)fix()};visualViewport.addEventListener('resize',onR)}
+  try{input.focus({preventScroll:true})}catch(_){}
+  if(document.activeElement===input){document.body.style.paddingBottom='60vh'}
+  setTimeout(fix,60);
+};
 const say=(html,cls='host')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
 
 function startScreen(){
@@ -180,15 +190,15 @@ function startScreen(){
   const saved=String(LS.get('bq-nick','')||'').slice(0,20);
   if(saved){cfg.nick=saved;if(!startScreen.seen)say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!');startScreen.seen=true;modeScreen();return}
   startScreen.seen=true;
-  say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
+  const askEl=say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
   dock.innerHTML='<label class="lbl" for="nm">닉네임</label><div class="row"><input id="nm" placeholder="예: 다윗의물맷돌" maxlength="20" autocomplete="off" enterkeyhint="next" value="'+esc(cfg.nick)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">다음</button></div>';
   const go=()=>{cfg.nick=$('nm').value.trim().slice(0,20)||'참가자';LS.set('bq-nick',cfg.nick);say(esc(cfg.nick),'me');modeScreen()};
   $('nx').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};
-  try{$('nm').focus({preventScroll:true})}catch(_){}
+  typeHere(askEl,$('nm'));
 }
 function renameScreen(){
   const old=cfg.nick;
-  say('새 닉네임을 알려 주세요. 바꾸면 지금까지 순위표에 남은 이전 기록의 닉네임도 모두 함께 바뀌어요.');
+  const askEl=say('새 닉네임을 알려 주세요. 바꾸면 지금까지 순위표에 남은 이전 기록의 닉네임도 모두 함께 바뀌어요.');
   dock.innerHTML='<label class="lbl" for="nm">새 닉네임</label><div class="row"><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="done" value="'+esc(old)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">바꾸기</button></div><button type="button" id="cancel">취소</button>';
   const done=async()=>{
     const nick=$('nm').value.trim().slice(0,20);
@@ -200,7 +210,7 @@ function renameScreen(){
   };
   $('nx').onclick=done;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();done()}};
   $('cancel').onclick=modeScreen;
-  try{$('nm').focus({preventScroll:true});$('nm').select()}catch(_){}
+  typeHere(askEl,$('nm'));try{$('nm').select()}catch(_){}
 }
 function modeScreen(){
   const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b></span><button type="button" id="back">닉네임 바꾸기</button></div>';
@@ -210,6 +220,7 @@ function modeScreen(){
     dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
     $('back').onclick=renameScreen;$('go').onclick=begin;return;
   }
+  focusMsg(log.lastElementChild||log);
   say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
   if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
