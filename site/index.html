@@ -48,7 +48,7 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 .lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.modes button{display:grid;gap:2px;text-align:center}.modes small{font-size:13px;color:var(--mute)}
+.modes button{display:grid;gap:2px;text-align:center}.modes small.lock{color:var(--bad)}.modes small{font-size:13px;color:var(--mute)}
 .pick button[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);font-weight:700}
 input,textarea{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
 textarea{min-height:110px;font-size:14px}
@@ -438,6 +438,14 @@ const BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
 const DOMS=['구약','신약','인물','지리·역사','말씀'];
 const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2'},mid:{label:'중급',lv:[2,3,4],n:25,hint:'★2~4'},adv:{label:'고급',lv:[4,5],n:25,hint:'★4~5'},all:{label:'종합',lv:[1,2,3,4,5],hint:'공식 BQ'}};
 const NEXT={beg:'mid',mid:'adv',adv:'all'};
+// 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 90% 이상이면 다음 단계가 열림 (기기별 기억)
+const GATE={mid:'beg',adv:'mid'};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const hist=()=>{const h=LS.get('bq-hist',{});return h&&typeof h==='object'?h:{}};
+const recent=m=>{const a=(Array.isArray(hist()[m])?hist()[m]:[]).filter(Number.isFinite);const r=a.slice(-3);return{n:a.length,avg:r.length?Math.round(r.reduce((x,y)=>x+y,0)/r.length):null}};
+const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=90};
+const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(u&&u[m])||passed(GATE[m])};
+const seenSet=()=>{const a=LS.get('bq-seen',[]);return new Set(Array.isArray(a)?a:[])};
 const LIMIT={beg:20,mid:20,adv:15,all:20};let TIMER=null;
 const stopTimer=()=>{if(TIMER){cancelAnimationFrame(TIMER);TIMER=null}};
 const EXP={1:.9,2:.75,3:.6,4:.45,5:.35};
@@ -471,9 +479,11 @@ function startScreen(){
   try{$('nm').focus({preventScroll:true})}catch(_){}
 }
 function modeScreen(){
-  say(esc(cfg.nick)+'님, 반가워요. 어떤 단계로 도전해 볼까요? 초급·중급·고급은 해당 난이도 문제만 나오고, 종합에서는 나의 BQ도 알아볼 수 있어요.');
+  say(esc(cfg.nick)+'님, 반가워요. 어떤 단계로 도전해 볼까요? 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를 알아볼 수 있어요.');
+  if(!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
-  dock.innerHTML='<div class="lbl">단계</div><div class="modes pick" id="modeSel">'+Object.entries(MODES).map(([k,v])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"><b>'+v.label+'</b><small>'+v.hint+(v.n?' · '+v.n+'문항':'')+' · '+LIMIT[k]+'초</small></button>').join('')+'</div>'
+  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 90%</small>';if(k==='all')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
+  dock.innerHTML='<div class="lbl">단계</div><div class="modes pick" id="modeSel">'+Object.entries(MODES).map(([k,v])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+(v.n?' · '+v.n+'문항':'')+' · '+LIMIT[k]+'초</small>'+status(k)+'</button>').join('')+'</div>'
    +'<div id="allOpt" '+(m==='all'?'':'hidden')+'><div class="lbl">종합 방식</div><div class="row pick" id="formSel" style="margin-top:8px">'
    +'<button type="button" data-f="adapt" aria-pressed="'+(cfg.form==='adapt')+'"><b>적응형</b><br><small class="note">답에 따라 난이도가 바뀜</small></button>'
    +'<button type="button" data-f="fixed" aria-pressed="'+(cfg.form==='fixed')+'"><b>고정 문제지</b><br><small class="note">모두 같은 40문항</small></button></div>'
@@ -481,18 +491,19 @@ function modeScreen(){
    +'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
    +'<div class="row"><button type="button" id="back">닉네임 바꾸기</button><button class="primary" id="go" type="button" style="flex:2 1 160px">시작하기</button></div>';
   const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
-  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('allOpt').hidden=cfg.mode!=='all'};
+  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('allOpt').hidden=cfg.mode!=='all'};
   $('formSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.form=b.dataset.f;press($('formSel'),'f',cfg.form);$('lenSel').hidden=cfg.form!=='adapt'};
   $('lenSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.len=+b.dataset.n;press($('lenSel'),'n',cfg.len)};
   $('back').onclick=startScreen;$('go').onclick=begin;
 }
 function begin(){
   cfg.pub=$('pub').checked;
+  if(!isOpen(cfg.mode))cfg.mode='beg';
   const M=MODES[cfg.mode];
   S={nick:cfg.nick,mode:cfg.mode,form:cfg.mode==='all'?cfg.form:'set',pub:cfg.pub,resp:[],used:new Set(),domOrder:shuffle(DOMS),cur:null,queue:null};
   if(cfg.mode==='all'&&cfg.form==='fixed')S.queue=FIXED.slice();
   else if(cfg.mode!=='all'){
-    const pool=shuffle(BANK.filter(b=>M.lv.includes(b.lv)));const out=[];let d=0;
+    const seen=seenSet(),cand=BANK.filter(b=>M.lv.includes(b.lv));const pool=[...shuffle(cand.filter(b=>!seen.has(b.id))),...shuffle(cand.filter(b=>seen.has(b.id)))];const out=[];let d=0;
     while(out.length<M.n&&pool.length){const k=pool.findIndex(b=>b.dom===S.domOrder[d%5]);out.push(pool.splice(k<0?0:k,1)[0]);d++}
     S.queue=out.sort((a,b)=>a.lv-b.lv);
   }
@@ -506,7 +517,7 @@ function begin(){
 function pickAdaptive(){
   const target=(S.resp.length?eap(S.resp).m:0)-0.3,dom=S.domOrder[S.resp.length%5];
   let pool=BANK.filter(b=>!S.used.has(b.id));const inDom=pool.filter(b=>b.dom===dom);if(inDom.length)pool=inDom;
-  return pool.map(b=>({b,d:Math.abs(b.lv-3-target)+Math.random()*0.4})).sort((x,y)=>x.d-y.d)[0]?.b;
+  const seen=seenSet();return pool.map(b=>({b,d:Math.abs(b.lv-3-target)+Math.random()*0.4+(seen.has(b.id)?0.8:0)})).sort((x,y)=>x.d-y.d)[0]?.b;
 }
 function next(){
   if(S.resp.length>=S.len)return finish();
@@ -530,6 +541,7 @@ function answer(k){
   const timeout=k<0,choice=timeout?'시간 초과':c.opts[k],ans=c.it.opts[0],ok=!timeout&&choice===ans;
   say(timeout?'⏱ 시간 초과':esc(choice),'me');
   S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
+  {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-600))}}
   update();setTimeout(next,450);
 }
 function summary(resp,mode){
@@ -562,7 +574,12 @@ function finish(){
   card.innerHTML=isAll
     ?'<small>'+esc(S.nick)+'님의 잠정 BQ'+(S.form==='fixed'?' · 고정 문제지':'')+'</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
     :'<small>'+esc(S.nick)+'님의 '+M.label+' 결과</small><div class="big">'+s.pct+'%</div><div><b>'+badge(s.pct)+'</b> · '+s.right+' / '+run.n+' 정답</div>';
-  if(!isAll){const nx=NEXT[S.mode];say(s.pct>=80?MODES[nx].label+'에 도전해 보세요. '+(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':''):'틀린 문제를 복습하고 다시 도전해 보세요. 80% 이상이면 '+MODES[nx].label+' 도전을 권해 드립니다.')}
+  if(!isAll){const nx=NEXT[S.mode],before=isOpen(nx);const h=hist();h[S.mode]=(Array.isArray(h[S.mode])?h[S.mode]:[]).concat(s.pct).slice(-20);LS.set('bq-hist',h);
+    const r=recent(S.mode);
+    if(GATE[nx]&&passed(S.mode)){const u=LS.get('bq-open',{})||{};u[nx]=true;LS.set('bq-open',u)}
+    if(GATE[nx]&&!before&&isOpen(nx))say('축하합니다! '+MODES[nx].label+' 단계가 열렸어요. ('+M.label+' '+r.n+'회 도전, 최근 3회 평균 '+r.avg+'%)','host ok');
+    else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 90% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
+    else say(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':MODES[nx].label+' 단계에 도전해 보세요.')}
   const wrong=S.resp.filter(r=>!r.ok).length;
   const box=say('<b>정답 공개</b> · '+run.n+'문항 중 '+s.right+'문항 정답'+(wrong?', 틀린 문제는 붉은 줄로 표시했습니다':', 모두 맞히셨습니다!')+'<div class="row pick" id="revSel" style="margin-top:8px"><button type="button" data-v="all" aria-pressed="true">전체 보기</button><button type="button" data-v="wrong" aria-pressed="false">틀린 문제만 ('+wrong+')</button></div>','host');
   const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
