@@ -4,7 +4,7 @@
  * 관리자 키는 프로젝트 설정 > 스크립트 속성에 ADMIN_KEY 로 저장해 주세요.
  */
 const SHEET = 'results';
-const MODES = ['beg', 'mid', 'adv', 'all'];
+const MODES = ['beg', 'mid', 'adv', 'all', 'grp']; // grp: 함께 풀기(단체)
 const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답'];
 
 function sheet_() {
@@ -120,7 +120,8 @@ function doGet(e) {
   const data = rows_();
   const devs = {};
   let sumAll = 0, nAll = 0;
-  const best = { beg: {}, mid: {}, adv: {}, all: {} };
+  const best = {};
+  MODES.forEach(function (m) { best[m] = {}; });
   data.forEach(function (row) {
     const dev = String(row[2]), mode = String(row[4]), score = Number(row[6]);
     devs[dev] = 1;

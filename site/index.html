@@ -48,7 +48,8 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 .lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
 .nickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--wineSoft);border-radius:10px;padding:6px 6px 6px 14px}.nickbar button{min-height:40px;font-size:14px}.gnick{display:block;color:var(--hi);font-weight:700}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.books{display:flex;flex-wrap:wrap;gap:8px}.books button{min-height:40px;padding:6px 12px;text-align:center}.books small{color:var(--mute);font-size:12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .modes button{display:grid;gap:2px;text-align:center}.modes small.lock{color:var(--bad)}.modes small{font-size:13px;color:var(--mute)}
 .pick button[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);font-weight:700}
 input,textarea{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
@@ -131,7 +132,10 @@ const hash=s=>{let h=5381;for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;retur
 // 문제는 questions.json에서 불러옵니다: [난이도, 영역, 문제, [정답, 오답, 오답, 오답], 출처, 성경]
 let BANK=[],BYID={},FIXED=[];
 const DOMS=['구약','신약','인물','지리·역사','말씀'];
-const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2'},mid:{label:'중급',lv:[2,3,4],n:25,hint:'★2~4'},adv:{label:'고급',lv:[4,5],n:25,hint:'★4~5'},all:{label:'종합',lv:[1,2,3,4,5],hint:'공식 BQ'}};
+const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2'},mid:{label:'중급',lv:[2,3,4],n:25,hint:'★2~4'},adv:{label:'고급',lv:[4,5],n:25,hint:'★4~5'},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:40,hint:'단체 문제지'}};
+const MAIN=['beg','mid','adv','all','study'];
+const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
+const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
 const NEXT={beg:'mid',mid:'adv',adv:'all'};
 // 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 90% 이상이면 다음 단계가 열림 (기기별 기억)
 const GATE={mid:'beg',adv:'mid'};
@@ -141,7 +145,7 @@ const recent=m=>{const a=(Array.isArray(hist()[m])?hist()[m]:[]).filter(Number.i
 const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=90};
 const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(u&&u[m])||passed(GATE[m])};
 const seenSet=()=>{const a=LS.get('bq-seen',[]);return new Set(Array.isArray(a)?a:[])};
-const LIMIT={beg:20,mid:20,adv:15,all:20};let TIMER=null;
+const LIMIT={beg:20,mid:20,adv:15,all:20,study:30,grp:20};let TIMER=null;
 const stopTimer=()=>{if(TIMER){cancelAnimationFrame(TIMER);TIMER=null}};
 const EXP={1:.9,2:.75,3:.6,4:.45,5:.35};
 
@@ -197,39 +201,45 @@ function renameScreen(){
   try{$('nm').focus({preventScroll:true});$('nm').select()}catch(_){}
 }
 function modeScreen(){
-  say(esc(cfg.nick)+'님, 어떤 단계로 도전해 볼까요? 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를 알아볼 수 있어요.');
-  if(!isOpen(cfg.mode))cfg.mode='beg';
+  const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b></span><button type="button" id="back">닉네임 바꾸기</button></div>';
+  if(GROUP){
+    cfg.mode='grp';
+    say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+FIXED.length+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
+    dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
+    $('back').onclick=renameScreen;$('go').onclick=begin;return;
+  }
+  say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
+  if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
-  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 90%</small>';if(k==='all')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
-  dock.innerHTML='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b></span><button type="button" id="back">닉네임 바꾸기</button></div><div class="lbl">단계</div><div class="modes pick" id="modeSel">'+Object.entries(MODES).map(([k,v])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+(v.n?' · '+v.n+'문항':'')+' · '+LIMIT[k]+'초</small>'+status(k)+'</button>').join('')+'</div>'
-   +'<div id="allOpt" '+(m==='all'?'':'hidden')+'><div class="lbl">종합 방식</div><div class="row pick" id="formSel" style="margin-top:8px">'
-   +'<button type="button" data-f="adapt" aria-pressed="'+(cfg.form==='adapt')+'"><b>적응형</b><br><small class="note">답에 따라 난이도가 바뀜</small></button>'
-   +'<button type="button" data-f="fixed" aria-pressed="'+(cfg.form==='fixed')+'"><b>고정 문제지</b><br><small class="note">모두 같은 40문항</small></button></div>'
-   +'<div class="row pick" id="lenSel" style="margin-top:8px" '+(cfg.form==='adapt'?'':'hidden')+'>'+[30,40,50].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(n===cfg.len)+'">'+n+'문항</button>').join('')+'</div></div>'
-   +'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
+  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 90%</small>';if(k==='all'||k==='study')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
+  const books=[...new Set(BANK.map(b=>b.book).filter(Boolean))].map(bk=>[bk,BANK.filter(b=>b.book===bk).length]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
+  if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
+  dock.innerHTML=nickbar+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'</div>'
+   +'<div id="bookOpt" '+(m==='study'?'':'hidden')+'><div class="lbl">성경 책을 고르세요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
+   +'<label class="chk" id="pubRow" '+(m==='study'?'hidden':'')+'><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
    +'<button class="primary" id="go" type="button">시작하기</button>';
   const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
-  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('allOpt').hidden=cfg.mode!=='all'};
-  $('formSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.form=b.dataset.f;press($('formSel'),'f',cfg.form);$('lenSel').hidden=cfg.form!=='adapt'};
-  $('lenSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.len=+b.dataset.n;press($('lenSel'),'n',cfg.len)};
+  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('bookOpt').hidden=cfg.mode!=='study';$('pubRow').hidden=cfg.mode==='study'};
+  $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;press($('bookSel'),'b',cfg.book)};
   $('back').onclick=renameScreen;$('go').onclick=begin;
 }
 function begin(){
-  cfg.pub=$('pub').checked;
-  if(!isOpen(cfg.mode))cfg.mode='beg';
-  const M=MODES[cfg.mode];
-  S={nick:cfg.nick,mode:cfg.mode,form:cfg.mode==='all'?cfg.form:'set',pub:cfg.pub,resp:[],used:new Set(),domOrder:shuffle(DOMS),cur:null,queue:null};
-  if(cfg.mode==='all'&&cfg.form==='fixed')S.queue=FIXED.slice();
-  else if(cfg.mode!=='all'){
-    const seen=seenSet(),cand=BANK.filter(b=>M.lv.includes(b.lv));const pool=[...shuffle(cand.filter(b=>!seen.has(b.id))),...shuffle(cand.filter(b=>seen.has(b.id)))];const out=[];let d=0;
+  cfg.pub=$('pub')?$('pub').checked:cfg.pub;
+  if(GROUP)cfg.mode='grp';
+  else if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
+  const M=MODES[cfg.mode],mode=cfg.mode;
+  S={nick:cfg.nick,mode,form:mode==='all'?'adapt':mode==='grp'?'fixed':mode==='study'?'study':'set',book:mode==='study'?cfg.book:'',pub:cfg.pub,resp:[],used:new Set(),domOrder:shuffle(DOMS),cur:null,queue:null};
+  if(mode==='grp')S.queue=FIXED.slice();
+  else if(mode!=='all'){
+    const seen=seenSet(),cand=BANK.filter(b=>mode==='study'?(!S.book||b.book===S.book):M.lv.includes(b.lv));const pool=[...shuffle(cand.filter(b=>!seen.has(b.id))),...shuffle(cand.filter(b=>seen.has(b.id)))];const out=[];let d=0;
     while(out.length<M.n&&pool.length){const k=pool.findIndex(b=>b.dom===S.domOrder[d%5]);out.push(pool.splice(k<0?0:k,1)[0]);d++}
     S.queue=out.sort((a,b)=>a.lv-b.lv);
   }
-  S.len=S.queue?S.queue.length:cfg.len;
-  const desc=M.label+(cfg.mode==='all'?(S.form==='fixed'?' · 고정 문제지':' · 적응형'):'')+' · '+S.len+'문항';
-  say(esc(S.nick)+' · '+desc,'me');
-  say(cfg.mode==='all'&&S.form==='adapt'?'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':cfg.mode==='all'?'모두에게 똑같은 40문제가 쉬운 것부터 차례로 나옵니다.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
-  say('한 문제에 '+LIMIT[S.mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
+  S.len=S.queue?S.queue.length:M.n;
+  const desc=(mode==='study'?'말씀 학습 · '+(S.book||'전체'):M.label)+' · '+S.len+'문항';
+  say(esc(S.nick)+' · '+esc(desc),'me');
+  say(mode==='all'?'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':mode==='grp'?'모두에게 똑같은 문제가 쉬운 것부터 차례로 나옵니다.':mode==='study'?esc(S.book||'성경 전체')+'에서 '+S.len+'문제를 냅니다. 풀 때마다 바로 정답을 알려 드려요.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
+  say('한 문제에 '+LIMIT[mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
   update();next();
 }
 function pickAdaptive(){
@@ -260,6 +270,7 @@ function answer(k){
   say(timeout?'⏱ 시간 초과':esc(choice),'me');
   S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
   {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-600))}}
+  if(S.mode==='study'){say(ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>',ok?'host ok':'host no');update();setTimeout(next,1400);return}
   update();setTimeout(next,450);
 }
 function summary(resp,mode){
@@ -287,13 +298,14 @@ function finish(){
   S.done=true;update();
   const s=summary(S.resp,S.mode),M=MODES[S.mode],isAll=S.mode==='all';
   const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,r:S.resp.map(x=>[x.id,x.ok?1:0])};
-  say('수고하셨습니다, '+esc(S.nick)+'님. '+M.label+' 퀴즈를 모두 푸셨어요.');
+  const study=S.mode==='study',grp=S.mode==='grp';
+  say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
   const card=say('','result');
   const top=isAll?topPct(s.th):0,topTxt=isAll?(top>=50?'평균 이하 구간':'상위 약 '+(top<1?top.toFixed(1):Math.round(top))+'%'):'';
   card.innerHTML=isAll
-    ?'<small>'+esc(S.nick)+'님의 잠정 BQ'+(S.form==='fixed'?' · 고정 문제지':'')+'</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
-    :'<small>'+esc(S.nick)+'님의 '+M.label+' 결과</small><div class="big">'+s.pct+'%</div><div><b>'+badge(s.pct)+'</b> · '+s.right+' / '+run.n+' 정답</div>';
-  if(!isAll){const nx=NEXT[S.mode],before=isOpen(nx);const h=hist();h[S.mode]=(Array.isArray(h[S.mode])?h[S.mode]:[]).concat(s.pct).slice(-20);LS.set('bq-hist',h);
+    ?'<small>'+esc(S.nick)+'님의 잠정 BQ</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
+    :'<small>'+esc(S.nick)+'님의 '+(study?'말씀 학습('+esc(S.book||'전체')+')':M.label)+' 결과</small><div class="big">'+s.pct+'%</div><div><b>'+badge(s.pct)+'</b> · '+s.right+' / '+run.n+' 정답</div>';
+  if(!isAll&&NEXT[S.mode]){const nx=NEXT[S.mode],before=isOpen(nx);const h=hist();h[S.mode]=(Array.isArray(h[S.mode])?h[S.mode]:[]).concat(s.pct).slice(-20);LS.set('bq-hist',h);
     const r=recent(S.mode);
     if(GATE[nx]&&passed(S.mode)){const u=LS.get('bq-open',{})||{};u[nx]=true;LS.set('bq-open',u)}
     if(GATE[nx]&&!before&&isOpen(nx))say('축하합니다! '+MODES[nx].label+' 단계가 열렸어요. ('+M.label+' '+r.n+'회 도전, 최근 3회 평균 '+r.avg+'%)','host ok');
@@ -306,8 +318,14 @@ function finish(){
   box.appendChild(list);
   box.querySelector('#revSel').onclick=e=>{const t=e.target.closest('button');if(!t)return;for(const x of box.querySelectorAll('#revSel button'))x.setAttribute('aria-pressed',x===t);for(const el of list.querySelectorAll('.right'))el.hidden=t.dataset.v==='wrong'};
   const txt=isAll?'나의 BQ(성경지수)는 '+s.score+' · '+grade(s.score)+' ('+topTxt+'). '+run.n+'문항 중 '+s.right+'문항 정답!':'BQ '+M.label+' 도전 '+s.pct+'% · '+badge(s.pct)+' ('+run.n+'문항 중 '+s.right+'문항 정답)';
+  if(study){
+    dock.innerHTML='<div class="row"><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">학습 결과는 순위표에 저장되지 않아요.</div>';
+    const t2=S.nick+'님 말씀 학습('+(S.book||'전체')+') '+s.right+'/'+run.n+' 정답';
+    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(t2);$('cp').textContent='복사했습니다'}catch(_){$('cp').textContent='직접 선택해 복사해 주세요'}};
+    $('again').onclick=startScreen;return;
+  }
   dock.innerHTML='<div class="note" id="saveMsg">결과를 저장하는 중입니다…</div><button type="button" id="retry" hidden>다시 저장하기</button>'
-    +'<div class="row"><button type="button" id="seeBoard">공동체 순위 보기</button><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">'+esc(txt)+'</div>';
+    +'<div class="row"><button type="button" id="seeBoard">'+(grp?'단체 순위 보기':'공동체 순위 보기')+'</button><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">'+esc(txt)+'</div>';
   const copy=(btn,val)=>async()=>{try{await navigator.clipboard.writeText(val);btn.textContent='복사했습니다'}catch(_){btn.textContent='직접 선택해 복사해 주세요'}};
   $('cp').onclick=copy($('cp'),txt);
   $('again').onclick=startScreen;
@@ -340,7 +358,8 @@ async function loadBoard(){
 function render(){
   const B=BOARD||{people:0,runs:0,avgAll:null,boards:{}};
   $('stats').innerHTML='<div><b>'+esc(+B.people||0)+'</b><span class="note">참여자</span></div><div><b>'+esc(+B.runs||0)+'</b><span class="note">응시 횟수</span></div><div><b>'+(B.avgAll==null?'–':esc(Math.round(+B.avgAll)))+'</b><span class="note">종합 평균 BQ</span></div>';
-  $('boards').innerHTML=Object.entries(MODES).map(([k,v])=>{const rows=Array.isArray(B.boards&&B.boards[k])?B.boards[k]:[];return '<div class="board"><h3>'+v.label+(k==='all'?' · BQ 상위 10':' · 정답률 상위 10')+'</h3>'+(rows.length?'<table><tbody>'+rows.map((r,i)=>'<tr'+(MYKEY&&r.k===MYKEY?' class="mine"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.nick)+(r.form==='fixed'?' <span class="note">고정</span>':'')+'</td><td class="n"><b>'+esc(Math.round(+r.score))+(k==='all'?'':'%')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">아직 기록이 없습니다.</p>')+'</div>'}).join('');
+  const keys=GROUP?['grp']:['beg','mid','adv','all'].concat(Array.isArray(B.boards&&B.boards.grp)&&B.boards.grp.length?['grp']:[]);
+  $('boards').innerHTML=keys.map(k=>[k,MODES[k]]).map(([k,v])=>{const rows=Array.isArray(B.boards&&B.boards[k])?B.boards[k]:[];return '<div class="board"><h3>'+v.label+(k==='all'?' · BQ 상위 10':' · 정답률 상위 10')+'</h3>'+(rows.length?'<table><tbody>'+rows.map((r,i)=>'<tr'+(MYKEY&&r.k===MYKEY?' class="mine"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.nick)+(r.form==='fixed'?' <span class="note">고정</span>':'')+'</td><td class="n"><b>'+esc(Math.round(+r.score))+(k==='all'?'':'%')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">아직 기록이 없습니다.</p>')+'</div>'}).join('');
 }
 let CSV='';
 function renderAdmin(items){
