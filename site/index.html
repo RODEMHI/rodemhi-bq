@@ -41,7 +41,7 @@ main.solo{grid-template-columns:minmax(0,760px);justify-content:center}
 .tm{display:flex;align-items:center;gap:10px;font-size:14px}.tm .bar{flex:1;height:10px;border-radius:5px}.tm .bar i{background:var(--olive);transition:none}.tm.warn .bar i{background:var(--bad)}.tm.warn b{color:var(--bad)}.tm b{font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 button{font:inherit;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:8px 12px;text-align:left}
-button:hover{border-color:var(--wine)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(hover:hover){button:hover{border-color:var(--wine)}}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.primary{background:var(--wine);color:#fff;border-color:var(--wine);text-align:center;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wineSoft);font-size:13px;font-weight:700;margin-right:8px}
@@ -183,12 +183,13 @@ const settle=anchor=>{requestAnimationFrame(()=>{requestAnimationFrame(()=>{
   const vh=window.visualViewport?visualViewport.height:innerHeight;
   const bottom=dock.getBoundingClientRect().bottom+window.scrollY+12;
   let top=bottom-vh;
-  if(anchor){const at=anchor.getBoundingClientRect().top+window.scrollY-10;if(bottom-at>vh)top=at}
+  const list=(Array.isArray(anchor)?anchor:[anchor]).filter(Boolean);
+  if(list.length){const fit=list.find(a=>bottom-(a.getBoundingClientRect().top+window.scrollY-10)<=vh);if(!fit)top=list[list.length-1].getBoundingClientRect().top+window.scrollY-10}
   top=Math.max(0,top);
   if(Math.abs(top-window.scrollY)<4)return;
-  const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  window.scrollTo({top,behavior:smooth?'smooth':'auto'});
+  window.scrollTo(0,top);
 })})};
+const settleNow=anchor=>{settle(anchor);setTimeout(()=>settle(anchor),350)};
 const typeHere=(anchor,input)=>{
   const fix=()=>{if(!document.body.contains(input)||document.activeElement!==input)return;const r=anchor.getBoundingClientRect();if(Math.abs(r.top-8)>4)window.scrollBy({top:r.top-8,behavior:'auto'})};
   input.addEventListener('focus',()=>{document.body.style.paddingBottom='60vh';setTimeout(fix,300);setTimeout(fix,700)});
@@ -233,7 +234,7 @@ function modeScreen(){
     cfg.mode='grp';
     say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+FIXED.length+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
     dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
-    $('back').onclick=renameScreen;$('go').onclick=begin;settle();return;
+    $('back').onclick=renameScreen;$('go').onclick=begin;settleNow();return;
   }
   say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
   if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
@@ -249,7 +250,7 @@ function modeScreen(){
   $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('bookOpt').hidden=cfg.mode!=='study';$('pubRow').hidden=cfg.mode==='study';settle()};
   $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;press($('bookSel'),'b',cfg.book)};
   $('back').onclick=renameScreen;$('go').onclick=begin;
-  settle();
+  settleNow();
 }
 function begin(){
   cfg.pub=$('pub')?$('pub').checked:cfg.pub;
@@ -281,11 +282,13 @@ function next(){
   S.used.add(it.id);
   const opts=S.form==='fixed'?shuffle(it.opts,rng(hash(it.id))):shuffle(it.opts);
   S.cur={it,opts};
+  // 문제를 푸는 동안에는 지난 문제를 지우고 현재 문제만 남겨 한 화면에 들어오게 함 (학습 모드는 바로 앞 정답 안내만 남김)
+  if(S.resp.length>0){const keep=S.mode==='study'?1:0;while(log.children.length>keep)log.removeChild(log.firstChild)}
   const qEl=say('<div class="qhead"><span>'+(S.resp.length+1)+' / '+S.len+' 문제</span><span>'+esc(it.dom)+'</span><span class="stars" aria-label="난이도 '+it.lv+'">'+'★'.repeat(it.lv)+'☆'.repeat(5-it.lv)+'</span></div><div class="qtext">'+esc(it.q)+'</div>');
   const lim=LIMIT[S.mode];
   dock.innerHTML='<div class="tm" id="tm" role="timer" aria-label="남은 시간"><div class="bar"><i id="tbar" style="width:100%"></i></div><b id="tnum">'+lim+'초</b></div><div class="opts">'+opts.map((o,k)=>'<button type="button" data-k="'+k+'"><span class="num">'+(k+1)+'</span>'+esc(o)+'</button>').join('')+'</div>';
   dock.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)};
-  settle(S.resp.length===0&&S.introEl?S.introEl:qEl);
+  settleNow(S.resp.length===0&&S.introEl?[S.introEl,qEl]:qEl);
   stopTimer();const t0=performance.now(),cur=S.cur;let shown=lim;
   const tick=()=>{if(S.cur!==cur)return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
     $('tbar').style.width=(left/lim*100)+'%';const sec=Math.ceil(left);if(sec!==shown){shown=sec;$('tnum').textContent=sec+'초';$('tm').classList.toggle('warn',sec<=5)}
