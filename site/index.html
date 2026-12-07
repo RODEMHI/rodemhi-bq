@@ -170,12 +170,24 @@ function initBank(items){
 
 const $=id=>document.getElementById(id);
 const log=$('log'),dock=$('dock');
-let S={},cfg={nick:'',mode:'all',form:'adapt',len:40,pub:true};
+let S={},cfg={nick:'',mode:'beg',form:'adapt',len:40,pub:true};
 // 휴대폰처럼 대화창이 화면보다 길어지면, 새 문제가 화면 맨 위에 오도록 자동으로 올려 줌
 const focusMsg=el=>{if(!el)return;requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top+window.scrollY-10;const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})})};
 // 입력 칸: 화면을 위로 올리고, 휴대폰 자판이 올라와도 안내 문구와 입력 칸이 자판 위에 보이게 함
+// 화면이 바뀔 때마다 아래쪽 버튼(입력 영역)의 맨 끝까지 보이도록 자동으로 올려 줌.
+// anchor가 있으면 그 말풍선부터 끝까지 한 화면에 들어오게 하고, 다 안 들어가면 anchor를 맨 위에 둠
+const settle=anchor=>{requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+  const vh=window.visualViewport?visualViewport.height:innerHeight;
+  const bottom=dock.getBoundingClientRect().bottom+window.scrollY+12;
+  let top=bottom-vh;
+  if(anchor){const at=anchor.getBoundingClientRect().top+window.scrollY-10;if(bottom-at>vh)top=at}
+  top=Math.max(0,top);
+  if(Math.abs(top-window.scrollY)<4)return;
+  const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  window.scrollTo({top,behavior:smooth?'smooth':'auto'});
+})})};
 const typeHere=(anchor,input)=>{
-  const fix=()=>{const r=anchor.getBoundingClientRect();if(Math.abs(r.top-8)>4)window.scrollBy({top:r.top-8,behavior:'auto'})};
+  const fix=()=>{if(!document.body.contains(input)||document.activeElement!==input)return;const r=anchor.getBoundingClientRect();if(Math.abs(r.top-8)>4)window.scrollBy({top:r.top-8,behavior:'auto'})};
   input.addEventListener('focus',()=>{document.body.style.paddingBottom='60vh';setTimeout(fix,300);setTimeout(fix,700)});
   input.addEventListener('blur',()=>{setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'))document.body.style.paddingBottom=''},200)});
   if(window.visualViewport){const onR=()=>{if(!document.body.contains(input)){visualViewport.removeEventListener('resize',onR);return}if(document.activeElement===input)fix()};visualViewport.addEventListener('resize',onR)}
@@ -218,9 +230,8 @@ function modeScreen(){
     cfg.mode='grp';
     say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+FIXED.length+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
     dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
-    $('back').onclick=renameScreen;$('go').onclick=begin;return;
+    $('back').onclick=renameScreen;$('go').onclick=begin;settle();return;
   }
-  focusMsg(log.lastElementChild||log);
   say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 90% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
   if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
@@ -232,9 +243,10 @@ function modeScreen(){
    +'<label class="chk" id="pubRow" '+(m==='study'?'hidden':'')+'><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
    +'<button class="primary" id="go" type="button">시작하기</button>';
   const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
-  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('bookOpt').hidden=cfg.mode!=='study';$('pubRow').hidden=cfg.mode==='study'};
+  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('bookOpt').hidden=cfg.mode!=='study';$('pubRow').hidden=cfg.mode==='study';settle()};
   $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;press($('bookSel'),'b',cfg.book)};
   $('back').onclick=renameScreen;$('go').onclick=begin;
+  settle();
 }
 function begin(){
   cfg.pub=$('pub')?$('pub').checked:cfg.pub;
@@ -270,7 +282,7 @@ function next(){
   const lim=LIMIT[S.mode];
   dock.innerHTML='<div class="tm" id="tm" role="timer" aria-label="남은 시간"><div class="bar"><i id="tbar" style="width:100%"></i></div><b id="tnum">'+lim+'초</b></div><div class="opts">'+opts.map((o,k)=>'<button type="button" data-k="'+k+'"><span class="num">'+(k+1)+'</span>'+esc(o)+'</button>').join('')+'</div>';
   dock.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)};
-  focusMsg(S.resp.length===0&&S.introEl?S.introEl:qEl);
+  settle(S.resp.length===0&&S.introEl?S.introEl:qEl);
   stopTimer();const t0=performance.now(),cur=S.cur;let shown=lim;
   const tick=()=>{if(S.cur!==cur)return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
     $('tbar').style.width=(left/lim*100)+'%';const sec=Math.ceil(left);if(sec!==shown){shown=sec;$('tnum').textContent=sec+'초';$('tm').classList.toggle('warn',sec<=5)}
