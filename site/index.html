@@ -337,12 +337,11 @@ function finish(){
     if(GATE[nx]&&!before&&isOpen(nx))say('축하합니다! '+MODES[nx].label+' 단계가 열렸어요. ('+M.label+' '+r.n+'회 도전, 최근 3회 평균 '+r.avg+'%)','host ok');
     else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 90% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
     else say(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':MODES[nx].label+' 단계에 도전해 보세요.')}
-  const wrong=S.resp.filter(r=>!r.ok).length;
-  const box=say('<b>정답 공개</b> · '+run.n+'문항 중 '+s.right+'문항 정답'+(wrong?', 틀린 문제는 붉은 줄로 표시했습니다':', 모두 맞히셨습니다!')+'<div class="row pick" id="revSel" style="margin-top:8px"><button type="button" data-v="all" aria-pressed="true">전체 보기</button><button type="button" data-v="wrong" aria-pressed="false">틀린 문제만 ('+wrong+')</button></div>','host');
-  const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
-  list.innerHTML=S.resp.map((r,i)=>{const b=BYID[r.id];return '<div class="'+(r.ok?'right':'wrong')+'"><b>'+(i+1)+'.</b> <span class="stars">'+'★'.repeat(b.lv)+'</span> '+esc(b.q)+'<br>'+(r.ok?'✓ 정답: <b>'+esc(b.opts[0])+'</b>':'✗ 내 답: '+esc(r.choice)+' → 정답: <b>'+esc(b.opts[0])+'</b>')+' <span class="ref">'+esc(b.ref)+'</span></div>'}).join('');
-  box.appendChild(list);
-  box.querySelector('#revSel').onclick=e=>{const t=e.target.closest('button');if(!t)return;for(const x of box.querySelectorAll('#revSel button'))x.setAttribute('aria-pressed',x===t);for(const el of list.querySelectorAll('.right'))el.hidden=t.dataset.v==='wrong'};
+  const wrongs=S.resp.map((r,i)=>[r,i]).filter(([r])=>!r.ok),wrong=wrongs.length;
+  const box=say('<b>결과</b> · 전체 '+run.n+'문항 중 <b>정답 '+s.right+'</b> · <b>오답 '+wrong+'</b>'+(wrong?'<br><span class="note">틀린 문제만 아래에 정답과 함께 보여 드려요.</span>':'<br>모두 맞히셨습니다!'),wrong?'host':'host ok');
+  if(wrong){const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
+    list.innerHTML=wrongs.map(([r,i])=>{const b=BYID[r.id];return '<div class="wrong"><b>'+(i+1)+'번</b> <span class="stars">'+'★'.repeat(b.lv)+'</span> '+esc(b.q)+'<br>✗ 내 답: '+esc(r.choice)+' → 정답: <b>'+esc(b.opts[0])+'</b> <span class="ref">'+esc(b.ref)+'</span></div>'}).join('');
+    box.appendChild(list)}
   const txt=isAll?'나의 BQ(성경지수)는 '+s.score+' · '+grade(s.score)+' ('+topTxt+'). '+run.n+'문항 중 '+s.right+'문항 정답!':'BQ '+M.label+' 도전 '+s.pct+'% · '+badge(s.pct)+' ('+run.n+'문항 중 '+s.right+'문항 정답)';
   if(study){
     dock.innerHTML='<div class="row"><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">학습 결과는 순위표에 저장되지 않아요.</div>';
