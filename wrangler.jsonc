@@ -1,8 +1,9 @@
-// Cloudflare 배포 설정: src/worker.js가 문제를 내주고, site 폴더는 화면 파일로 배포합니다.
+// Cloudflare 배포 설정: src/worker.js가 문제를 내주고(/api/*), site 폴더는 화면 파일로 배포합니다.
+// site에 없는 주소(/api/...)로 온 요청만 Worker가 처리합니다.
 {
   "name": "rodemhi-bq",
   "main": "src/worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
+  "assets": { "directory": "./site", "binding": "ASSETS" }
 }
