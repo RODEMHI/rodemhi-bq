@@ -114,7 +114,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <header>
-  <h1>말씀 퀴즈, 나의 BQ는?</h1>
+  <h1>성경 퀴즈, 나의 BQ는?</h1>
   <p>성경 이야기를 나누듯 한 문제씩 가볍게 풀어 보세요. 점수와 정답은 다 풀고 나서 한꺼번에 알려 드려요. 초급부터 차례로 올라가고, 종합에서는 언제든 나의 BQ(성경지수)를 알아볼 수 있어요.</p>
 </header>
 <main>
@@ -230,7 +230,7 @@ function startScreen(){
   const saved=String(LS.get('bq-nick','')||'').slice(0,20);
   if(saved){cfg.nick=saved;if(!startScreen.seen){const v=myBQ();say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!'+(v?' 지금 나의 BQ는 <b>'+esc(Math.round(+v.score))+'</b>('+grade(+v.score)+')예요.':''))}startScreen.seen=true;modeScreen();return}
   startScreen.seen=true;
-  const askEl=say('안녕하세요, 말씀 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
+  const askEl=say('안녕하세요, 성경 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
   dock.innerHTML='<label class="lbl" for="nm">닉네임</label><div class="row"><input id="nm" placeholder="예: 다윗의물맷돌" maxlength="20" autocomplete="off" enterkeyhint="next" value="'+esc(cfg.nick)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">다음</button></div>';
   const go=()=>{cfg.nick=$('nm').value.trim().slice(0,20)||'참가자';LS.set('bq-nick',cfg.nick);say(esc(cfg.nick),'me');modeScreen()};
   $('nx').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};
