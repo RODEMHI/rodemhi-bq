@@ -22,6 +22,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--wine);color:#fbf3ee;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 26px;border-bottom:3px solid var(--gold);text-align:center}
 header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
+/* 순위표 닉네임 공개 체크는 당분간 숨김(값은 그대로 유지, 기본은 공개) */
+label.chk:has(#pub){display:none}
 header p{margin:0 auto;max-width:62ch;opacity:.88;word-break:keep-all}
 h2{font:700 clamp(22px,3vw,28px)/1.2 "Gowun Batang",serif;margin:0 0 6px}
 main,.wrap{max-width:1120px;margin:0 auto;padding:24px max(4vw,14px)}
