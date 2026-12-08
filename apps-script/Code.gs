@@ -5,7 +5,7 @@
  */
 const SHEET = 'results';
 const MODES = ['beg', 'mid', 'adv', 'all', 'grp']; // grp: 함께 풀기(단체)
-const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답', '유입'];
+const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답', '유입', '공식'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
@@ -16,7 +16,8 @@ function sheet_() {
     s.setFrozenRows(1);
   }
   // 예전에 만든 시트에도 새 제목 칸(예: 유입)을 채워 줍니다.
-  if (s.getRange(1, HEAD.length).getValue() !== HEAD[HEAD.length - 1]) s.getRange(1, HEAD.length).setValue(HEAD[HEAD.length - 1]);
+  const top = s.getRange(1, 1, 1, HEAD.length).getValues()[0];
+  if (top.some(function (v, i) { return v !== HEAD[i]; })) s.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
   return s;
 }
 
@@ -155,11 +156,24 @@ function doPost(e) {
         return out_({ ok: true, dup: true });
       }
     }
+    // 종합은 기기별로 하루(한국 시간) 한 번만 공식: 이미 오늘 공식 기록이 있으면 연습으로 저장
+    let official = mode === 'all' && b.official !== false;
+    if (official) {
+      const dev0 = text_(b.dev, 40, 'unknown'), day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+      const last0 = s.getLastRow();
+      if (last0 > 1) {
+        const rows0 = s.getRange(Math.max(2, last0 - 1999), 1, Math.min(2000, last0 - 1), HEAD.length).getValues();
+        official = !rows0.some(function (r) {
+          return String(r[2]) === dev0 && String(r[4]) === 'all' && r[12] !== 'N' &&
+            Utilities.formatDate(new Date(r[0]), 'Asia/Seoul', 'yyyy-MM-dd') === day;
+        });
+      }
+    }
     s.appendRow([new Date(), runId, text_(b.dev, 40, 'unknown'), text_(b.nick, 20, '참가자'), mode,
       text_(b.form, 8, ''), score, right, r.length, b.pub === false ? 'N' : 'Y', JSON.stringify(r),
-      text_(b.from, 20, '').replace(/[^a-z0-9_-]/gi, '') || 'direct']);
+      text_(b.from, 20, '').replace(/[^a-z0-9_-]/gi, '') || 'direct', mode === 'all' ? (official ? 'Y' : 'N') : '']);
     CacheService.getScriptCache().remove('board');
-    return out_({ ok: true });
+    return out_({ ok: true, official: official });
   } catch (err) {
     return out_({ ok: false, error: 'bad_request' });
   } finally {
@@ -202,7 +216,14 @@ function doGet(e) {
     const dev = String(row[2]), mode = String(row[4]), score = Number(row[6]);
     devs[dev] = 1;
     lastNick[dev] = String(row[3]).replace(/^'/, '');
-    if (mode === 'all') { sumAll += score; nAll++; }
+    if (mode === 'all') {
+      if (row[12] === 'N') return; // 연습 기록은 공식 BQ·순위에 넣지 않음
+      sumAll += score; nAll++;
+      if (row[9] === 'N') return;
+      const a = best.all[dev] || (best.all[dev] = { sum: 0, n: 0, form: 'adapt', dev: dev });
+      a.sum += score; a.n++; a.score = Math.round(a.sum / a.n);
+      return;
+    }
     if (!best[mode] || row[9] === 'N') return;
     const prev = best[mode][dev];
     // 같은 점수면 더 최근 기록으로 바꿉니다.
