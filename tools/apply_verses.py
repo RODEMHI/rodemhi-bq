@@ -1,6 +1,6 @@
 # 사용법: python3 tools/apply_verses.py
 # tools/암송구절_개역개정_입력표.csv 의 "개역개정 본문" 칸에 붙여넣은 본문으로
-# 암송 말씀 문항(구절→장절, 장절→구절)을 다시 만들어 site/questions.json에 반영합니다.
+# 암송 말씀 문항(구절→장절, 장절→구절)을 다시 만들어 data/questions.json에 반영합니다.
 # 칸이 비어 있는 구절은 기존 개역한글 본문을 그대로 씁니다.
 import csv,json,random,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ for x in L:
         y=rnd.choice(others)
         if y not in ds2 and short(y['t'])!=short(x['t']):ds2.append(y)
     out.append([min(x['lv']+1,5),'말씀',x['name']+' 말씀은?',[short(x['t'])]+[short(d['t']) for d in ds2],src,'암송 말씀'])
-p=os.path.join(ROOT,'site/questions.json');raw=open(p,encoding='utf-8').read();d=json.loads(raw)
+p=os.path.join(ROOT,'data/questions.json');raw=open(p,encoding='utf-8').read();d=json.loads(raw)
 d['items']=[i for i in d['items'] if i[5]!='암송 말씀']+out
 head=raw[:raw.index('"items"')]
 open(p,'w',encoding='utf-8').write(head+'"items":[\n'+',\n'.join(json.dumps(i,ensure_ascii=False) for i in d['items'])+'\n]}\n')

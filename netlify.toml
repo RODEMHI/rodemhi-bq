@@ -1,5 +1,0 @@
-# Netlify는 site 폴더만 공개합니다.
-# 배포할 때마다 tools/암송구절_개역개정_입력표.csv 내용을 암송 말씀 문항에 반영합니다.
-[build]
-  publish = "site"
-  command = "python3 tools/apply_verses.py"

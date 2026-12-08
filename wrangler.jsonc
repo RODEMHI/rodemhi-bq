@@ -1,7 +1,8 @@
-// Cloudflare 배포 설정: site 폴더를 정적 사이트로 배포합니다.
+// Cloudflare 배포 설정: src/worker.js가 문제를 내주고, site 폴더는 화면 파일로 배포합니다.
 {
   "name": "rodemhi-bq",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "./site" }
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
 }

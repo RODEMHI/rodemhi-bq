@@ -37,6 +37,7 @@ header{background:radial-gradient(ellipse at 50% 45%,#a5525f 0%,#8e3a48 55%,#7a2
 header{position:relative;overflow:hidden;isolation:isolate}
 header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/bh-mark.svg) center/auto 100% no-repeat;opacity:.42;z-index:-1;pointer-events:none}
 @media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
+.copy{text-align:center;font-size:12px;color:var(--mute);padding:28px 16px 36px;line-height:1.7}
 header .brand{display:inline-flex;align-items:center;gap:6px;color:#f3d99f;font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;border:1px solid rgba(233,196,120,.6);border-radius:999px;padding:3px 12px;margin-bottom:10px}
 header .brand:hover{background:rgba(233,196,120,.15)}
 header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
@@ -157,13 +158,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <p class="note" id="impMsg"></p>
   <div class="scroll"><table id="itemTable"></table></div>
 </section>
+<footer class="copy">© 2026 바이블허브(BibleHub) · 성경 퀴즈, 나의 BQ는?<br>문제와 문제 구성의 무단 복제·배포를 금합니다.</footer>
 <script>
 {
 // [난이도 1~5, 영역, 문제, [정답, 오답, 오답, 오답], 출처]
 
 const hash=s=>{let h=5381;for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;return h};
-// 문제는 questions.json에서 불러옵니다: [난이도, 영역, 문제, [정답, 오답, 오답, 오답], 출처, 성경]
-let BANK=[],BYID={},FIXED=[];
+// 문제은행은 서버(/api)에 있고, 시험에 필요한 문제만 받아 옵니다. 받은 문제는 BYID에 모아 둡니다.
+let META={total:0,fixedN:20,books:[]};const BYID={};
+const keep=a=>{for(const b of a)if(b&&b.id)BYID[b.id]=b;return a};
+const api=async(path,body)=>{const res=await timeout(fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}),15000);const j=await res.json();if(!j.ok)throw new Error(j.error||'api');return j};
 const DOMS=['구약','신약','인물','말씀','교리'],TRIV=0.15,CORE=['하나님은 어떤 분이신가','예수님은 누구신가','하나님이 내게 바라시는 것','사도신경','주기도문','십계명','기본 교리','꼭 알아야 할 성경의 숫자'],isCore=b=>b.ess||CORE.includes(b.book);
 const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:12,2:8}},mid:{label:'중급',lv:[2,3,4],n:20,hint:'★2~4',mix:{2:8,3:9,4:3}},adv:{label:'고급',lv:[4,5],n:20,hint:'★4~5',mix:{4:12,5:8},triv:0.35},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},memo:{label:'말씀 암송',lv:[1,2,3,4,5],n:20,hint:'암송 구절 220'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:20,hint:'단체 문제지'}};
 const MAIN=['beg','mid','adv','all','memo','study'];
@@ -195,13 +199,6 @@ const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);retur
 const topPct=t=>Math.max(0.1,(1-0.5*(1+erf(t/Math.SQRT2)))*100);
 const grade=q=>q>=130?'말씀의 달인':q>=115?'지혜의 단계':q>=100?'충실한 단계':q>=85?'성장 단계':'새싹 단계';
 const badge=p=>p>=90?'완벽 통과':p>=70?'통과':p>=50?'조금만 더':'다시 도전';
-
-// 고정 문제지: 난이도별 4문항씩 20문항, 누구에게나 같은 문제·같은 순서·같은 보기 순서
-function initBank(items){
-  BANK=items.filter(x=>Array.isArray(x)&&[1,2,3,4,5].includes(x[0])&&typeof x[2]==='string'&&Array.isArray(x[3])&&x[3].length===4).map(([lv,dom,q,opts,ref,book,t])=>({id:'q'+hash(q).toString(36),lv,dom:dom==='지리·역사'?'구약':dom,triv:t===1,ess:t===2,q,opts:opts.map(String),ref:String(ref||''),book:String(book||'')}));
-  BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
-  FIXED=[1,2,3,4,5].flatMap(lv=>{const pool=BANK.filter(b=>b.lv===lv&&!b.triv).sort((a,b)=>hash(a.id+'f')-hash(b.id+'f'));const out=[];let d=0;while(out.length<4&&pool.length){const k=pool.findIndex(b=>b.dom===DOMS[d%5]);out.push(pool.splice(k<0?0:k,1)[0]);d++}return out});
-}
 
 const $=id=>document.getElementById(id);
 const log=$('log'),dock=$('dock');
@@ -264,7 +261,7 @@ function modeScreen(){
   const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
   if(GROUP){
     cfg.mode='grp';
-    say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+FIXED.length+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
+    say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+META.fixedN+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
     dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
     $('back').onclick=renameScreen;$('go').onclick=begin;settleNow();return;
   }
@@ -272,7 +269,7 @@ function modeScreen(){
   if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const m=cfg.mode;
   const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 70%</small>';if(k==='all'||k==='study'||k==='memo')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
-  const books=[...new Set(BANK.map(b=>b.book).filter(Boolean))].map(bk=>[bk,BANK.filter(b=>b.book===bk).length]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
+  const books=(Array.isArray(META.books)?META.books:[]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
   if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
   dock.innerHTML=nickbar+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'</div>'
    +'<div id="bookOpt" '+(m==='study'?'':'hidden')+'><div class="lbl">성경 책을 고르세요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
@@ -284,19 +281,18 @@ function modeScreen(){
   $('back').onclick=renameScreen;$('go').onclick=begin;
   settleNow();
 }
-function begin(){
+async function begin(){
   cfg.pub=$('pub')?$('pub').checked:cfg.pub;
   if(GROUP)cfg.mode='grp';
   else if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
   const memo=cfg.mode==='memo',M=MODES[memo?'study':cfg.mode],mode=memo?'study':cfg.mode;
   S={nick:cfg.nick,mode,form:mode==='all'?'adapt':mode==='grp'?'fixed':mode==='study'?'study':'set',book:mode==='study'?(memo?'암송 말씀':cfg.book):'',pub:cfg.pub,resp:[],used:new Set(),domOrder:shuffle(DOMS),cur:null,queue:null};
-  if(mode==='grp')S.queue=FIXED.slice();
-  else if(mode!=='all'){
-    const seen=seenSet(),out=[];let d=0;
-    const pri=b=>mode!=='adv'&&isCore(b),order=c=>[...shuffle(c.filter(b=>!seen.has(b.id)&&pri(b))),...shuffle(c.filter(b=>!seen.has(b.id)&&!pri(b))),...shuffle(c.filter(b=>seen.has(b.id)))];const take=(pool,n)=>{let c=0;while(c<n&&pool.length){const k=pool.findIndex(b=>b.dom===S.domOrder[d%5]);out.push(pool.splice(k<0?0:k,1)[0]);d++;c++}return c};const draw=(cand,n)=>{if(mode==='study')return take(order(cand),n);const t=Math.floor(n*(M.triv??TRIV)+Math.random()),core=order(cand.filter(b=>!b.triv)),tri=order(cand.filter(b=>b.triv));const got=take(core,n-t);take(tri,n-got)};
-    if(M.mix)Object.entries(M.mix).forEach(([lv,n])=>draw(BANK.filter(b=>b.lv===+lv),n));
-    else draw(BANK.filter(b=>mode==='study'?(!S.book||b.book===S.book):M.lv.includes(b.lv)),M.n);
-    S.queue=out.sort((a,b)=>a.lv-b.lv);
+  const run=S;
+  if(mode!=='all'){
+    dock.innerHTML='<div class="note">문제를 준비하는 중입니다…</div>';
+    try{const j=await api('set',{mode:memo?'memo':mode,book:S.book,seen:[...seenSet()].slice(-800),domOrder:S.domOrder});if(S!==run)return;S.queue=keep(Array.isArray(j.items)?j.items:[])}
+    catch(_){if(S!==run)return;dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
+    if(!S.queue.length){dock.innerHTML='<div class="note">문제가 없습니다.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
   }
   S.len=S.queue?S.queue.length:M.n;
   const desc=(memo?'말씀 암송':mode==='study'?'말씀 학습 · '+(S.book||'전체'):M.label)+' · '+S.len+'문항';
@@ -305,14 +301,18 @@ function begin(){
   say('한 문제에 '+LIMIT[mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
   update();next();
 }
-function pickAdaptive(){
+async function pickAdaptive(){
   const target=(S.resp.length?eap(S.resp).m:0)-0.3,dom=S.domOrder[S.resp.length%5];
-  let pool=BANK.filter(b=>!S.used.has(b.id));const inDom=pool.filter(b=>b.dom===dom);if(inDom.length)pool=inDom;
-  const seen=seenSet();return pool.map(b=>({b,d:Math.abs(b.lv-3-target)+Math.random()*0.4+(seen.has(b.id)?0.8:0)+(b.triv?1.2:0)-(isCore(b)&&!seen.has(b.id)?0.4:0)})).sort((x,y)=>x.d-y.d)[0]?.b;
+  for(let i=0;i<2;i++){try{const j=await api('next',{used:[...S.used],seen:[...seenSet()].slice(-800),target,dom});return j.item?keep([j.item])[0]:null}catch(_){}}
+  throw new Error('net');
 }
-function next(){
+async function next(){
   if(S.resp.length>=S.len)return finish();
-  const it=S.queue?S.queue[S.resp.length]:pickAdaptive();if(!it)return finish();
+  const run=S;let it;
+  if(S.queue)it=S.queue[S.resp.length];
+  else{try{it=await pickAdaptive()}catch(_){if(S!==run)return;dock.innerHTML='<div class="note">다음 문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div><button type="button" class="primary" id="retryQ">다시 시도</button>';$('retryQ').onclick=next;return}
+    if(S!==run)return}
+  if(!it)return finish();
   S.used.add(it.id);
   const opts=S.form==='fixed'?shuffle(it.opts,rng(hash(it.id))):shuffle(it.opts);
   S.cur={it,opts};
@@ -478,24 +478,24 @@ function render(){
   $('boards').innerHTML=keys.map(k=>[k,MODES[k]]).map(([k,v])=>{const rows=Array.isArray(B.boards&&B.boards[k])?B.boards[k]:[];return '<div class="board"><h3>'+v.label+(k==='all'?' · BQ 상위 10':' · 정답률 상위 10')+'</h3>'+(rows.length?'<table><tbody>'+rows.map((r,i)=>'<tr'+(MYKEY&&r.k===MYKEY?' class="mine"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.nick)+(r.form==='fixed'?' <span class="note">고정</span>':'')+'</td><td class="n"><b>'+esc(Math.round(+r.score))+(k==='all'?'':'%')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">아직 기록이 없습니다.</p>')+'</div>'}).join('');
 }
 let CSV='';
-function renderAdmin(items){
-  const st={};for(const x of items){const id=String(x[0]);if(BYID[id])st[id]={n:+x[1]||0,c:+x[2]||0}}
-  const rows=BANK.map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
+async function renderAdmin(items){
+  const st={};for(const x of items){const id=String(x[0]);st[id]={n:+x[1]||0,c:+x[2]||0}}
+  const need=Object.keys(st).filter(id=>!BYID[id]);for(let i=0;i<need.length;i+=60){try{keep((await api('items',{ids:need.slice(i,i+60)})).items||[])}catch(_){}}
+  const rows=Object.keys(st).map(id=>BYID[id]).filter(Boolean).map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
     .filter(x=>x.n>0).sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||b.n-a.n);
   if(!rows.length){$('itemTable').innerHTML='<tbody><tr><td class="note">아직 응답이 쌓인 문항이 없습니다.</td></tr></tbody>';CSV='';return}
-  $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">응답이 있는 문항 '+rows.length+'개만 표시합니다. 전체 문제 은행은 '+BANK.length+'문항입니다.</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
+  $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">응답이 있는 문항 '+rows.length+'개만 표시합니다. 전체 문제 은행은 '+META.total+'문항입니다.</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   CSV='id,난이도,영역,문항,응답수,정답률,판정\n'+rows.map(x=>[x.b.id,x.b.lv,x.b.dom,q(x.b.q),x.n,x.rate==null?'':Math.round(x.rate*100),x.flag].join(',')).join('\n');
 }
 if(location.hash==='#admin'){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
-    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
+    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
   $('csv').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('csv').textContent='복사했습니다'}catch(_){$('csv').textContent='복사할 수 없습니다'}}}
 render();
 dock.innerHTML='<div class="note">문제를 불러오는 중입니다…</div>';
-fetch('questions.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('http');return r.json()})
-  .then(d=>{initBank(Array.isArray(d&&d.items)?d.items:[]);if(!BANK.length)throw new Error('empty');startScreen()})
+api('meta').then(j=>{META=j;if(!META.total)throw new Error('empty');startScreen()})
   .catch(()=>{dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>'});
 }
 </script>
