@@ -5,7 +5,7 @@
  */
 const SHEET = 'results';
 const MODES = ['beg', 'mid', 'adv', 'all', 'grp']; // grp: 함께 풀기(단체)
-const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답'];
+const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답', '유입'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
@@ -15,6 +15,8 @@ function sheet_() {
     s.appendRow(HEAD);
     s.setFrozenRows(1);
   }
+  // 예전에 만든 시트에도 새 제목 칸(예: 유입)을 채워 줍니다.
+  if (s.getRange(1, HEAD.length).getValue() !== HEAD[HEAD.length - 1]) s.getRange(1, HEAD.length).setValue(HEAD[HEAD.length - 1]);
   return s;
 }
 
@@ -154,7 +156,8 @@ function doPost(e) {
       }
     }
     s.appendRow([new Date(), runId, text_(b.dev, 40, 'unknown'), text_(b.nick, 20, '참가자'), mode,
-      text_(b.form, 8, ''), score, right, r.length, b.pub === false ? 'N' : 'Y', JSON.stringify(r)]);
+      text_(b.form, 8, ''), score, right, r.length, b.pub === false ? 'N' : 'Y', JSON.stringify(r),
+      text_(b.from, 20, '').replace(/[^a-z0-9_-]/gi, '') || 'direct']);
     CacheService.getScriptCache().remove('board');
     return out_({ ok: true });
   } catch (err) {

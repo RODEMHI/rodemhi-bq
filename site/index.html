@@ -368,7 +368,7 @@ function domRows(d,isAll){return '<small>영역별 '+(isAll?'지수':'정답률'
 function finish(){
   S.done=true;update();
   const s=summary(S.resp,S.mode),M=MODES[S.mode],isAll=S.mode==='all';
-  const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,r:S.resp.map(x=>[x.id,x.ok?1:0])};
+  const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,from:FROM,r:S.resp.map(x=>[x.id,x.ok?1:0])};
   const study=S.mode==='study',grp=S.mode==='grp';
   const endEl=say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
   const prevBQ=myBQ();
@@ -409,6 +409,14 @@ function finish(){
   $('retry').onclick=doSave;doSave();
 }
 
+// ---- 유입 경로: ?from=yt 같은 표시, 없으면 카톡·페이스북·인스타 앱 브라우저나 이전 페이지로 짐작 ----
+const FROM=(()=>{let f='';try{const u=new URL(location.href);f=(u.searchParams.get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+  if(u.searchParams.has('from')){u.searchParams.delete('from');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(_){}
+  if(!f){const ua=navigator.userAgent,r=document.referrer;
+    f=/KAKAOTALK/i.test(ua)?'kakao':/FBAN|FBAV|FB_IAB/i.test(ua)?'facebook':/Instagram/i.test(ua)?'instagram':/NAVER\(inapp|BAND/i.test(ua)?'naver':
+      /youtube\.com|youtu\.be/i.test(r)?'youtube':/facebook\.com/i.test(r)?'facebook':/instagram\.com/i.test(r)?'instagram':/kakao/i.test(r)?'kakao':/naver\.com/i.test(r)?'naver':/google\./i.test(r)?'google':''}
+  if(f){LS.set('bq-from',f);return f}
+  const prev=LS.get('bq-from','');return typeof prev==='string'&&prev?prev:'direct'})();
 // ---- 문제 오류 신고 ----
 const REP={open:false,pending:false};
 const reported=()=>{const a=LS.get('bq-reported',[]);return new Set(Array.isArray(a)?a:[])};
