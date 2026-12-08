@@ -184,7 +184,7 @@ const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(
 const myBQ=()=>{const v=LS.get('bq-my',null);return v&&Number.isFinite(+v.score)?v:null};
 const bqTag=()=>{const v=myBQ();return v?' <span class="bqtag">BQ '+esc(Math.round(+v.score))+'</span>':''};
 const seenSet=()=>{const a=LS.get('bq-seen',[]);return new Set(Array.isArray(a)?a:[])};
-const LIMIT={beg:20,mid:20,adv:15,all:20,study:30,memo:30,grp:20};let TIMER=null;
+const LIMIT={beg:20,mid:20,adv:20,all:20,study:30,memo:30,grp:20};let TIMER=null;
 const stopTimer=()=>{if(TIMER){cancelAnimationFrame(TIMER);TIMER=null}};
 const EXP={1:.9,2:.75,3:.6,4:.45,5:.35};
 
