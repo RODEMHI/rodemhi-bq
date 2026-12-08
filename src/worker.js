@@ -16,6 +16,8 @@ const MODES = {
 const BANK = (RAW.items || []).filter(x => Array.isArray(x) && [1, 2, 3, 4, 5].includes(x[0]) && typeof x[2] === 'string' && Array.isArray(x[3]) && x[3].length === 4)
   .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
 const BYID = new Map(BANK.map(b => [b.id, b]));
+// 같은 암송 구절에서 나온 두 문제(구절→장절, 장절→구절)는 한 시험에 함께 내지 않도록 묶음 키를 둡니다.
+const vkey = b => b.book === '암송 말씀' ? 'v:' + b.ref.replace(/\s*\(.*\)$/, '') : b.id;
 const isCore = b => b.ess || CORE.includes(b.book);
 const FIXED = [1, 2, 3, 4, 5].flatMap(lv => {
   const pool = BANK.filter(b => b.lv === lv && !b.triv).sort((a, b) => hash(a.id + 'f') - hash(b.id + 'f'));
@@ -40,10 +42,29 @@ function drawSet(mode, book, seen, domOrder) {
   const out = []; let d = 0;
   const pri = b => key !== 'adv' && isCore(b);
   const order = c => [...shuffle(c.filter(b => !seen.has(b.id) && pri(b))), ...shuffle(c.filter(b => !seen.has(b.id) && !pri(b))), ...shuffle(c.filter(b => seen.has(b.id)))];
-  const take = (pool, n) => { let c = 0; while (c < n && pool.length) { const k = pool.findIndex(b => b.dom === domOrder[d % 5]); out.push(pool.splice(k < 0 ? 0 : k, 1)[0]); d++; c++; } return c; };
+  // 고르는 순서: ① 이번 영역의 안 본 문제 ② 다른 영역의 안 본 문제 ③ 이번 영역의 본 문제 ④ 아무 문제
+  const keys = new Set();
+  const take = (pool, n) => {
+    let c = 0;
+    pool = pool.filter(b => !keys.has(vkey(b)));
+    while (c < n && pool.length) {
+      const dm = domOrder[d % 5];
+      let k = pool.findIndex(b => b.dom === dm && !seen.has(b.id));
+      if (k < 0) k = pool.findIndex(b => !seen.has(b.id));
+      if (k < 0) k = pool.findIndex(b => b.dom === dm);
+      if (k < 0) k = 0;
+      const it = pool.splice(k, 1)[0]; keys.add(vkey(it)); pool = pool.filter(b => vkey(b) !== vkey(it));
+      out.push(it); d++; c++;
+    }
+    return c;
+  };
   const draw = (cand, n) => {
     if (key === 'study') return take(order(cand), n);
-    const t = Math.floor(n * (M.triv ?? TRIV) + Math.random()), core = order(cand.filter(b => !b.triv)), tri = order(cand.filter(b => b.triv));
+    const core = order(cand.filter(b => !b.triv)), tri = order(cand.filter(b => b.triv));
+    // 암기형 몫은 안 본 암기형 문제가 있는 만큼만: 다 봤으면 그 자리를 안 본 일반 문제로 채웁니다.
+    const freshCore = core.filter(b => !seen.has(b.id)).length, freshTri = tri.filter(b => !seen.has(b.id)).length;
+    let t = Math.floor(n * (M.triv ?? TRIV) + Math.random());
+    if (freshTri < t && freshCore >= n - freshTri) t = freshTri;
     const got = take(core, n - t); take(tri, n - got);
   };
   if (M.mix) Object.entries(M.mix).forEach(([lv, n]) => draw(BANK.filter(b => b.lv === +lv), n));
@@ -53,10 +74,14 @@ function drawSet(mode, book, seen, domOrder) {
 
 // 종합(적응형): 다음 한 문제
 function pickNext(used, seen, target, dom) {
-  let pool = BANK.filter(b => !used.has(b.id)); const inDom = pool.filter(b => b.dom === dom); if (inDom.length) pool = inDom;
+  const usedKeys = new Set([...used].map(id => BYID.get(id)).filter(Boolean).map(vkey));
+  let pool = BANK.filter(b => !used.has(b.id) && !usedKeys.has(vkey(b)));
+  // 안 본 문제를 먼저: 이번 영역의 안 본 문제 → 다른 영역의 안 본 문제 → 이번 영역 전체
+  const fresh = pool.filter(b => !seen.has(b.id)), fd = fresh.filter(b => b.dom === dom), inDom = pool.filter(b => b.dom === dom);
+  if (fd.length) pool = fd; else if (fresh.length) pool = fresh; else if (inDom.length) pool = inDom;
   let best = null, bd = Infinity;
   for (const b of pool) {
-    const d = Math.abs(b.lv - 3 - target) + Math.random() * 0.4 + (seen.has(b.id) ? 0.8 : 0) + (b.triv ? 1.2 : 0) - (isCore(b) && !seen.has(b.id) ? 0.4 : 0);
+    const d = Math.abs(b.lv - 3 - target) + Math.random() * 0.4 + (seen.has(b.id) ? 3 : 0) + (b.triv ? 1.2 : 0) - (isCore(b) && !seen.has(b.id) ? 0.4 : 0);
     if (d < bd) { bd = d; best = b; }
   }
   return best;
@@ -68,12 +93,12 @@ async function api(req, url) {
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (p === '/api/set') {
-    const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), ids(b.seen, 800), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
+    const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), ids(b.seen, 3000), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
     return items ? json({ ok: true, items: items.map(pub) }) : json({ ok: false, error: 'mode' }, 400);
   }
   if (p === '/api/next') {
     const t = Math.max(-4, Math.min(4, Number(b.target) || 0));
-    const it = pickNext(ids(b.used, 60), ids(b.seen, 800), t, DOMS.includes(b.dom) ? b.dom : DOMS[0]);
+    const it = pickNext(ids(b.used, 60), ids(b.seen, 3000), t, DOMS.includes(b.dom) ? b.dom : DOMS[0]);
     return json({ ok: true, item: it ? pub(it) : null });
   }
   if (p === '/api/items') { // 관리자 통계·검토용: 한 번에 60문항까지

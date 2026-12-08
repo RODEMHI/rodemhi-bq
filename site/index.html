@@ -290,7 +290,7 @@ async function begin(){
   const run=S;
   if(mode!=='all'){
     dock.innerHTML='<div class="note">문제를 준비하는 중입니다…</div>';
-    try{const j=await api('set',{mode:memo?'memo':mode,book:S.book,seen:[...seenSet()].slice(-800),domOrder:S.domOrder});if(S!==run)return;S.queue=keep(Array.isArray(j.items)?j.items:[])}
+    try{const j=await api('set',{mode:memo?'memo':mode,book:S.book,seen:[...seenSet()].slice(-3000),domOrder:S.domOrder});if(S!==run)return;S.queue=keep(Array.isArray(j.items)?j.items:[])}
     catch(_){if(S!==run)return;dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
     if(!S.queue.length){dock.innerHTML='<div class="note">문제가 없습니다.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
   }
@@ -303,7 +303,7 @@ async function begin(){
 }
 async function pickAdaptive(){
   const target=(S.resp.length?eap(S.resp).m:0)-0.3,dom=S.domOrder[S.resp.length%5];
-  for(let i=0;i<2;i++){try{const j=await api('next',{used:[...S.used],seen:[...seenSet()].slice(-800),target,dom});return j.item?keep([j.item])[0]:null}catch(_){}}
+  for(let i=0;i<2;i++){try{const j=await api('next',{used:[...S.used],seen:[...seenSet()].slice(-3000),target,dom});return j.item?keep([j.item])[0]:null}catch(_){}}
   throw new Error('net');
 }
 async function next(){
@@ -340,7 +340,7 @@ function answer(k){
   const timeout=k<0,choice=timeout?'시간 초과':c.opts[k],ans=c.it.opts[0],ok=!timeout&&choice===ans;
   say(timeout?'⏱ 시간 초과':esc(choice),'me');
   S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
-  {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-600))}}
+  {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-3000))}}
   if(S.mode==='study'){say((ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>')+flagBtn(c.it.id,choice),ok?'host ok':'host no');update();const run=S;setTimeout(()=>{if(S!==run)return;if(REP.open)REP.pending=true;else next()},1400);return}
   update();setTimeout(next,450);
 }
