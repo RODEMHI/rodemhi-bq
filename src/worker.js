@@ -17,7 +17,11 @@ const BANK = (RAW.items || []).filter(x => Array.isArray(x) && [1, 2, 3, 4, 5].i
   .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
 const BYID = new Map(BANK.map(b => [b.id, b]));
 // 같은 암송 구절에서 나온 두 문제(구절→장절, 장절→구절)는 한 시험에 함께 내지 않도록 묶음 키를 둡니다.
-const vkey = b => b.book === '암송 말씀' ? 'v:' + b.ref.replace(/\s*\(.*\)$/, '') : b.id;
+// 말씀(구절) 문제와 암송 문제는 '구절' 단위로 묶습니다: 같은 구절을 다른 방식으로 묻는 문제는 같은 문제로 봅니다.
+const vref = b => String(b.ref).split(/[;,]/)[0].replace(/\s*\(.*\)\s*$/, '').replace(/\s+/g, '');
+const vkey = b => (b.book === '암송 말씀' || b.dom === '말씀') && vref(b) ? 'v:' + vref(b) : b.id;
+// 본 문제 판단: 그 문제를 봤거나, 같은 구절의 다른 문제를 봤으면 '본 문제'
+const seenOf = ids => { const v = new Set(); for (const id of ids) { const b = BYID.get(id); if (b) v.add(vkey(b)); } return { has: id => ids.has(id) || (BYID.has(id) && v.has(vkey(BYID.get(id)))) }; };
 const isCore = b => b.ess || CORE.includes(b.book);
 const FIXED = [1, 2, 3, 4, 5].flatMap(lv => {
   const pool = BANK.filter(b => b.lv === lv && !b.triv).sort((a, b) => hash(a.id + 'f') - hash(b.id + 'f'));
@@ -93,12 +97,12 @@ async function api(req, url) {
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (p === '/api/set') {
-    const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), ids(b.seen, 3000), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
+    const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), seenOf(ids(b.seen, 3000)), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
     return items ? json({ ok: true, items: items.map(pub) }) : json({ ok: false, error: 'mode' }, 400);
   }
   if (p === '/api/next') {
     const t = Math.max(-4, Math.min(4, Number(b.target) || 0));
-    const it = pickNext(ids(b.used, 60), ids(b.seen, 3000), t, DOMS.includes(b.dom) ? b.dom : DOMS[0]);
+    const it = pickNext(ids(b.used, 60), seenOf(ids(b.seen, 3000)), t, DOMS.includes(b.dom) ? b.dom : DOMS[0]);
     return json({ ok: true, item: it ? pub(it) : null });
   }
   if (p === '/api/items') { // 관리자 통계·검토용: 한 번에 60문항까지
