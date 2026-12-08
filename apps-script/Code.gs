@@ -194,19 +194,22 @@ function doGet(e) {
   let sumAll = 0, nAll = 0;
   const best = {};
   MODES.forEach(function (m) { best[m] = {}; });
+  const lastNick = {}; // 기기별 가장 최근 닉네임
   data.forEach(function (row) {
     const dev = String(row[2]), mode = String(row[4]), score = Number(row[6]);
     devs[dev] = 1;
+    lastNick[dev] = String(row[3]).replace(/^'/, '');
     if (mode === 'all') { sumAll += score; nAll++; }
     if (!best[mode] || row[9] === 'N') return;
     const prev = best[mode][dev];
-    if (!prev || score > prev.score) best[mode][dev] = { nick: String(row[3]).replace(/^'/, ''), score: score, form: String(row[5]), dev: dev };
+    // 같은 점수면 더 최근 기록으로 바꿉니다.
+    if (!prev || score >= prev.score) best[mode][dev] = { score: score, form: String(row[5]), dev: dev };
   });
   const boards = {};
   MODES.forEach(function (m) {
     boards[m] = Object.keys(best[m]).map(function (d) { return best[m][d]; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 10)
-      .map(function (x) { return { nick: x.nick, score: x.score, form: x.form, k: key_(x.dev) }; });
+      .map(function (x) { return { nick: lastNick[x.dev] || '참가자', score: x.score, form: x.form, k: key_(x.dev) }; });
   });
   const json = JSON.stringify({ ok: true, people: Object.keys(devs).length, runs: data.length,
     avgAll: nAll ? sumAll / nAll : null, boards: boards });
