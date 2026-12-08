@@ -36,6 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 header{background:radial-gradient(ellipse at 50% 45%,#a5525f 0%,#8e3a48 55%,#7a2d3a 100%);color:#fbf3ee;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 26px;border-bottom:3px solid var(--gold);text-align:center}
 header{position:relative;overflow:hidden;isolation:isolate}
 header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/bh-mark.svg) center/auto 100% no-repeat;opacity:.42;z-index:-1;pointer-events:none}
+@media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
 header .brand{display:inline-flex;align-items:center;gap:6px;color:#f3d99f;font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;border:1px solid rgba(233,196,120,.6);border-radius:999px;padding:3px 12px;margin-bottom:10px}
 header .brand:hover{background:rgba(233,196,120,.15)}
 header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
