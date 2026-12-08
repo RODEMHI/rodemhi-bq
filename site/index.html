@@ -157,7 +157,7 @@ const hash=s=>{let h=5381;for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;retur
 // 문제는 questions.json에서 불러옵니다: [난이도, 영역, 문제, [정답, 오답, 오답, 오답], 출처, 성경]
 let BANK=[],BYID={},FIXED=[];
 const DOMS=['구약','신약','인물','말씀','교리'],TRIV=0.15,CORE=['하나님은 어떤 분이신가','예수님은 누구신가','하나님이 내게 바라시는 것','사도신경','주기도문','십계명','기본 교리','꼭 알아야 할 성경의 숫자'],isCore=b=>b.ess||CORE.includes(b.book);
-const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:12,2:8}},mid:{label:'중급',lv:[2,3,4],n:20,hint:'★2~4',mix:{2:8,3:9,4:3}},adv:{label:'고급',lv:[4,5],n:20,hint:'★4~5',mix:{4:10,5:10},triv:0.5},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},memo:{label:'말씀 암송',lv:[1,2,3,4,5],n:20,hint:'암송 구절 220'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:20,hint:'단체 문제지'}};
+const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:12,2:8}},mid:{label:'중급',lv:[2,3,4],n:20,hint:'★2~4',mix:{2:8,3:9,4:3}},adv:{label:'고급',lv:[4,5],n:20,hint:'★4~5',mix:{4:12,5:8},triv:0.35},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},memo:{label:'말씀 암송',lv:[1,2,3,4,5],n:20,hint:'암송 구절 220'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:20,hint:'단체 문제지'}};
 const MAIN=['beg','mid','adv','all','memo','study'];
 const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
 const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
