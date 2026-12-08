@@ -238,7 +238,7 @@ function startScreen(){
 }
 function renameScreen(){
   const old=cfg.nick;
-  const askEl=say('새 닉네임을 알려 주세요. 바꾸면 지금까지 순위표에 남은 이전 기록의 닉네임도 모두 함께 바뀌어요.');
+  const askEl=say('새 닉네임을 알려 주세요. 바꾸면 지금까지 저장된 이전 기록의 닉네임도 모두 함께 바뀌어요.');
   dock.innerHTML='<label class="lbl" for="nm">새 닉네임</label><div class="row"><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="done" value="'+esc(old)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">바꾸기</button></div><button type="button" id="cancel">취소</button>';
   const done=async()=>{
     const nick=$('nm').value.trim().slice(0,20);
@@ -391,13 +391,13 @@ function finish(){
     $('again').onclick=startScreen;return;
   }
   dock.innerHTML='<div class="note" id="saveMsg">결과를 저장하는 중입니다…</div><button type="button" id="retry" hidden>다시 저장하기</button>'
-    +'<div class="row"><button type="button" id="seeBoard">'+(grp?'단체 순위 보기':'공동체 순위 보기')+'</button><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">'+esc(txt)+'</div>';
+    +'<div class="row"><button type="button" id="seeBoard" hidden>'+(grp?'단체 순위 보기':'공동체 순위 보기')+'</button><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">'+esc(txt)+'</div>';
   const copy=(btn,val)=>async()=>{try{await navigator.clipboard.writeText(val);btn.textContent='복사했습니다'}catch(_){btn.textContent='직접 선택해 복사해 주세요'}};
   $('cp').onclick=copy($('cp'),txt);
   $('again').onclick=startScreen;
-  const reveal=()=>{const band=$('boardBand');if(band.hidden){band.hidden=false;band.classList.add('show');render()}};
+  const reveal=()=>{if(!BOARD_ON)return;const band=$('boardBand');if(band.hidden){band.hidden=false;band.classList.add('show');render()}};
   $('seeBoard').onclick=()=>{reveal();$('boardBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
-  const doSave=()=>{$('retry').hidden=true;$('saveMsg').textContent='결과를 저장하는 중입니다…';save({...run,nick:S.nick,dev:DEV}).then(ok=>{$('saveMsg').textContent=ok?'결과가 공동체 순위표에 저장되었습니다.':'인터넷 연결 문제로 저장하지 못했습니다. 다시 저장하기를 눌러 주세요.';$('retry').hidden=ok;loadBoard().then(reveal)})};
+  const doSave=()=>{$('retry').hidden=true;$('saveMsg').textContent='결과를 저장하는 중입니다…';save({...run,nick:S.nick,dev:DEV}).then(ok=>{$('saveMsg').textContent=ok?(BOARD_ON?'결과가 공동체 순위표에 저장되었습니다.':'결과가 저장되었습니다.'):'인터넷 연결 문제로 저장하지 못했습니다. 다시 저장하기를 눌러 주세요.';$('retry').hidden=ok;loadBoard().then(()=>{$('seeBoard').hidden=!BOARD_ON;if(ok)$('saveMsg').textContent=BOARD_ON?'결과가 공동체 순위표에 저장되었습니다.':'결과가 저장되었습니다.';reveal()})})};
   $('retry').onclick=doSave;doSave();
 }
 
@@ -448,9 +448,11 @@ async function renameAll(nick){
   if(!API_URL)return false;
   try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'rename',dev:DEV,nick})}),15000);const j=await res.json();if(j.ok){loadBoard();return true}return false}catch(_){return false}
 }
+// 공동체 순위표는 전체 응시가 BOARD_OPEN건 이상 쌓이면 자동으로 공개 (함께 풀기 링크의 단체 순위는 항상 공개)
+const BOARD_OPEN=1000;let BOARD_ON=false;
 async function loadBoard(){
   if(!API_URL){$('boardNote').textContent='아직 저장소가 연결되지 않았습니다. index.html의 API_URL을 설정해 주세요.';return}
-  try{const res=await timeout(fetch(API_URL+'?action=board&t='+Date.now()),15000);const j=await res.json();if(!j.ok)throw 0;BOARD=j;$('boardNote').textContent='각 단계에서 참여자별 최고 기록입니다.';render()}
+  try{const res=await timeout(fetch(API_URL+'?action=board&t='+Date.now()),15000);const j=await res.json();if(!j.ok)throw 0;BOARD=j;BOARD_ON=!!GROUP||(+j.runs||0)>=BOARD_OPEN;$('boardNote').textContent='각 단계에서 참여자별 최고 기록입니다.';render()}
   catch(_){$('boardNote').textContent='순위표를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'}
 }
 function render(){
