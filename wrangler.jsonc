@@ -1,0 +1,6 @@
+// Cloudflare 배포 설정: site 폴더를 정적 사이트로 배포합니다.
+{
+  "name": "rodemhi-bq",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
