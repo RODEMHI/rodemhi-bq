@@ -1,8 +1,10 @@
 # main 브랜치에 올라올 때마다 site 폴더를 GitHub Pages(bq.rodemhi.co.kr)에 배포합니다.
 name: Deploy to GitHub Pages
+# 지금은 저장소가 비공개라 Pages를 쓸 수 없어 수동 실행만 켜 둡니다.
+# 공개로 바꾸고 Pages를 쓰게 되면 아래 push 두 줄의 주석을 풀면 됩니다.
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
