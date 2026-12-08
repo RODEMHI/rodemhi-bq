@@ -22,6 +22,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--wine);color:#fbf3ee;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 26px;border-bottom:3px solid var(--gold);text-align:center}
 header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
+button.flag{min-height:30px;padding:2px 10px;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;margin-left:6px;vertical-align:middle;text-align:center}
+button.flag:disabled{opacity:.7}
+#rep{border:2px solid var(--gold);border-radius:14px;padding:0;max-width:min(460px,94vw);width:100%;color:var(--ink);background:var(--card)}
+#rep::backdrop{background:rgba(30,10,15,.45)}
+#rep form{padding:18px;display:grid;gap:10px}
+#rep h3{margin:0;font-size:18px;color:var(--wine)}
+#rep .rq{font-size:14px;background:var(--wineSoft);border-radius:8px;padding:8px 10px}
+#rep label{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;font-size:15px;min-height:34px;cursor:pointer}
+#rep input[type=radio]{all:revert;width:18px;height:18px;margin:0;flex:none;accent-color:var(--wine)}
+#rep input[type=text]{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box}
+#rep .row{display:flex;gap:8px;justify-content:flex-end}#rep .row button{text-align:center;min-width:90px}
 /* 순위표 닉네임 공개 체크는 당분간 숨김(값은 그대로 유지, 기본은 공개) */
 label.chk:has(#pub){display:none}
 header p{margin:0 auto;max-width:62ch;opacity:.88;word-break:keep-all}
@@ -293,8 +304,13 @@ function next(){
   dock.innerHTML='<div class="tm" id="tm" role="timer" aria-label="남은 시간"><div class="bar"><i id="tbar" style="width:100%"></i></div><b id="tnum">'+lim+'초</b></div><div class="opts">'+opts.map((o,k)=>'<button type="button" data-k="'+k+'"><span class="num">'+(k+1)+'</span>'+esc(o)+'</button>').join('')+'</div>';
   dock.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)};
   settleNow(S.resp.length===0&&S.introEl?[S.introEl,qEl]:qEl);
-  stopTimer();const t0=performance.now(),cur=S.cur;let shown=lim;
-  const tick=()=>{if(S.cur!==cur)return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
+  runTimer();
+}
+// 제한 시간 진행 (오류 신고 창을 닫은 뒤 다시 시작할 때도 사용)
+function runTimer(){
+  const lim=LIMIT[S.mode];
+  stopTimer();const t0=performance.now(),cur=S.cur;let shown=-1;
+  const tick=()=>{if(S.cur!==cur||!$('tbar'))return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
     $('tbar').style.width=(left/lim*100)+'%';const sec=Math.ceil(left);if(sec!==shown){shown=sec;$('tnum').textContent=sec+'초';$('tm').classList.toggle('warn',sec<=5)}
     if(left<=0){TIMER=null;answer(-1);return}TIMER=requestAnimationFrame(tick)};
   TIMER=requestAnimationFrame(tick);
@@ -306,7 +322,7 @@ function answer(k){
   say(timeout?'⏱ 시간 초과':esc(choice),'me');
   S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
   {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-600))}}
-  if(S.mode==='study'){say(ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>',ok?'host ok':'host no');update();setTimeout(next,1400);return}
+  if(S.mode==='study'){say((ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>')+flagBtn(c.it.id,choice),ok?'host ok':'host no');update();const run=S;setTimeout(()=>{if(S!==run)return;if(REP.open)REP.pending=true;else next()},1400);return}
   update();setTimeout(next,450);
 }
 function summary(resp,mode){
@@ -350,10 +366,12 @@ function finish(){
     else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 70% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
     else say(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':MODES[nx].label+' 단계에 도전해 보세요.')}
   const wrongs=S.resp.map((r,i)=>[r,i]).filter(([r])=>!r.ok),wrong=wrongs.length;
-  const box=say('<b>결과</b> · 전체 '+run.n+'문항 중 <b>정답 '+s.right+'</b> · <b>오답 '+wrong+'</b>'+(wrong?'<br><span class="note">틀린 문제만 아래에 정답과 함께 보여 드려요.</span>':'<br>모두 맞히셨습니다!'),wrong?'host':'host ok');
-  if(wrong){const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
-    list.innerHTML=wrongs.map(([r,i])=>{const b=BYID[r.id];return '<div class="wrong"><b>'+(i+1)+'번</b> <span class="stars">'+'★'.repeat(b.lv)+'</span> '+esc(b.q)+'<br>✗ 내 답: '+esc(r.choice)+' → 정답: <b>'+esc(b.opts[0])+'</b> <span class="ref">'+esc(b.ref)+'</span></div>'}).join('');
-    box.appendChild(list)}
+  const box=say('<b>결과</b> · 전체 '+run.n+'문항 중 <b>정답 '+s.right+'</b> · <b>오답 '+wrong+'</b>'+(wrong?'<br><span class="note">틀린 문제를 아래에 정답과 함께 보여 드려요. 문제에 오류가 있으면 ⚑ 신고를 눌러 주세요.</span>':'<br>모두 맞히셨습니다! <span class="note">문제에 오류가 있었다면 아래에서 ⚑ 신고해 주세요.</span>'),wrong?'host':'host ok');
+  {const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
+    list.innerHTML=S.resp.map((r,i)=>{const b=BYID[r.id];if(!b)return '';return '<div class="'+(r.ok?'right':'wrong')+'"'+(r.ok?' hidden':'')+'><b>'+(i+1)+'번</b> <span class="stars">'+'★'.repeat(b.lv)+'</span> '+esc(b.q)+'<br>'+(r.ok?'✓ 정답: <b>'+esc(b.opts[0])+'</b>':'✗ 내 답: '+esc(r.choice)+' → 정답: <b>'+esc(b.opts[0])+'</b>')+' <span class="ref">'+esc(b.ref)+'</span>'+flagBtn(b.id,r.choice)+'</div>'}).join('');
+    box.appendChild(list);
+    if(s.right){const t=document.createElement('button');t.type='button';t.className='flag';t.style.marginTop='8px';t.style.marginLeft='0';t.textContent='맞힌 문제도 보기 ('+s.right+')';
+      t.onclick=()=>{const show=t.dataset.on!=='1';t.dataset.on=show?'1':'';for(const d of list.querySelectorAll('div.right'))d.hidden=!show;t.textContent=(show?'맞힌 문제 숨기기':'맞힌 문제도 보기')+' ('+s.right+')'};box.appendChild(t)}}
   const txt=isAll?'나의 BQ(성경지수)는 '+s.score+' · '+grade(s.score)+' ('+topTxt+'). '+run.n+'문항 중 '+s.right+'문항 정답!':'BQ '+M.label+' 도전 '+s.pct+'% · '+badge(s.pct)+' ('+run.n+'문항 중 '+s.right+'문항 정답)';
   if(study){
     dock.innerHTML='<div class="row"><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">학습 결과는 순위표에 저장되지 않아요.</div>';
@@ -370,6 +388,38 @@ function finish(){
   $('seeBoard').onclick=()=>{reveal();$('boardBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
   const doSave=()=>{$('retry').hidden=true;$('saveMsg').textContent='결과를 저장하는 중입니다…';save({...run,nick:S.nick,dev:DEV}).then(ok=>{$('saveMsg').textContent=ok?'결과가 공동체 순위표에 저장되었습니다.':'인터넷 연결 문제로 저장하지 못했습니다. 다시 저장하기를 눌러 주세요.';$('retry').hidden=ok;loadBoard().then(reveal)})};
   $('retry').onclick=doSave;doSave();
+}
+
+// ---- 문제 오류 신고 ----
+const REP={open:false,pending:false};
+const reported=()=>{const a=LS.get('bq-reported',[]);return new Set(Array.isArray(a)?a:[])};
+const flagBtn=(id,choice)=>reported().has(id)?' <button type="button" class="flag" disabled>신고됨</button>':' <button type="button" class="flag" data-id="'+esc(id)+'" data-c="'+esc(choice||'')+'">⚑ 신고</button>';
+const REASONS=['정답이 틀렸어요','정답이 2개 이상이에요','성경 구절(장절)이 틀려요','오타나 문장이 어색해요','기타'];
+function openReport(btn){
+  const b=BYID[btn.dataset.id];if(!b)return;
+  let d=$('rep');if(!d){d=document.createElement('dialog');d.id='rep';document.body.appendChild(d)}
+  d.innerHTML='<form method="dialog"><h3>⚑ 문제 오류 신고</h3><div class="rq">'+esc(b.q)+'<br><span class="note">정답: '+esc(b.opts[0])+' · '+esc(b.ref)+'</span></div>'
+    +REASONS.map((r,i)=>'<label><input type="radio" name="why" value="'+esc(r)+'"'+(i?'':' checked')+'> '+esc(r)+'</label>').join('')
+    +'<input type="text" id="repMemo" maxlength="200" placeholder="자세한 내용 (선택) 예: 정답은 ○○ 같아요"><div class="note" id="repMsg"></div>'
+    +'<div class="row"><button type="button" id="repNo">취소</button><button type="submit" class="primary" id="repGo">보내기</button></div></form>';
+  // 신고하는 동안 문제 시간이 흐르지 않도록 멈춤
+  const paused=!!S.cur;if(paused)stopTimer();REP.open=true;
+  const close=()=>{d.close()};
+  d.onclose=()=>{REP.open=false;if(paused&&S.cur)runTimer();if(REP.pending){REP.pending=false;if(!S.done)next()}};
+  $('repNo').onclick=close;
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();
+    const why=(d.querySelector('input[name=why]:checked')||{}).value||'기타',memo=$('repMemo').value.trim();
+    $('repGo').disabled=true;$('repMsg').textContent='보내는 중입니다…';
+    const ok=await sendReport({action:'report',id:b.id,q:b.q,ans:b.opts[0],ref:b.ref,choice:btn.dataset.c||'',why,memo,nick:S.nick||cfg.nick||'',dev:DEV});
+    if(ok){const a=[...reported(),b.id].slice(-500);LS.set('bq-reported',a);for(const x of document.querySelectorAll('button.flag[data-id="'+b.id+'"]')){x.disabled=true;x.textContent='신고됨'}
+      $('repMsg').textContent='감사합니다. 확인 후 고칠게요.';setTimeout(close,1100)}
+    else{$('repGo').disabled=false;$('repMsg').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}};
+  d.showModal();
+}
+document.addEventListener('click',e=>{const f=e.target.closest('button.flag[data-id]');if(f&&!f.disabled)openReport(f)});
+async function sendReport(o){
+  if(!API_URL)return false;
+  try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}),15000);const j=await res.json();return !!j.ok}catch(_){return false}
 }
 
 // ---- 저장소: 구글 Apps Script 웹 앱 ----

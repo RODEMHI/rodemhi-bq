@@ -41,6 +41,76 @@ function rows_() {
   return last < 2 ? [] : s.getRange(2, 1, last - 1, HEAD.length).getValues();
 }
 
+// ---- 문제 오류 신고 ----
+const REPORT = '오류신고';
+const REPORT_SUM = '신고요약';
+const REPORT_HEAD = ['시각', '기기', '문제ID', '문제', '정답', '장절', '내 답', '사유', '메모', '닉네임', '처리'];
+
+function reportSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let s = ss.getSheetByName(REPORT);
+  if (!s) {
+    s = ss.insertSheet(REPORT);
+    s.appendRow(REPORT_HEAD);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function report_(b) {
+  const id = String(b.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+  const dev = text_(b.dev, 40, 'unknown');
+  if (!id) return { ok: false, error: 'id' };
+  const s = reportSheet_();
+  const last = s.getLastRow();
+  if (last > 1) {
+    const dupe = s.getRange(2, 2, last - 1, 2).getValues().some(function (r) { return String(r[0]) === dev && String(r[1]) === id; });
+    if (dupe) return { ok: true, dup: true };
+    // 한 기기에서 하루 30건까지만 받습니다(장난 방지).
+    const since = Date.now() - 24 * 3600 * 1000;
+    const recent = s.getRange(Math.max(2, last - 499), 1, Math.min(500, last - 1), 2).getValues()
+      .filter(function (r) { return String(r[1]) === dev && new Date(r[0]).getTime() > since; }).length;
+    if (recent >= 30) return { ok: false, error: 'limit' };
+  }
+  s.appendRow([new Date(), dev, id, text_(b.q, 300, ''), text_(b.ans, 120, ''), text_(b.ref, 60, ''),
+    text_(b.choice, 120, ''), text_(b.why, 30, '기타'), text_(b.memo, 200, ''), text_(b.nick, 20, ''), '']);
+  reportSummary();
+  return { ok: true };
+}
+
+// "신고요약" 탭을 다시 만듭니다: '처리' 칸이 비어 있는 신고만 문제별로 세어 많은 순으로.
+// 고친 문제는 오류신고 탭의 '처리' 칸에 '완료' 등을 적은 뒤, 시트 메뉴 [BQ 관리 > 신고요약 새로고침]을 누르세요.
+function reportSummary() {
+  const ss = SpreadsheetApp.getActive();
+  const s = reportSheet_();
+  let t = ss.getSheetByName(REPORT_SUM);
+  if (!t) t = ss.insertSheet(REPORT_SUM);
+  const last = s.getLastRow();
+  const rows = last > 1 ? s.getRange(2, 1, last - 1, REPORT_HEAD.length).getValues() : [];
+  const g = {};
+  rows.forEach(function (r) {
+    if (String(r[10]).trim()) return;
+    const id = String(r[2]);
+    if (!g[id]) g[id] = { id: id, q: r[3], ans: r[4], ref: r[5], n: 0, why: {}, memo: [] };
+    g[id].n++;
+    g[id].why[r[7]] = (g[id].why[r[7]] || 0) + 1;
+    if (String(r[8]).trim()) g[id].memo.push(String(r[8]).replace(/^'/, ''));
+  });
+  const out = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.n - a.n; })
+    .map(function (x) {
+      const why = Object.keys(x.why).map(function (w) { return w + ' ' + x.why[w]; }).join(', ');
+      return [x.id, x.q, x.ans, x.ref, x.n, why, x.memo.slice(0, 5).join(' / ')];
+    });
+  t.clearContents();
+  t.getRange(1, 1, 1, 7).setValues([['문제ID', '문제', '정답', '장절', '신고수', '사유', '메모']]).setFontWeight('bold');
+  if (out.length) t.getRange(2, 1, out.length, 7).setValues(out);
+  t.setFrozenRows(1);
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('BQ 관리').addItem('신고요약 새로고침', 'reportSummary').addToUi();
+}
+
 // 응시 결과 저장
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -64,6 +134,8 @@ function doPost(e) {
       CacheService.getScriptCache().remove('board');
       return out_({ ok: true, updated: updated });
     }
+    // 문제 오류 신고: "오류신고" 탭에 한 줄씩 쌓고, "신고요약" 탭에서 문제별 건수를 봅니다.
+    if (b.action === 'report') return out_(report_(b));
     const mode = String(b.mode);
     if (MODES.indexOf(mode) < 0) return out_({ ok: false, error: 'mode' });
     const r = (Array.isArray(b.r) ? b.r : []).slice(0, 60).map(function (x) {
