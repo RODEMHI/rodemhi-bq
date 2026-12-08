@@ -7,14 +7,27 @@
 <meta name="description" content="문제를 풀며 하나님과 예수님을 더 깊이 알아가요. 초급부터 가볍게 시작해 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="성경 퀴즈">
-<meta property="og:url" content="https://bq.rodemhi.co.kr/">
+<meta property="og:url" content="https://bq.biblehub.co.kr/">
 <meta property="og:title" content="성경 퀴즈, 나의 BQ는?">
 <meta property="og:description" content="문제를 풀며 하나님과 예수님을 더 깊이 알아가요. 초급부터 가볍게 시작해 보세요.">
-<meta property="og:image" content="https://bq.rodemhi.co.kr/og.png">
+<meta property="og:image" content="https://bq.biblehub.co.kr/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6b1d2a">
+<script>
+// 주소 이전: 옛 주소(bq.rodemhi.co.kr)로 오면 새 주소로 보내면서, 이 브라우저에 저장된 기록(bq-*)을 함께 옮깁니다.
+(function(){var OLD='bq.rodemhi.co.kr',NEW='bq.biblehub.co.kr',base='https://'+NEW+location.pathname+location.search;
+if(location.hostname===OLD){document.documentElement.style.display='none';
+  try{var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('bq-')===0)d[k]=localStorage.getItem(k)}
+    var h=location.hash.slice(1),p=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+    location.replace(base+'#mig='+encodeURIComponent(p)+(h?'&h='+encodeURIComponent(h):''))}
+  catch(e){location.replace(base+location.hash)}return}
+if(location.hash.indexOf('#mig=')===0){var q=new URLSearchParams(location.hash.slice(1)),h2=q.get('h');
+  try{var o=JSON.parse(decodeURIComponent(escape(atob(q.get('mig')||''))));for(var k2 in o){if(k2.indexOf('bq-')===0&&(k2==='bq-dev'||localStorage.getItem(k2)===null))localStorage.setItem(k2,o[k2])}}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search+(h2?'#'+h2:''))}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
