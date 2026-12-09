@@ -2,7 +2,8 @@
 // 문제은행(data/questions.json)은 서버 안에만 두고, 시험 한 번에 필요한 문제만 내줍니다.
 // 그 밖의 요청(화면, 이미지)은 site 폴더의 파일을 그대로 보냅니다.
 import RAW from '../data/questions.json';
-import DAILY from '../data/daily.json';
+import DEXP from '../data/daily_exp.json';
+import DEXTRA from '../data/daily_extra.json';
 
 const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h; };
 const DOMS = ['구약', '신약', '인물', '말씀', '교리'], TRIV = 0.15;
@@ -106,19 +107,31 @@ const bibleLink = ref => {
   return null;
 };
 const kstDate = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+// 문제은행(+추가 문제)에서 날짜마다 자동으로 고릅니다. 같은 문제가 다시 나오려면 각 묶음을 한 바퀴 다 돌아야 합니다.
+// tools/daily_pick.py가 같은 규칙으로 날짜별 문제를 계산합니다(예약 작업이 해설을 쓸 때 사용). 규칙을 바꾸면 두 곳을 함께 바꿉니다.
+const DAILY_START = '2026-12-09';
+const DPOOL = (() => {
+  const extra = (DEXTRA.items || []).map(([lv, dom, q, opts, ref, book]) => ({ id: 'q' + hash(q).toString(36), lv, dom, q, opts: opts.map(String), ref: String(ref), book, triv: false }));
+  const all = [...BANK, ...extra].filter(b => !b.triv && b.book !== '암송 말씀' && bibleLink(b.ref));
+  const seen = new Set(), uniq = all.filter(b => !seen.has(b.id) && seen.add(b.id));
+  const ord = a => a.slice().sort((x, y) => hash(x.id + 'daily') - hash(y.id + 'daily'));
+  return { easy: ord(uniq.filter(b => b.lv === 1)), mid: ord(uniq.filter(b => b.lv === 3)), hard: ord(uniq.filter(b => b.lv >= 4)) };
+})();
 function daily(date) {
-  const day = Math.floor((Date.parse(date) - Date.parse(DAILY.start)) / 86400000);
-  const pick = (arr, k) => arr[((day % arr.length) + arr.length) % arr.length];
+  const day = Math.round((Date.parse(date) - Date.parse(DAILY_START)) / 86400000);
   const items = ['easy', 'mid', 'hard'].map((k, i) => {
-    const [lv, dom, q, opts, ref, exp] = pick(DAILY[k]);
-    return { id: 'q' + hash(q).toString(36), lv, dom, q, opts: opts.map(String), ref, book: '오늘의 성경퀴즈', exp, link: bibleLink(ref), level: ['쉬움', '중간', '어려움'][i] };
+    const pool = DPOOL[k], b = pool[((day % pool.length) + pool.length) % pool.length];
+    return { id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: '오늘의 성경퀴즈', exp: (DEXP.exp || {})[b.q] || '', link: bibleLink(b.ref), level: ['쉬움', '중간', '어려움'][i] };
   });
   return { date, no: day + 1, items };
 }
 
 async function api(req, url) {
   const p = url.pathname;
-  if (p === '/api/daily') return json({ ok: true, ...daily(kstDate()) });
+  if (p === '/api/daily') { // ?date=YYYY-MM-DD 는 오늘 이전 날짜만(확인용)
+    const q = url.searchParams.get('date'), t = kstDate();
+    return json({ ok: true, ...daily(q && /^\d{4}-\d{2}-\d{2}$/.test(q) && q <= t ? q : t) });
+  }
   if (p === '/api/meta') return json({ ok: true, total: BANK.length, fixedN: FIXED.length, books: BOOKS });
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
