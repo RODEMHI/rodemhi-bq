@@ -39,7 +39,7 @@ header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/
 @media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
 .notice{background:var(--wineSoft);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;line-height:1.6;margin:10px 0}.notice .warnTxt{color:var(--bad);font-weight:700}
 .daily{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#fff7e6,#fbeedd);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 14px}
-.daily b{color:var(--wine);font-size:17px}.daily small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.daily small b{font-size:13px}.daily .ddone{color:#4f7a2a;font-weight:700}.daily button{flex:none;min-width:110px;text-align:center}
+.daily b{color:var(--wine);font-size:17px}.daily small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.daily small b{font-size:13px}.daily .ddone{color:#4f7a2a;font-weight:700}.daily button{flex:none;min-width:110px;text-align:center}.daily .dbtns{display:flex;flex-direction:column;gap:6px}.daily>div:first-child{min-width:0;flex:1}.daily .dbtns button{white-space:nowrap;min-width:0;width:108px;padding-left:6px;padding-right:6px;font-size:14px}.daily .dbtns .dshare{font-size:12.5px}.daily .dshare{font-size:13px;min-height:34px;padding:4px 10px}
 .dailyrev .exp{margin-top:6px;background:#fff8e8;border-radius:8px;padding:8px 10px;line-height:1.55}.dailyrev .refl{margin-top:6px;font-size:14px}.dailyrev a{color:var(--wine);font-weight:700}
 .copy{text-align:center;font-size:12px;color:var(--mute);padding:28px 16px 36px;line-height:1.7}
 header .brand{display:inline-flex;align-items:center;gap:6px;color:#f3d99f;font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;border:1px solid rgba(233,196,120,.6);border-radius:999px;padding:3px 12px;margin-bottom:10px}
@@ -177,6 +177,7 @@ const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:12,2:8}},mid
 MODES.daily={label:'오늘의 성경퀴즈',lv:[1,3,4],n:3,hint:'매일 3문제'};
 const MAIN=['beg','mid','adv','all','memo','study'];
 const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
+const TODAY=/^\/today\/?$/.test(location.pathname)||(()=>{try{return ['#오늘','#today'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
 const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
 const NEXT={beg:'mid',mid:'adv',adv:'all'};
 // 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 70% 이상이면 다음 단계가 열림 (기기별 기억)
@@ -192,6 +193,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const dailyRec=()=>{const r=LS.get('bq-daily',null);return r&&r.date?r:null};
 const dailyDoneToday=()=>{const r=dailyRec();return !!r&&r.date===today()};
 const dailyStreak=()=>{const h=LS.get('bq-daily-days',[]);if(!Array.isArray(h)||!h.length)return 0;const set=new Set(h);let n=0;const d=new Date(today()+'T00:00:00');if(!set.has(today()))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!set.has(k))break;n++;d.setDate(d.getDate()-1)}return n};
+const mmdd=d=>String(d||today()).slice(5).replace('-','');
+const todayLink=d=>'https://bq.biblehub.co.kr/today?d='+mmdd(d)+'&from=daily';
 const kDate=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?(+m[1])+'월 '+(+m[2])+'일':''};
 const offRecs=()=>{const a=LS.get('bq-official',[]);return Array.isArray(a)?a.filter(x=>x&&Number.isFinite(+x.score)):[]};
 const officialToday=()=>offRecs().some(x=>x.d===today());
@@ -272,6 +275,7 @@ function renameScreen(){
   typeHere(askEl,$('nm'));try{$('nm').select()}catch(_){}
 }
 function modeScreen(){
+  if(TODAY&&!modeScreen.today){modeScreen.today=true;if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin();return}
   const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
   if(GROUP){
     cfg.mode='grp';
@@ -286,7 +290,7 @@ function modeScreen(){
   const books=(Array.isArray(META.books)?META.books:[]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
   if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
   const dd=dailyDoneToday(),st=dailyStreak(),dr=dailyRec();
-  dock.innerHTML=nickbar+'<div class="daily"><div><b>📖 오늘의 성경퀴즈</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'결과·해설 보기':'도전하기')+'</button></div>'+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'</div>'
+  dock.innerHTML=nickbar+'<div class="daily"><div><b>📖 오늘의 성경퀴즈</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare">친구에게 보내기</button></div></div>'+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'</div>'
    +'<div class="notice" id="allNote" '+(m==='all'?'':'hidden')+'><b>📌 종합 BQ 안내</b><br>종합 테스트는 <b>하루에 한 번만 공식 기록</b>으로 인정돼요. 같은 날 다시 풀면 <b>연습</b>으로 처리되어 공식 기록에 들어가지 않아요. <b>나의 BQ는 공식 테스트 점수의 평균</b>이에요.'+(officialToday()?'<br><span class="warnTxt">오늘은 이미 공식 테스트를 치렀어요. 지금 풀면 연습으로 기록돼요.</span>':'')+'</div>'+'<div id="bookOpt" '+(m==='study'?'':'hidden')+'><div class="lbl">성경 책을 고르세요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
    +'<label class="chk" id="pubRow" '+(m==='study'?'hidden':'')+'><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
    +'<button class="primary" id="go" type="button">시작하기</button>';
@@ -294,6 +298,7 @@ function modeScreen(){
   $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.k;press($('modeSel'),'k',cfg.mode);$('bookOpt').hidden=cfg.mode!=='study';$('allNote').hidden=cfg.mode!=='all';$('pubRow').hidden=cfg.mode==='study';settle()};
   $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;press($('bookSel'),'b',cfg.book)};
   $('back').onclick=renameScreen;$('go').onclick=begin;
+  $('dailyShare').onclick=async()=>{const t='📖 오늘의 성경퀴즈 ('+kDate(today())+')\n매일 3문제, 하루 한 번! 같이 풀어요 🙏\n👉 '+todayLink();try{if(navigator.share){await navigator.share({title:'오늘의 성경퀴즈',text:t});return}await navigator.clipboard.writeText(t);$('dailyShare').textContent='복사했어요!'}catch(_){try{await navigator.clipboard.writeText(t);$('dailyShare').textContent='복사했어요!'}catch(__){prompt('아래 문구를 복사하세요',t)}}};
   $('dailyGo').onclick=()=>{if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin()};
   settleNow();
 }
@@ -402,9 +407,9 @@ function dailyReview(rec,again){
     +(x.exp?'<div class="exp">💡 '+esc(x.exp)+'</div>':'')
     +'<div class="refl"><span class="ref">'+esc(x.ref)+'</span>'+(x.link?' <a href="'+esc(x.link.url)+'" target="_blank" rel="noopener">📖 '+esc(x.link.label)+' 읽기</a>':'')+'</div></div>').join('');
   card.appendChild(list);
-  const share='📖 오늘의 성경퀴즈 #'+rec.no+' ('+kDate(rec.date)+')\n'+marks+' '+rec.right+'/3'+(st?' · '+st+'일 연속':'')+'\n나도 도전하기 👉 https://bq.biblehub.co.kr/?from=daily';
-  dock.innerHTML='<div class="note">틀린 문제는 해설과 성경 본문으로 꼭 한 번 읽어 보세요. 내일 새 문제가 열려요!</div><div class="row"><button type="button" id="dshare">결과 공유 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div>';
-  $('dshare').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('dshare').textContent='복사했어요! 카톡에 붙여 넣으세요'}catch(_){prompt('아래 문구를 복사하세요',share)}};
+  const share='📖 오늘의 성경퀴즈 #'+rec.no+' ('+kDate(rec.date)+')\n'+marks+' '+rec.right+'/3'+(st?' · '+st+'일 연속':'')+'\n나도 도전하기 👉 '+todayLink(rec.date);
+  dock.innerHTML='<div class="note">틀린 문제는 해설과 성경 본문으로 꼭 한 번 읽어 보세요. 내일 새 문제가 열려요!</div><div class="row"><button type="button" id="dshare">결과 공유하기</button><button type="button" class="primary" id="again">처음으로</button></div>';
+  $('dshare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'오늘의 성경퀴즈',text:share});return}await navigator.clipboard.writeText(share);$('dshare').textContent='복사했어요! 카톡에 붙여 넣으세요'}catch(_){prompt('아래 문구를 복사하세요',share)}};
   $('again').onclick=startScreen;settleNow();
 }
 function finish(){

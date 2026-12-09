@@ -154,6 +154,20 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) return api(req, url);
+    // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
+    if (url.pathname === '/today' || url.pathname === '/today/') {
+      const page = await env.ASSETS.fetch(new Request(url.origin + '/', req));
+      let html = await page.text();
+      const d = (url.searchParams.get('d') || '').replace(/[^0-9]/g, '');
+      const label = /^\d{4}$/.test(d) ? ' · ' + (+d.slice(0, 2)) + '월 ' + (+d.slice(2)) + '일' : '';
+      const meta = (k, v) => { html = html.replace(new RegExp('(<meta property="' + k + '" content=")[^"]*(")'), '$1' + v + '$2'); };
+      meta('og:title', '오늘의 성경퀴즈' + label);
+      meta('og:description', '매일 모두에게 같은 3문제, 하루 한 번! 해설과 함께 말씀을 배워요.');
+      meta('og:url', url.origin + '/today' + (d ? '?d=' + d : ''));
+      meta('og:image', url.origin + '/og-today.png');
+      html = html.replace(/<title>[^<]*<\/title>/, '<title>오늘의 성경퀴즈' + label + ' · 바이블허브</title>');
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+    }
     return env.ASSETS.fetch(req);
   },
 };
