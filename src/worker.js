@@ -4,6 +4,7 @@
 import RAW from '../data/questions.json';
 import DEXP from '../data/daily_exp.json';
 import DEXTRA from '../data/daily_extra.json';
+import { store } from './store.js';
 
 const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h; };
 const DOMS = ['구약', '신약', '인물', '말씀', '교리'], TRIV = 0.15;
@@ -151,8 +152,9 @@ async function api(req, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/store') return store(req, url, env, ctx);
     if (url.pathname.startsWith('/api/')) return api(req, url);
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
     if (url.pathname === '/today' || url.pathname === '/today/') {

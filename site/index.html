@@ -161,6 +161,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <h2>관리자 통계</h2>
   <p class="note">주소 끝에 #admin을 붙여 들어온 관리자용 화면입니다. 구글 Apps Script에 정한 관리자 키를 넣으면 문항별 정답률을 불러옵니다. 응시 기록 원본은 구글 시트에서 볼 수 있습니다.</p>
   <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
+  <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div class="scroll"><table id="itemTable"></table></div>
 </section>
@@ -513,7 +514,8 @@ async function sendReport(o){
 
 // ---- 저장소: 구글 Apps Script 웹 앱 ----
 // 아래 주소를 Apps Script 배포 후 받은 "웹 앱 URL"로 바꿔 주세요.
-const API_URL='https://script.google.com/macros/s/AKfycbzY2VIOeJBXfU8OW5v_b9xIIQNybjrbTh8vdOnJPepMkwCxuLwBd7Fyfwu9YP_pMmUL-Q/exec';
+// 결과 저장소: Cloudflare D1 (src/store.js). 예전 구글 Apps Script 주소는 apps-script/Code.gs 참고
+const API_URL='/api/store';
 let DEV='';try{DEV=localStorage.getItem('bq-dev')||'';if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',DEV)}}catch(_){DEV='d'+Math.random().toString(36).slice(2,12)}
 let MYKEY='',BOARD=null;
 (async()=>{try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(DEV));MYKEY=[...new Uint8Array(h)].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(_){}})();
@@ -554,6 +556,8 @@ if(location.hash==='#admin'){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
     try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
+  const xdl=w=>{const k=$('akey').value;if(!k){$('impMsg').textContent='관리자 키를 먼저 넣어 주세요.';return}location.href=API_URL+'?action=export&what='+w+'&key='+encodeURIComponent(k)};
+  $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
   $('csv').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('csv').textContent='복사했습니다'}catch(_){$('csv').textContent='복사할 수 없습니다'}}}
 render();
 dock.innerHTML='<div class="note">문제를 불러오는 중입니다…</div>';

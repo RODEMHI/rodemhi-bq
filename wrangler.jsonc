@@ -1,9 +1,13 @@
 // Cloudflare 배포 설정: src/worker.js가 문제를 내주고(/api/*), site 폴더는 화면 파일로 배포합니다.
 // site에 없는 주소(/api/...)로 온 요청만 Worker가 처리합니다.
+// DB: Cloudflare D1 'bq-db' (응시 기록·순위표·오류 신고, src/store.js)
 {
   "name": "rodemhi-bq",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "assets": { "directory": "./site", "binding": "ASSETS" }
+  "assets": { "directory": "./site", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bq-db", "database_id": "403779dc-c231-4508-9bc2-63148d5c8c71" }
+  ]
 }
