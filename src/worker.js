@@ -2,6 +2,7 @@
 // 문제은행(data/questions.json)은 서버 안에만 두고, 시험 한 번에 필요한 문제만 내줍니다.
 // 그 밖의 요청(화면, 이미지)은 site 폴더의 파일을 그대로 보냅니다.
 import RAW from '../data/questions.json';
+import DAILY from '../data/daily.json';
 
 const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h; };
 const DOMS = ['구약', '신약', '인물', '말씀', '교리'], TRIV = 0.15;
@@ -93,8 +94,31 @@ function pickNext(used, seen, target, dom) {
   return best;
 }
 
+
+// ---- 오늘의 성경퀴즈: 한국 시간 날짜마다 모두에게 같은 3문제(쉬움·중간·어려움) ----
+const BOOKS_CODE = { 창: 'gen', 창세기: 'gen', 출: 'exo', 출애굽기: 'exo', 레: 'lev', 레위기: 'lev', 민: 'num', 민수기: 'num', 신: 'deu', 신명기: 'deu', 수: 'jos', 여호수아: 'jos', 삿: 'jdg', 사사기: 'jdg', 룻: 'rut', 룻기: 'rut', 삼상: '1sa', 사무엘상: '1sa', 삼하: '2sa', 사무엘하: '2sa', 왕상: '1ki', 열왕기상: '1ki', 왕하: '2ki', 열왕기하: '2ki', 대상: '1ch', 역대상: '1ch', 대하: '2ch', 역대하: '2ch', 스: 'ezr', 에스라: 'ezr', 느: 'neh', 느헤미야: 'neh', 에: 'est', 에스더: 'est', 욥: 'job', 욥기: 'job', 시: 'psa', 시편: 'psa', 잠: 'pro', 잠언: 'pro', 전: 'ecc', 전도서: 'ecc', 아: 'sng', 아가: 'sng', 사: 'isa', 이사야: 'isa', 렘: 'jer', 예레미야: 'jer', 애: 'lam', 예레미야애가: 'lam', 겔: 'ezk', 에스겔: 'ezk', 단: 'dan', 다니엘: 'dan', 호: 'hos', 호세아: 'hos', 욜: 'jol', 요엘: 'jol', 암: 'amo', 아모스: 'amo', 옵: 'oba', 오바댜: 'oba', 욘: 'jnh', 요나: 'jnh', 미: 'mic', 미가: 'mic', 나: 'nam', 나훔: 'nam', 합: 'hab', 하박국: 'hab', 습: 'zep', 스바냐: 'zep', 학: 'hag', 학개: 'hag', 슥: 'zec', 스가랴: 'zec', 말: 'mal', 말라기: 'mal', 마: 'mat', 마태복음: 'mat', 막: 'mrk', 마가복음: 'mrk', 눅: 'luk', 누가복음: 'luk', 요: 'jhn', 요한복음: 'jhn', 행: 'act', 사도행전: 'act', 롬: 'rom', 로마서: 'rom', 고전: '1co', 고린도전서: '1co', 고후: '2co', 고린도후서: '2co', 갈: 'gal', 갈라디아서: 'gal', 엡: 'eph', 에베소서: 'eph', 빌: 'php', 빌립보서: 'php', 골: 'col', 골로새서: 'col', 살전: '1th', 데살로니가전서: '1th', 살후: '2th', 데살로니가후서: '2th', 딤전: '1ti', 디모데전서: '1ti', 딤후: '2ti', 디모데후서: '2ti', 딛: 'tit', 디도서: 'tit', 몬: 'phm', 빌레몬서: 'phm', 히: 'heb', 히브리서: 'heb', 약: 'jas', 야고보서: 'jas', 벧전: '1pe', 베드로전서: '1pe', 벧후: '2pe', 베드로후서: '2pe', 요일: '1jn', 요한일서: '1jn', 요이: '2jn', 요한이서: '2jn', 요삼: '3jn', 요한삼서: '3jn', 유: 'jud', 유다서: 'jud', 계: 'rev', 요한계시록: 'rev' };
+// 출처 글에서 첫 번째로 알아볼 수 있는 '책 장'을 찾아 대한성서공회 성경 읽기 주소를 만듭니다.
+const bibleLink = ref => {
+  for (const m of String(ref).matchAll(/([1-3]?\s?[가-힣]+)\s*(\d+)/g)) {
+    const code = BOOKS_CODE[m[1].replace(/\s/g, '')];
+    if (code) return { label: m[1].replace(/\s/g, '') + ' ' + m[2] + (code === 'psa' ? '편' : '장'), url: 'https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=' + code + '&chap=' + m[2] };
+  }
+  return null;
+};
+const kstDate = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+function daily(date) {
+  const day = Math.floor((Date.parse(date) - Date.parse(DAILY.start)) / 86400000);
+  const pick = (arr, k) => arr[((day % arr.length) + arr.length) % arr.length];
+  const items = ['easy', 'mid', 'hard'].map((k, i) => {
+    const [lv, dom, q, opts, ref, exp] = pick(DAILY[k]);
+    return { id: 'q' + hash(q).toString(36), lv, dom, q, opts: opts.map(String), ref, book: '오늘의 성경퀴즈', exp, link: bibleLink(ref), level: ['쉬움', '중간', '어려움'][i] };
+  });
+  return { date, no: day + 1, items };
+}
+
 async function api(req, url) {
   const p = url.pathname;
+  if (p === '/api/daily') return json({ ok: true, ...daily(kstDate()) });
   if (p === '/api/meta') return json({ ok: true, total: BANK.length, fixedN: FIXED.length, books: BOOKS });
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }

@@ -5,6 +5,7 @@
  */
 const SHEET = 'results';
 const MODES = ['beg', 'mid', 'adv', 'all', 'grp']; // grp: 함께 풀기(단체)
+const SAVE_MODES = MODES.concat(['daily']); // daily: 오늘의 성경퀴즈(기록만, 순위표 없음)
 const HEAD = ['시각', '응시ID', '기기', '닉네임', '단계', '방식', '점수', '정답수', '문항수', '순위공개', '응답', '유입', '공식'];
 
 function sheet_() {
@@ -140,7 +141,7 @@ function doPost(e) {
     // 문제 오류 신고: "오류신고" 탭에 한 줄씩 쌓고, "신고요약" 탭에서 문제별 건수를 봅니다.
     if (b.action === 'report') return out_(report_(b));
     const mode = String(b.mode);
-    if (MODES.indexOf(mode) < 0) return out_({ ok: false, error: 'mode' });
+    if (SAVE_MODES.indexOf(mode) < 0) return out_({ ok: false, error: 'mode' });
     const r = (Array.isArray(b.r) ? b.r : []).slice(0, 60).map(function (x) {
       return [String(x && x[0]).replace(/[^a-z0-9]/gi, '').slice(0, 16), x && x[1] ? 1 : 0];
     });
