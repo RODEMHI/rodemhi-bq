@@ -91,6 +91,7 @@ button:disabled{opacity:.5;cursor:default}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .modes button{display:grid;gap:2px;text-align:center}.modes small.lock{color:var(--bad)}.modes small{font-size:13px;color:var(--mute)}
 .pick button[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);font-weight:700}
+.modes button.hero,.modes button.hero[aria-pressed=true]{grid-column:span 3;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:16px 18px;min-height:128px;border-radius:16px;color:#fbf3ee;border:2px solid #c9a24a;background:radial-gradient(ellipse at 18% 25%,#a5525f 0%,#8e3a48 50%,#6b1d2a 100%);box-shadow:0 6px 18px rgba(107,29,42,.22);position:relative;overflow:hidden}.modes button.hero[aria-pressed=true]{border-color:#f2c94c;box-shadow:0 0 0 3px rgba(242,201,76,.45),0 6px 18px rgba(107,29,42,.25)}.modes button.hero::after{content:'';position:absolute;inset:0;background:url(img/bh-mark.svg) no-repeat 105% 50%/auto 140%;opacity:.07;pointer-events:none}.hero .hx{display:grid;gap:4px;min-width:0;position:relative;z-index:1}.hero .tag{justify-self:start;background:#f2c94c;color:#4a2a00;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}.hero .ht{font:700 clamp(22px,5vw,28px)/1.25 'Gowun Batang',serif;color:#fff;white-space:nowrap}.modes .hero small{color:#f3dfe2;font-size:13px}.modes .hero small.mybq{color:#ffe08a;font-weight:700}.hero svg{flex:none;width:108px;height:72px;position:relative;z-index:1}
 input,textarea{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
 textarea{min-height:110px;font-size:14px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}.chk input{width:20px;min-height:20px}
@@ -122,7 +123,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat{display:flex;gap:24px;flex-wrap:wrap}.stat b{font:700 30px/1.1 "Gowun Batang",serif;display:block;color:var(--hi)}
 .scroll{overflow-x:auto}.livelink{display:block;margin-top:10px;padding:10px 14px;border:1px dashed var(--gold);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;text-align:center}.livelink:hover{background:var(--wineSoft)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 16px}.tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);text-align:center}.tile b{display:block;font-size:26px;color:var(--wine)}.tile small{color:var(--mute);font-size:12px}#astats h3{font-size:16px;margin:18px 0 8px}#astats table{margin-bottom:6px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.gauge:first-child{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;align-items:center}.gauge:first-child .big{grid-row:span 3;font-size:52px}}
-@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.msg{max-width:96%}.log{max-height:none}table{font-size:13px}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button.hero,.modes button.hero[aria-pressed=true]{grid-column:1/-1}.msg{max-width:96%}.log{max-height:none}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}.band.show{animation:none}}
 </style>
 </head>
@@ -180,7 +181,7 @@ const api=async(path,body)=>{const res=await timeout(fetch('/api/'+path,body?{me
 const DOMS=['구약','신약','인물','말씀','교리'],TRIV=0.15,CORE=['하나님은 어떤 분이신가','예수님은 누구신가','하나님이 내게 바라시는 것','사도신경','주기도문','십계명','기본 교리','꼭 알아야 할 성경의 숫자'],isCore=b=>b.ess||CORE.includes(b.book);
 const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:12,2:8}},mid:{label:'중급',lv:[2,3,4],n:20,hint:'★2~4',mix:{2:8,3:9,4:3}},adv:{label:'고급',lv:[4,5],n:20,hint:'★4~5',mix:{4:12,5:8},triv:0.35},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},memo:{label:'말씀 암송',lv:[1,2,3,4,5],n:20,hint:'암송 구절 220'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:20,hint:'단체 문제지'}};
 MODES.daily={label:'오늘의 성경퀴즈',lv:[1,3,4],n:3,hint:'매일 3문제'};
-const MAIN=['beg','mid','adv','all','memo','study'];
+const MAIN=['all','beg','mid','adv','memo','study'];
 const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
 const TODAY=/^\/today\/?$/.test(location.pathname)||(()=>{try{return ['#오늘','#today'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
 const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
@@ -233,7 +234,7 @@ const badge=p=>p>=90?'완벽 통과':p>=70?'통과':p>=50?'조금만 더':'다�
 
 const $=id=>document.getElementById(id);
 const log=$('log'),dock=$('dock');
-let S={},cfg={nick:'',mode:'beg',form:'adapt',len:40,pub:true};
+let S={},cfg={nick:'',mode:'all',form:'adapt',len:40,pub:true};
 // 휴대폰처럼 대화창이 화면보다 길어지면, 새 문제가 화면 맨 위에 오도록 자동으로 올려 줌
 const focusMsg=el=>{if(!el)return;requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top+window.scrollY-10;const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})})};
 // 입력 칸: 화면을 위로 올리고, 휴대폰 자판이 올라와도 안내 문구와 입력 칸이 자판 위에 보이게 함
@@ -288,6 +289,12 @@ function renameScreen(){
   $('cancel').onclick=modeScreen;
   typeHere(askEl,$('nm'));try{$('nm').select()}catch(_){}
 }
+const bqHero=on=>{const v=myBQ(),q=v?Math.round(+v.score):null,f=q==null?0:Math.max(0,Math.min(1,(q-55)/90)),done=officialToday();
+  const L=Math.PI*52,arc='M8 66 A52 52 0 0 1 112 66';
+  const g='<svg viewBox="0 0 120 78" aria-hidden="true"><defs><linearGradient id="bqg" x1="0" x2="1"><stop offset="0" stop-color="#3fd0c9"/><stop offset=".5" stop-color="#f2d14c"/><stop offset="1" stop-color="#f08a3c"/></linearGradient></defs><path d="'+arc+'" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>'+(q==null?'':'<path d="'+arc+'" fill="none" stroke="url(#bqg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(L*f).toFixed(1)+' '+L.toFixed(1)+'"/>')+'<text x="60" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#f3dfe2">BQ</text><text x="60" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">'+(q==null?'?':q)+'</text></svg>';
+  return '<button type="button" class="hero" data-k="all" aria-pressed="'+on+'"><span class="hx"><span class="tag">대표 · 성경지수</span><span class="ht">나의 BQ 테스트</span><small>30문항 · 평균 100 기준</small>'
+   +(q==null?'<small class="mybq">아직 BQ가 없어요 · 도전해 보세요</small>':'<small class="mybq">나의 BQ '+q+' · '+grade(q)+'</small>')
+   +'<small>'+(done?'오늘 공식 응시 완료 · 지금은 연습':'오늘 공식 응시 가능 · 하루 1회')+'</small></span>'+g+'</button>'};
 function modeScreen(){
   if(TODAY&&!modeScreen.today){modeScreen.today=true;if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin();return}
   const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
@@ -298,13 +305,13 @@ function modeScreen(){
     $('back').onclick=renameScreen;$('go').onclick=begin;settleNow();return;
   }
   say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 70% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요.');
-  if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='beg';
+  if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='all';
   const m=cfg.mode;
   const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 70%</small>';if(k==='all')return '<small>'+(officialToday()?'오늘 공식 응시 완료 · 지금은 연습':'오늘 공식 응시 가능')+'</small>';if(k==='study'||k==='memo')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
   const books=(Array.isArray(META.books)?META.books:[]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
   if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
   const dd=dailyDoneToday(),st=dailyStreak(),dr=dailyRec();
-  dock.innerHTML=nickbar+'<div class="daily"><div><b>📖 오늘의 성경퀴즈</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare kakao">카톡으로 보내기</button></div></div>'+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'<button type="button" data-live="1" aria-pressed="false"><b>성경퀴즈대회</b><small>교회·공동체 실시간</small><small>방 만들기 · 참가</small></button></div>'
+  dock.innerHTML=nickbar+'<div class="daily"><div><b>📖 오늘의 성경퀴즈</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare kakao">카톡으로 보내기</button></div></div>'+'<div class="lbl">무엇을 할까요?</div><div class="modes pick" id="modeSel">'+MAIN.map(k=>{const v=MODES[k];if(k==='all')return bqHero(k===m);return '<button type="button" data-k="'+k+'" aria-pressed="'+(k===m)+'"'+(isOpen(k)?'':' disabled')+'><b>'+v.label+'</b><small>'+v.hint+' · '+v.n+'문항 · '+LIMIT[k]+'초</small>'+status(k)+'</button>'}).join('')+'<button type="button" data-live="1" aria-pressed="false"><b>성경퀴즈대회</b><small>교회·공동체 실시간</small><small>방 만들기 · 참가</small></button></div>'
    +'<div class="notice" id="allNote" '+(m==='all'?'':'hidden')+'><b>📌 종합 BQ 안내</b><br>종합 테스트는 <b>하루에 한 번만 공식 기록</b>으로 인정돼요. 같은 날 다시 풀면 <b>연습</b>으로 처리되어 공식 기록에 들어가지 않아요. <b>나의 BQ는 공식 테스트 점수의 평균</b>이에요.'+(officialToday()?'<br><span class="warnTxt">오늘은 이미 공식 테스트를 치렀어요. 지금 풀면 연습으로 기록돼요.</span>':'')+'</div>'+'<div id="bookOpt" '+(m==='study'?'':'hidden')+'><div class="lbl">성경 책을 고르세요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
    +'<label class="chk" id="pubRow" '+(m==='study'?'hidden':'')+'><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>'
    +'<button class="primary" id="go" type="button">시작하기</button>';
