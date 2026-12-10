@@ -7,6 +7,10 @@
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "assets": { "directory": "./site", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [{ "name": "LIVE", "class_name": "LiveRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveRoom"] }],
   "d1_databases": [
     { "binding": "DB", "database_name": "bq-db", "database_id": "403779dc-c231-4508-9bc2-63148d5c8c71" }
   ]

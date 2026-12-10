@@ -5,6 +5,8 @@ import RAW from '../data/questions.json';
 import DEXP from '../data/daily_exp.json';
 import DEXTRA from '../data/daily_extra.json';
 import { store } from './store.js';
+import { LiveRoom, live } from './live.js';
+export { LiveRoom };
 
 const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h; };
 const DOMS = ['구약', '신약', '인물', '말씀', '교리'], TRIV = 0.15;
@@ -127,6 +129,27 @@ function daily(date) {
   return { date, no: day + 1, items };
 }
 
+// ---- 실시간 대회: 출제 범위·난이도에 맞춰 문제를 뽑습니다 ----
+const OT = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
+const NT = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
+const LV = { all: [1, 2, 3, 4, 5], easy: [1, 2], mid: [2, 3, 4], hard: [4, 5] };
+const LIVE_POOL = BANK.filter(b => b.book !== '암송 말씀' && b.dom !== '말씀');
+const inScope = (b, scope, book) => scope === 'ot' ? OT.includes(b.book) : scope === 'nt' ? NT.includes(b.book) : scope === 'book' ? b.book === book : true;
+const liveInfo = () => {
+  const cnt = {}; for (const b of LIVE_POOL) cnt[b.book] = (cnt[b.book] || 0) + 1;
+  return { ok: true, ot: OT.map(k => [k, cnt[k] || 0]).filter(x => x[1]), nt: NT.map(k => [k, cnt[k] || 0]).filter(x => x[1]) };
+};
+function livePick(scope, book, level, n) {
+  const base = LIVE_POOL.filter(b => inScope(b, scope, book)), lv = LV[level] || LV.all;
+  let pool = shuffle(base.filter(b => lv.includes(b.lv))), extra = shuffle(base.filter(b => !lv.includes(b.lv)));
+  // 범위가 좁아 문제가 모자라면 다른 난이도에서 채웁니다(쉬운 쪽 우선).
+  extra.sort((a, b) => Math.abs(a.lv - lv[0]) - Math.abs(b.lv - lv[0]));
+  const out = [], keys = new Set();
+  for (const b of pool.concat(extra)) { if (out.length >= n) break; const k = vkey(b); if (keys.has(k)) continue; keys.add(k); out.push(b); }
+  if (level !== 'hard') out.sort((a, b) => a.lv - b.lv); // 쉬운 문제부터
+  return out.map(b => { const o = shuffle(b.opts.map((t, i) => [t, i])); return { q: b.q, opts: o.map(x => x[0]), ans: o.findIndex(x => x[1] === 0), ref: b.ref, lv: b.lv }; });
+}
+
 async function api(req, url) {
   const p = url.pathname;
   if (p === '/api/daily') { // ?date=YYYY-MM-DD 는 오늘 이전 날짜만(확인용)
@@ -155,6 +178,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/api/store') return store(req, url, env, ctx);
+    if (url.pathname.startsWith('/api/live/')) return live(req, url, env, { info: liveInfo, pick: livePick });
     if (url.pathname.startsWith('/api/')) return api(req, url);
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
     if (url.pathname === '/today' || url.pathname === '/today/') {

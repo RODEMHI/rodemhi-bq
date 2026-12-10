@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성경퀴즈 대회 · 바이블허브</title>
+<meta name="description" content="교회 공동체가 함께하는 실시간 성경퀴즈 대회. 앞 화면에 문제가 나오고 휴대폰으로 답해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="성경 퀴즈">
+<meta property="og:title" content="성경퀴즈 대회에 참가하세요">
+<meta property="og:description" content="방 번호를 넣고 휴대폰으로 함께 풀어요. 바이블허브 성경퀴즈">
+<meta property="og:image" content="https://bq.biblehub.co.kr/og.png">
+<link rel="icon" href="/img/favicon.png">
+<meta name="theme-color" content="#6b1d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 실시간 성경퀴즈 대회: 사회자 화면(프로젝터, 큰 글씨) + 참가자 휴대폰 화면. 색과 글꼴은 본 퀴즈와 같습니다. */
+:root{color-scheme:light;
+--bg:#fff;--ink:#1d1416;--mute:#6d6064;--wine:#6b1d2a;--wineSoft:#f6ecee;--olive:#56622c;--gold:#b8862b;--line:#e8dfe1;--card:#fff;--bad:#a3332f;--good:#2f7d4a;
+--c0:#8e2c3c;--c1:#3f6b8f;--c2:#b07a1f;--c3:#4f6a2c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+header{background:radial-gradient(ellipse at 50% 45%,#a5525f 0%,#8e3a48 55%,#7a2d3a 100%);color:#fbf3ee;padding:12px 16px;border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+header h1{margin:0;font:700 clamp(18px,2.2vw,26px)/1.3 "Gowun Batang",serif}
+header a{color:inherit;text-decoration:none}
+header .brand{position:absolute;right:16px;font-size:12px;opacity:.8}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+body.host main{max-width:1280px}
+h2{font:700 22px/1.4 "Gowun Batang",serif;margin:6px 0 12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);margin-bottom:14px}
+.note{color:var(--mute);font-size:14px}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=tel],select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+button{font:inherit;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;padding:8px 16px;text-align:center}
+button.primary{background:var(--wine);color:#fff;border-color:var(--wine);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 0;min-height:42px;padding:6px 10px}
+.seg button.on{background:var(--wineSoft);border-color:var(--wine);color:var(--wine);font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:#fff3cd;color:#6b4e00;text-align:center;font-size:14px;padding:6px}
+/* 선택지 4색 */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;color:#fff;font-weight:700;padding:14px 16px;text-align:left;min-height:64px;position:relative;overflow:hidden}
+.opt .k{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);font-size:18px}
+.opt.o0{background:var(--c0)}.opt.o1{background:var(--c1)}.opt.o2{background:var(--c2)}.opt.o3{background:var(--c3)}
+.opt.dim{opacity:.28}.opt.pick{outline:4px solid var(--ink);outline-offset:2px}
+.opt .cnt{margin-left:auto;font-size:.9em;opacity:.95}
+.opt .fill{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.18);z-index:0}.opt>*{position:relative;z-index:1}
+.qtext{font:700 clamp(20px,2.6vw,40px)/1.45 "Gowun Batang",serif;margin:8px 0 18px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-weight:700}
+.timer{font:700 clamp(28px,4vw,64px)/1 "Noto Sans KR",sans-serif;color:var(--wine);min-width:2.2em;text-align:right}
+.timer.low{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--wineSoft);border-radius:999px;padding:4px 12px;font-size:15px}.chip.off{opacity:.45}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td.n,th.n{text-align:right}
+.big{font:700 clamp(36px,6vw,96px)/1.1 "Gowun Batang",serif;color:var(--wine);letter-spacing:.06em}
+.result{border-radius:14px;padding:18px;text-align:center;color:#fff;font-weight:700;font-size:22px}
+.result.ok{background:var(--good)}.result.no{background:var(--bad)}.result.none{background:#777}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;text-align:center;margin:10px 0 18px}
+.podium div{background:var(--wineSoft);border-radius:14px 14px 4px 4px;padding:14px 8px}
+.podium .p1{background:#f3e2b8;min-height:170px}.podium .p2{min-height:140px}.podium .p3{min-height:115px}
+.podium b{display:block;font-size:clamp(18px,2vw,28px)}.podium small{color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+body.host .opt{font-size:clamp(18px,1.8vw,30px);min-height:clamp(70px,9vh,120px)}
+.qr{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center}
+.qr img{width:min(260px,60vw);height:auto;image-rendering:pixelated;border:8px solid #fff;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.rq{border-top:1px solid var(--line);padding:10px 0}.rq:first-child{border-top:0}
+.rq .a{font-size:14px}.okc{color:var(--good)}.noc{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+@media(max-width:600px){header{justify-content:space-between}header .brand{position:static}}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+<header><h1><a href="/live">성경퀴즈 대회</a></h1><a class="brand" href="/">바이블허브 성경퀴즈</a></header>
+<div class="bar" id="conn" hidden>연결하는 중입니다…</div>
+<main id="app"></main>
+<footer>© 2026 바이블허브(BibleHub) · 성경 퀴즈, 나의 BQ는?</footer>
+<script src="/js/qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), app=$('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)};
+const KEYS=['①','②','③','④'];
+const P=new URLSearchParams(location.search), HOST=(P.get('host')||'').replace(/\D/g,''), CODE=HOST||(P.get('c')||'').replace(/\D/g,'');
+const fmtCode=c=>c.slice(0,3)+' '+c.slice(3);
+const joinUrl=c=>location.origin+'/live?c='+c;
+const LVN={all:'골고루',easy:'쉬움',mid:'보통',hard:'어려움'};
+
+// ---------------- 첫 화면 ----------------
+function landing(){
+  app.innerHTML='<div class="card"><h2>참가하기</h2><p class="note">사회자가 알려 준 방 번호 6자리를 넣으세요.</p><div class="row"><input id="code" type="tel" inputmode="numeric" maxlength="7" placeholder="방 번호 (예: 123456)" autocomplete="off"><button class="primary" id="go">들어가기</button></div></div>'
+   +'<div class="card"><h2>대회 열기 (사회자)</h2><p class="note">출제 범위와 난이도, 진행 방식을 고르면 방 번호가 만들어집니다. 사회자 화면은 프로젝터나 TV에 띄워 주세요.</p><button class="primary" id="mk">대회 방 만들기</button></div>';
+  const go=()=>{const c=$('code').value.replace(/\D/g,'');if(c.length!==6){toast('방 번호 6자리를 넣어 주세요');return}location.href='/live?c='+c};
+  $('go').onclick=go;$('code').onkeydown=e=>{if(e.key==='Enter')go()};$('mk').onclick=setup;
+}
+
+// ---------------- 대회 만들기 ----------------
+let INFO=null;
+async function setup(){
+  document.body.classList.remove('host');
+  app.innerHTML='<div class="card note">불러오는 중…</div>';
+  try{INFO=INFO||await (await fetch('/api/live/info')).json()}catch(_){INFO=null}
+  if(!INFO||!INFO.ok){app.innerHTML='<div class="card">대회 정보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';return}
+  const C={title:'',scope:'all',book:'',level:'all',n:10,mode:'one',sec:20,min:10,team:false,teams:'1팀, 2팀, 3팀, 4팀'};
+  const seg=(k,opts)=>'<div class="seg" data-k="'+k+'">'+opts.map(([v,t])=>'<button type="button" data-v="'+v+'"'+(String(C[k])===String(v)?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
+  const books='<option value="">— 성경 책을 고르세요 —</option><optgroup label="구약">'+INFO.ot.map(([b,n])=>'<option value="'+esc(b)+'">'+esc(b)+' ('+n+'문제)</option>').join('')+'</optgroup><optgroup label="신약">'+INFO.nt.map(([b,n])=>'<option value="'+esc(b)+'">'+esc(b)+' ('+n+'문제)</option>').join('')+'</optgroup>';
+  app.innerHTML='<div class="card"><h2>대회 방 만들기</h2>'
+   +'<label class="f" for="title">대회 이름</label><input id="title" type="text" maxlength="30" placeholder="예: 성광교회 청년부 성경퀴즈 대회">'
+   +'<label class="f">출제 범위</label>'+seg('scope',[['all','성경 전체'],['ot','구약'],['nt','신약'],['book','책 하나']])
+   +'<select id="book" style="margin-top:8px" hidden>'+books+'</select>'
+   +'<label class="f">난이도</label>'+seg('level',[['all','골고루'],['easy','쉬움'],['mid','보통'],['hard','어려움']])
+   +'<label class="f">문제 수</label>'+seg('n',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']])
+   +'<label class="f">진행 방식</label>'+seg('mode',[['one','한 문제씩'],['all','전체 제한시간']])
+   +'<div id="oneBox"><p class="note" style="margin:6px 0">사회자 화면에 한 문제씩 나오고, 모두 같은 시간 안에 답합니다. 문제마다 정답과 순위를 보여 줍니다.</p><label class="f">문제당 시간</label>'+seg('sec',[[10,'10초'],[15,'15초'],[20,'20초'],[30,'30초'],[60,'60초']])+'</div>'
+   +'<div id="allBox" hidden><p class="note" style="margin:6px 0">시작하면 모든 문제가 각자 휴대폰에 나오고, 제한시간 안에 자기 속도로 풉니다. 끝나면 결과를 한꺼번에 보여 줍니다.</p><label class="f">전체 제한시간</label>'+seg('min',[[5,'5분'],[10,'10분'],[15,'15분'],[20,'20분'],[30,'30분']])+'</div>'
+   +'<label class="f">참가 방식</label>'+seg('team',[['false','개인전'],['true','팀전']])
+   +'<div id="teamBox" hidden><label class="f" for="teams">팀 이름 (쉼표나 줄바꿈으로 나눠 주세요, 2~20팀)</label><textarea id="teams"></textarea><p class="note" style="margin:4px 0 0">팀 순위는 팀원 1인당 평균 정답 수로 매깁니다. 인원이 달라도 공평해요.</p></div>'
+   +'<p class="note">점수는 정답 개수입니다. 같은 점수면 더 빨리 맞힌 사람이 앞섭니다.</p>'
+   +'<div class="row" style="margin-top:10px"><button type="button" class="primary" id="create">방 만들기</button></div><p class="note" id="msg"></p></div>';
+  $('teams').value=C.teams;
+  const sync=()=>{$('book').hidden=C.scope!=='book';$('oneBox').hidden=C.mode!=='one';$('allBox').hidden=C.mode!=='all';$('teamBox').hidden=String(C.team)!=='true'};
+  app.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;C[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sync()});
+  sync();
+  $('create').onclick=async()=>{
+    const book=$('book').value;if(C.scope==='book'&&!book){$('msg').textContent='성경 책을 골라 주세요.';return}
+    const teams=$('teams').value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean),team=String(C.team)==='true';
+    if(team&&teams.length<2){$('msg').textContent='팀전은 팀 이름을 2개 이상 넣어 주세요.';return}
+    const scopeLabel=C.scope==='book'?book:{all:'성경 전체',ot:'구약',nt:'신약'}[C.scope];
+    $('create').disabled=true;$('msg').textContent='방을 만드는 중…';
+    try{const r=await fetch('/api/live/new',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:$('title').value,scope:C.scope,book,level:C.level,n:+C.n,mode:C.mode,sec:+C.sec,min:+C.min,team,teams,scopeLabel,levelLabel:LVN[C.level]})});
+      const j=await r.json();if(!j.ok)throw new Error(j.error);
+      ls.set('bq-live-host-'+j.code,j.token);location.href='/live?host='+j.code}
+    catch(e){$('msg').textContent='방을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.';$('create').disabled=false}};
+}
+
+// ---------------- 연결 ----------------
+let ws=null,V=null,OFF=0,fails=0,opened=false,pingT=null;
+const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+const myPid=()=>{let p=ls.get('bq-live-p-'+CODE);if(!p){p=Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls.set('bq-live-p-'+CODE,p)}return p};
+function connect(){
+  $('conn').hidden=false;
+  ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/api/live/ws?code='+CODE);
+  ws.onopen=()=>{opened=true;fails=0;$('conn').hidden=true;send(HOST?{t:'hello',token:ls.get('bq-live-host-'+CODE)}:{t:'hello',pid:myPid()});clearInterval(pingT);pingT=setInterval(()=>{if(ws.readyState===1)ws.send('ping')},25000)};
+  ws.onmessage=e=>{if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==='err'){toast(m.msg);return}
+    if(m.t==='state'){OFF=m.now-Date.now();V=m;draw()}};
+  ws.onclose=e=>{clearInterval(pingT);if(e.reason==='expired'){gone('대회 방이 닫혔습니다.');return}
+    fails++;if(!opened&&fails>=3){gone('방을 찾을 수 없습니다. 방 번호를 다시 확인해 주세요.');return}
+    $('conn').hidden=false;setTimeout(connect,Math.min(5000,600*fails))};
+}
+const gone=m=>{$('conn').hidden=true;app.innerHTML='<div class="card"><h2>'+esc(m)+'</h2><div class="row"><button class="primary" onclick="location.href=\'/live\'">처음으로</button></div></div>'};
+const left=()=>V&&V.deadline?Math.max(0,V.deadline-(Date.now()+OFF)):0;
+setInterval(()=>{const t=$('timer');if(!t||!V||!V.deadline)return;const ms=left(),s=Math.ceil(ms/1000);t.textContent=V.phase==='run'?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s;t.classList.toggle('low',s<=5||(V.phase==='run'&&s<=60))},200);
+const draw=()=>V.role==='host'?drawHost():drawPlayer();
+
+// ---------------- 사회자 화면 ----------------
+const optTiles=(q,{counts,ans,big}={})=>{const tot=counts?counts.reduce((a,b)=>a+b,0)||1:1;return '<div class="opts">'+q.opts.map((t,i)=>'<div class="opt o'+i+(ans!=null&&i!==ans?' dim':'')+'">'+(counts?'<span class="fill" style="width:'+Math.round(counts[i]/tot*100)+'%"></span>':'')+'<span class="k">'+(ans===i?'✓':KEYS[i])+'</span><span>'+esc(t)+'</span>'+(counts?'<span class="cnt">'+counts[i]+'명</span>':'')+'</div>').join('')+'</div>'};
+const rankTable=(rows,n,team)=>'<table><thead><tr><th>순위</th><th>이름</th>'+(team?'<th>팀</th>':'')+'<th class="n">정답</th></tr></thead><tbody>'+rows.slice(0,n).map(x=>'<tr><td>'+x.rank+'</td><td>'+esc(x.nick)+'</td>'+(team?'<td>'+esc(x.team)+'</td>':'')+'<td class="n">'+x.score+'</td></tr>').join('')+'</tbody></table>';
+const teamTable=t=>t&&t.length?'<table><thead><tr><th>순위</th><th>팀</th><th class="n">인원</th><th class="n">1인 평균</th><th class="n">합계</th></tr></thead><tbody>'+t.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td class="n">'+x.members+'</td><td class="n">'+x.avg+'</td><td class="n">'+x.total+'</td></tr>').join('')+'</tbody></table>':'';
+function drawHost(){
+  document.body.classList.add('host');const v=V,c=v.cfg,team=c.team;
+  const sum=esc(c.scopeLabel||'성경 전체')+' · '+esc(c.levelLabel||'골고루')+' · '+v.n+'문제 · '+(c.mode==='one'?'한 문제씩 '+c.sec+'초':'전체 '+c.min+'분')+' · '+(team?'팀전':'개인전');
+  if(v.phase==='lobby'){
+    const url=joinUrl(v.code);let qr='';try{const g=qrcode(0,'M');g.addData(url);g.make();qr='<img alt="참가 QR 코드" src="'+g.createDataURL(8,0)+'">'}catch(_){}
+    const ppl=team?c.teams.map(t=>{const m=v.players.filter(p=>p.team===t);return '<div style="margin:8px 0"><b>'+esc(t)+'</b> <span class="note">'+m.length+'명</span><div class="chips">'+m.map(p=>'<span class="chip'+(p.on?'':' off')+'">'+esc(p.nick)+'</span>').join('')+'</div></div>'}).join(''):'<div class="chips">'+v.players.map(p=>'<span class="chip'+(p.on?'':' off')+'">'+esc(p.nick)+'</span>').join('')+'</div>';
+    app.innerHTML='<div class="card" style="text-align:center"><h2>'+esc(c.title)+'</h2><p class="note">'+sum+'</p><div class="qr">'+qr+'<div><div class="note">휴대폰으로 QR을 찍거나<br><b style="color:var(--ink)">'+esc(location.host)+'/live</b> 에서</div><div class="note" style="margin-top:8px">방 번호</div><div class="big">'+fmtCode(v.code)+'</div></div></div></div>'
+     +'<div class="card"><div class="meta"><span>참가자 '+v.total+'명</span><span class="note">회색 이름은 연결이 잠시 끊긴 사람입니다</span></div>'+(v.total?ppl:'<p class="note">아직 들어온 사람이 없습니다.</p>')+'</div>'
+     +'<div class="row"><button class="primary" id="start"'+(v.total?'':' disabled')+'>대회 시작</button><button id="copy">참가 링크 복사</button></div>';
+    $('start').onclick=()=>{$('start').disabled=true;send({t:'start'})};
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(c.title+' 참가하기 👉 '+url+' (방 번호 '+v.code+')');toast('참가 링크를 복사했습니다')}catch(_){toast(url)}};
+    return;
+  }
+  if(v.phase==='q'||v.phase==='reveal'){
+    const r=v.phase==='reveal',q=v.q;
+    const top='<div class="meta"><span>문제 '+(v.qi+1)+' / '+v.n+' · '+'★'.repeat(q.lv)+'</span>'+(r?'<span>정답 공개</span>':'<span class="timer" id="timer"></span>')+'</div>';
+    const main='<div class="qtext">'+esc(q.q)+'</div>'+optTiles(q,r?{counts:v.counts,ans:q.ans}:{})+(r&&q.ref?'<p class="note" style="margin-top:10px">📖 '+esc(q.ref)+'</p>':'');
+    const side=r?'<div class="card"><h2 style="font-size:18px">'+(team?'팀 순위':'순위')+'</h2>'+(team?teamTable(v.teams)+'<h2 style="font-size:18px;margin-top:16px">개인 순위</h2>'+rankTable(v.rank,5,true):rankTable(v.rank,8,false))+'</div>':'<div class="card" style="text-align:center"><div class="note">답한 사람</div><div class="big" style="font-size:clamp(40px,5vw,80px)">'+v.answeredNow+'<span style="font-size:.45em;color:var(--mute)"> / '+v.total+'</span></div></div>';
+    const last=v.qi+1>=v.n;
+    app.innerHTML='<div class="card">'+top+'</div><div class="split"><div class="card">'+main+'</div><div>'+side+'</div></div>'
+     +'<div class="row">'+(r?'<button class="primary" id="next">'+(last?'최종 결과 보기':'다음 문제')+'</button>':'<button class="primary" id="rev">정답 공개</button>')+'<button id="end" style="flex:0 1 160px">대회 끝내기</button></div>';
+    if(r)$('next').onclick=()=>{$('next').disabled=true;send({t:'next'})};else $('rev').onclick=()=>send({t:'reveal'});
+    $('end').onclick=()=>confirmEnd();return;
+  }
+  if(v.phase==='run'){
+    const done=v.players.filter(p=>p.done).length;
+    app.innerHTML='<div class="card"><div class="meta"><span>'+esc(c.title)+' · '+v.n+'문제</span><span class="timer" id="timer"></span></div></div>'
+     +'<div class="card"><div class="meta"><span>제출 완료 '+done+' / '+v.total+'명</span></div><table><thead><tr><th>이름</th>'+(team?'<th>팀</th>':'')+'<th class="n">푼 문제</th><th class="n">상태</th></tr></thead><tbody>'
+     +v.players.map(p=>'<tr><td>'+esc(p.nick)+'</td>'+(team?'<td>'+esc(p.team)+'</td>':'')+'<td class="n">'+p.answered+' / '+v.n+'</td><td class="n">'+(p.done?'제출 ✓':p.on?'푸는 중':'연결 끊김')+'</td></tr>').join('')+'</tbody></table></div>'
+     +'<div class="row"><button class="primary" id="end">지금 끝내고 결과 보기</button></div>';
+    $('end').onclick=()=>confirmEnd();return;
+  }
+  if(v.phase==='final'){
+    const pod=[1,0,2].map(i=>v.rank[i]?'<div class="p'+(i+1)+'">'+['🥇','🥈','🥉'][i]+'<b>'+esc(v.rank[i].nick)+'</b><small>'+(team?esc(v.rank[i].team)+' · ':'')+v.rank[i].score+'문제</small></div>':'<div></div>').join('');
+    app.innerHTML='<div class="card"><h2>🏆 '+esc(c.title)+' 최종 결과</h2><p class="note">'+sum+' · 참가 '+v.total+'명</p>'+(team&&v.teams.length?'<h2 style="font-size:18px">팀 순위</h2>'+teamTable(v.teams)+'<h2 style="font-size:18px;margin-top:18px">개인 순위</h2>':'')+'<div class="podium">'+pod+'</div>'+rankTable(v.rank,999,team)+'</div>'
+     +'<div class="row"><button class="primary" id="copy">결과 복사</button><button id="qs">문제별 정답률</button><button id="again">새 대회 열기</button></div><div id="qlist"></div>';
+    $('copy').onclick=async()=>{const t='🏆 '+c.title+' 결과 ('+v.n+'문제, '+v.total+'명)\n'+(team&&v.teams.length?'[팀] '+v.teams.map((x,i)=>(i+1)+'위 '+x.name+' '+x.avg+'점').join(', ')+'\n':'')+v.rank.slice(0,10).map(x=>x.rank+'위 '+x.nick+' '+x.score+'문제').join('\n')+'\n— 바이블허브 성경퀴즈 bq.biblehub.co.kr';try{await navigator.clipboard.writeText(t);toast('결과를 복사했습니다')}catch(_){toast('복사할 수 없습니다')}};
+    $('qs').onclick=()=>{$('qlist').innerHTML='<div class="card">'+v.qs.map((q,i)=>{const n=q.counts.reduce((a,b)=>a+b,0);return '<div class="rq"><b>'+(i+1)+'. '+esc(q.q)+'</b><div class="a">정답: '+esc(q.opts[q.ans])+' · 정답률 '+(n?Math.round(q.counts[q.ans]/n*100):0)+'% ('+q.counts[q.ans]+'/'+n+'명)'+(q.ref?' · 📖 '+esc(q.ref):'')+'</div></div>'}).join('')+'</div>'};
+    $('again').onclick=()=>{location.href='/live?new=1'};
+  }
+}
+let endArm=0;
+const confirmEnd=()=>{if(Date.now()-endArm<3000){send({t:'end'});return}endArm=Date.now();toast('한 번 더 누르면 대회를 끝냅니다')};
+
+// ---------------- 참가자 화면 ----------------
+let pickTeam='',submitArm=0;
+function drawPlayer(){
+  document.body.classList.remove('host');const v=V;
+  if(!v.joined){
+    if(v.phase==='final'){gone('이 대회는 이미 끝났습니다.');return}
+    pickTeam=pickTeam||(v.team?v.teams[0]:'');
+    app.innerHTML='<div class="card"><h2>'+esc(v.title)+'</h2><p class="note">방 번호 '+fmtCode(v.code)+' · '+v.n+'문제</p>'
+     +'<label class="f" for="nick">이름(닉네임)</label><input id="nick" type="text" maxlength="12" placeholder="화면에 보일 이름">'
+     +(v.team?'<label class="f">내 팀</label><div class="seg" id="tm">'+v.teams.map(t=>'<button type="button" data-v="'+esc(t)+'"'+(t===pickTeam?' class="on"':'')+'>'+esc(t)+'</button>').join('')+'</div>':'')
+     +'<div class="row" style="margin-top:14px"><button class="primary" id="join">참가하기</button></div>'+(v.phase!=='lobby'?'<p class="note">대회가 이미 진행 중이에요. 지금 들어가면 다음 문제부터 풀 수 있어요.</p>':'')+'</div>';
+    $('nick').value=ls.get('bq-nick')||'';
+    if(v.team)$('tm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickTeam=b.dataset.v;$('tm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+    const j=()=>{const n=$('nick').value.trim();if(!n){toast('이름을 넣어 주세요');return}ls.set('bq-nick',n);$('join').disabled=true;send({t:'join',pid:myPid(),nick:n,team:pickTeam})};
+    $('join').onclick=j;$('nick').onkeydown=e=>{if(e.key==='Enter')j()};return;
+  }
+  const me=v.me,who='<span>'+esc(me.nick)+(me.team?' · '+esc(me.team):'')+'</span>';
+  if(v.phase==='lobby'){app.innerHTML='<div class="card" style="text-align:center"><h2>'+esc(v.title)+'</h2><p style="font-size:20px;font-weight:700">'+esc(me.nick)+'님, 참가 완료!</p>'+(me.team?'<p>'+esc(me.team)+'</p>':'')+'<p class="note">사회자가 시작하면 문제가 나옵니다. 이 화면을 켜 둔 채 기다려 주세요.</p></div>';return}
+  if(v.phase==='q'){
+    const q=v.q,mine=v.my,over=left()<=0;
+    app.innerHTML='<div class="card"><div class="meta"><span>문제 '+(v.qi+1)+' / '+v.n+'</span><span class="timer" id="timer"></span></div><div class="qtext" style="font-size:20px">'+esc(q.q)+'</div>'
+     +'<div class="opts">'+q.opts.map((t,i)=>'<button type="button" class="opt o'+i+(mine!=null?(mine===i?' pick':' dim'):'')+'" data-i="'+i+'"'+(mine!=null||over?' disabled':'')+'><span class="k">'+KEYS[i]+'</span><span>'+esc(t)+'</span></button>').join('')+'</div>'
+     +'<p class="note" style="text-align:center;margin-top:14px">'+(mine!=null?'답을 냈어요. 정답 공개를 기다려 주세요.':'앞 화면과 같은 문제예요. 답을 눌러 주세요.')+'</p></div><div class="meta" style="padding:0 4px">'+who+'</div>';
+    app.querySelectorAll('.opt[data-i]').forEach(b=>b.onclick=()=>{if(left()<=0){toast('시간이 끝났어요');return}app.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('pick');send({t:'ans',qi:v.qi,c:+b.dataset.i})});
+    return;
+  }
+  if(v.phase==='reveal'){
+    const q=v.q,ok=v.my===q.ans,res=v.my==null?'<div class="result none">시간 안에 답하지 못했어요</div>':ok?'<div class="result ok">⭕ 정답!</div>':'<div class="result no">❌ 아쉬워요</div>';
+    app.innerHTML='<div class="card">'+res+'<p style="margin:14px 0 4px"><b>'+esc(q.q)+'</b></p><p>정답: <b>'+esc(q.opts[q.ans])+'</b>'+(q.ref?' <span class="note">📖 '+esc(q.ref)+'</span>':'')+'</p></div>'
+     +'<div class="card" style="text-align:center"><div class="note">지금까지</div><div style="font-size:24px;font-weight:700">'+me.score+'문제 정답 · '+me.rank+'등 <span class="note">/ '+v.total+'명</span></div></div>'
+     +(v.team&&v.teams.length?'<div class="card"><h2 style="font-size:18px">팀 순위</h2>'+teamTable(v.teams)+'</div>':'')+'<p class="note" style="text-align:center">다음 문제를 기다려 주세요.</p>';
+    return;
+  }
+  if(v.phase==='run'){
+    const n=v.mine.filter(x=>x!=null).length;
+    if(v.done){app.innerHTML='<div class="card" style="text-align:center"><h2>제출 완료!</h2><p>'+n+' / '+v.n+'문제를 풀었어요.</p><p class="note">모두 끝나면 결과가 나옵니다. <span class="timer" id="timer" style="font-size:18px"></span></p></div>';return}
+    app.innerHTML='<div class="card" style="position:sticky;top:0;z-index:4"><div class="meta"><span>'+n+' / '+v.n+' 문제 답함</span><span class="timer" id="timer" style="font-size:28px"></span></div></div>'
+     +v.qs.map((q,qi)=>'<div class="card"><div class="note">'+(qi+1)+'번</div><div style="font-weight:700;margin:4px 0 10px">'+esc(q.q)+'</div><div class="opts">'+q.opts.map((t,i)=>'<button type="button" class="opt o'+i+(v.mine[qi]!=null?(v.mine[qi]===i?' pick':' dim'):'')+'" data-q="'+qi+'" data-i="'+i+'" style="min-height:52px;padding:10px 12px"><span class="k">'+KEYS[i]+'</span><span>'+esc(t)+'</span></button>').join('')+'</div></div>').join('')
+     +'<div class="row"><button class="primary" id="submit">다 풀었어요, 제출하기</button></div><p class="note" style="text-align:center">제출 전까지는 답을 바꿀 수 있어요.</p>';
+    app.querySelectorAll('.opt[data-q]').forEach(b=>b.onclick=()=>send({t:'ans',qi:+b.dataset.q,c:+b.dataset.i}));
+    $('submit').onclick=()=>{const rest=v.n-n;if(rest>0&&Date.now()-submitArm>3000){submitArm=Date.now();toast('아직 '+rest+'문제 남았어요. 그래도 제출하려면 한 번 더 누르세요');return}send({t:'done'})};
+    return;
+  }
+  if(v.phase==='final'){
+    app.innerHTML='<div class="card" style="text-align:center"><h2>🏆 '+esc(v.title)+' 결과</h2><div class="big">'+me.rank+'등</div><p style="font-size:20px;font-weight:700">'+v.n+'문제 중 '+me.score+'문제 정답 <span class="note">· '+v.total+'명 참가</span></p></div>'
+     +(v.team&&v.teams.length?'<div class="card"><h2 style="font-size:18px">팀 순위</h2>'+teamTable(v.teams)+'</div>':'')
+     +'<div class="card"><h2 style="font-size:18px">상위 10명</h2>'+rankTable(v.top,10,v.team)+'</div>'
+     +'<div class="card"><h2 style="font-size:18px">문제 다시 보기</h2>'+v.review.map((q,i)=>{const ok=q.my===q.ans;return '<div class="rq"><b>'+(i+1)+'. '+esc(q.q)+'</b><div class="a"><span class="'+(ok?'ok':'no')+'">'+(ok?'⭕':'❌')+'</span> 정답: '+esc(q.opts[q.ans])+(q.my!=null&&!ok?' · 내 답: '+esc(q.opts[q.my]):q.my==null?' · 답하지 않음':'')+(q.ref?' · 📖 '+esc(q.ref):'')+'</div></div>'}).join('')+'</div>'
+     +'<div class="row"><button class="primary" onclick="location.href=\'/\'">혼자서 성경퀴즈 더 풀기</button></div>';
+  }
+}
+
+// ---------------- 시작 ----------------
+if(P.get('new'))setup();
+else if(HOST){if(!ls.get('bq-live-host-'+HOST)){gone('이 기기에서 만든 대회 방이 아닙니다.')}else connect()}
+else if(CODE.length===6)connect();
+else landing();
+}
+</script>
+</body>
+</html>
