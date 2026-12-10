@@ -163,7 +163,8 @@ export async function store(req, url, env, ctx) {
   }
   const action = url.searchParams.get('action');
   if (action === 'items' || action === 'export' || action === 'stats') {
-    if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({ ok: false, error: 'key' }, 403);
+    if (!env.ADMIN_KEY) return json({ ok: false, error: 'nokey' }, 403);
+    if (String(url.searchParams.get('key') || '').trim() !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
     if (action === 'stats') return json(await stats(db));
     return action === 'items' ? json(await items(db)) : exportCsv(db, url.searchParams.get('what'));
   }

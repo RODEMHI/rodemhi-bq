@@ -565,7 +565,7 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div c
   +'<h3>단계별</h3>'+tb(['단계','참여자','응시','정답률','공식 BQ 평균'],(j.mode||[]).map(x=>tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),pc(x.acc),x.bq==null?'–':Math.round(x.bq)])))};
 if(location.hash==='#admin'){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
-    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}
+    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':j.error==='nokey'?'서버에 관리자 키(ADMIN_KEY)가 아직 설정되지 않았습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}
       try{const sr=await timeout(fetch(API_URL+'?action=stats&key='+encodeURIComponent($('akey').value)),20000);const sj=await sr.json();if(sj.ok)renderStats(sj)}catch(_){}
       await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
