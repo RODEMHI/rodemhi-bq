@@ -146,7 +146,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <small id="prog">0 / 0 문항</small>
     </div>
     <div class="gauge doms" id="doms"></div>
-    <p class="note">잠정 BQ입니다. 평균 100, 표준편차 15로 환산하며, 참여 데이터로 문항 난이도를 보정해야 정식 지수가 됩니다.</p>
+    <p class="note" id="bqNote" hidden>BQ는 <b>100이 보통</b>이 되도록 맞춘 성경 지수예요. 지금은 참여 기록이 적어 임시 점수이고, 기록이 쌓이면 더 정확해집니다.</p>
   </aside>
 </main>
 <section class="band" id="boardBand" hidden>
@@ -386,7 +386,7 @@ function summary(resp,mode){
 }
 function update(){
   const n=S.resp?S.resp.length:0,isAll=S.mode==='all';
-  $('side').hidden=!S.mode;document.querySelector('main').classList.toggle('solo',!S.mode);$('doms').hidden=!S.done;
+  $('side').hidden=!S.mode;document.querySelector('main').classList.toggle('solo',!S.mode);$('doms').hidden=!S.done;$('bqNote').hidden=!isAll;
   $('prog').textContent=n+' / '+(S.len||0)+' 문항';
   {const v=myBQ();$('gNick').textContent=S.nick?S.nick+'님 도전 중'+(v?' · 나의 BQ '+Math.round(+v.score):''):''}
   if(n&&!S.done){$('gLabel').textContent=isAll?'BQ':MODES[S.mode].label+' 정답률';$('gNow').textContent='?';$('gSub').textContent='결과와 정답은 모두 푼 뒤 공개됩니다';$('doms').innerHTML=domRows({},isAll);return}
