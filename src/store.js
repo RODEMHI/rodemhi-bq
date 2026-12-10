@@ -5,6 +5,7 @@
 //   POST /api/store  {action:'report', ...} 문제 오류 신고
 //   GET  /api/store?action=board            순위표
 //   GET  /api/store?action=items&key=       관리자: 문항별 응답·정답 수
+//   GET  /api/store?action=stats&key=            관리자: 참여 현황
 //   GET  /api/store?action=export&what=runs|reports&key=   관리자: CSV 내려받기
 // 쓰기 줄 수를 아끼려고, 응시 한 번에 runs 1줄 + devices·best·counters 몇 줄만 씁니다.
 
@@ -110,6 +111,28 @@ async function items(db) {
   return { ok: true, runs, items: Object.values(st) };
 }
 
+// 관리자 현황: 신규·재방문, 날짜별 추이, 유입 경로, 단계별 정답률
+const KD = "date((first_ts / 1000) + 32400, 'unixepoch')";
+async function stats(db) {
+  const today = kday(Date.now()), since = Date.now() - 30 * 86400000;
+  const q = (sql, ...a) => db.prepare(sql).bind(...a);
+  const [tot, rep, td, daily, src, first, mode] = await db.batch([
+    q('SELECT COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs'),
+    q('SELECT COUNT(*) n FROM (SELECT dev FROM runs GROUP BY dev HAVING COUNT(DISTINCT kday) >= 2)'),
+    q(`SELECT COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = ?1 THEN r.dev END) new FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.kday = ?1`, today),
+    q(`SELECT r.kday d, COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = r.kday THEN r.dev END) new, ROUND(AVG(r.right_n * 100.0 / r.n), 1) acc FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.ts >= ?1 GROUP BY r.kday ORDER BY r.kday DESC`, since),
+    q('SELECT src s, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs GROUP BY src ORDER BY people DESC, runs DESC'),
+    q('SELECT s, COUNT(*) people FROM (SELECT src s, ROW_NUMBER() OVER (PARTITION BY dev ORDER BY ts) rn FROM runs) WHERE rn = 1 GROUP BY s ORDER BY people DESC'),
+    q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq FROM runs GROUP BY mode ORDER BY runs DESC"),
+  ]);
+  const one = r => r.results[0] || {};
+  const firstBy = Object.fromEntries(first.results.map(x => [x.s, x.people]));
+  return {
+    ok: true, today, total: { ...one(tot), returning: one(rep).n || 0 }, todayStat: one(td),
+    daily: daily.results, src: src.results.map(x => ({ ...x, first: firstBy[x.s] || 0 })), mode: mode.results,
+  };
+}
+
 // 엑셀에서 수식으로 읽히지 않게 막고, 쉼표·따옴표를 감쌉니다.
 const cell = v => { let t = v == null ? '' : String(v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
 const kst = ts => new Date(ts + 9 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19);
@@ -139,8 +162,9 @@ export async function store(req, url, env, ctx) {
     } catch (e) { return json({ ok: false, error: 'db' }, 500); }
   }
   const action = url.searchParams.get('action');
-  if (action === 'items' || action === 'export') {
+  if (action === 'items' || action === 'export' || action === 'stats') {
     if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({ ok: false, error: 'key' }, 403);
+    if (action === 'stats') return json(await stats(db));
     return action === 'items' ? json(await items(db)) : exportCsv(db, url.searchParams.get('what'));
   }
   // 순위표는 30초 동안 저장해 두고 씁니다(읽기 줄 수 절약).

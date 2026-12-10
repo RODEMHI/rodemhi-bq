@@ -120,7 +120,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .flag{color:var(--bad);font-weight:700;white-space:nowrap}
 .stat{display:flex;gap:24px;flex-wrap:wrap}.stat b{font:700 30px/1.1 "Gowun Batang",serif;display:block;color:var(--hi)}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 16px}.tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);text-align:center}.tile b{display:block;font-size:26px;color:var(--wine)}.tile small{color:var(--mute);font-size:12px}#astats h3{font-size:16px;margin:18px 0 8px}#astats table{margin-bottom:6px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.gauge:first-child{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;align-items:center}.gauge:first-child .big{grid-row:span 3;font-size:52px}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.msg{max-width:96%}.log{max-height:none}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}.band.show{animation:none}}
@@ -159,10 +159,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </section>
 <section class="wrap" id="admin" hidden>
   <h2>관리자 통계</h2>
-  <p class="note">주소 끝에 #admin을 붙여 들어온 관리자용 화면입니다. 구글 Apps Script에 정한 관리자 키를 넣으면 문항별 정답률을 불러옵니다. 응시 기록 원본은 구글 시트에서 볼 수 있습니다.</p>
+  <p class="note">주소 끝에 #admin을 붙여 들어온 관리자용 화면입니다. Cloudflare에 넣어 둔 관리자 키(ADMIN_KEY)를 넣으면 참여 현황과 문항별 정답률을 불러옵니다. 이 기기에서는 키를 기억해 두었다가 다음부터 바로 보여 줍니다.</p>
   <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
+  <div id="astats"></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">문항별 정답률</h3>
   <div class="scroll"><table id="itemTable"></table></div>
 </section>
 <footer class="copy">© 2026 바이블허브(BibleHub) · 성경 퀴즈, 나의 BQ는?<br>문제와 문제 구성의 무단 복제·배포를 금합니다.</footer>
@@ -552,12 +554,24 @@ async function renderAdmin(items){
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   CSV='id,난이도,영역,문항,응답수,정답률,판정\n'+rows.map(x=>[x.b.id,x.b.lv,x.b.dom,q(x.b.q),x.n,x.rate==null?'':Math.round(x.rate*100),x.flag].join(',')).join('\n');
 }
+
+const SRCN={yt:'유튜브',kakao:'카카오톡',fb:'페이스북',insta:'인스타그램',band:'밴드',daily:'오늘의 퀴즈 공유',share:'결과 공유',direct:'직접 방문'};
+const MODEN={beg:'초급',mid:'중급',adv:'고급',all:'종합',grp:'단체',daily:'오늘의 성경퀴즈'};
+const pc=v=>v==null?'–':Math.round(v)+'%',nf=v=>(+v||0).toLocaleString('ko-KR');
+const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="note" colspan="'+h.length+'">아직 기록이 없습니다.</td></tr>')+'</tbody></table></div>',tr=c=>'<tr>'+c.map((x,i)=>'<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>').join('')+'</tr>';
+  $('astats').innerHTML='<div class="tiles">'+[[nf(t.people),'전체 참여자(기기)'],[nf(t.runs),'전체 응시'],[nf(t.returning),'다시 온 사람(2일 이상)'],[nf(d.people),'오늘 참여자'],[nf(d.new),'오늘 신규'],[pc(t.acc),'전체 정답률']].map(x=>'<div class="tile"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'
+  +'<h3>날짜별 (최근 30일)</h3>'+tb(['날짜','참여자','신규','재방문','응시','정답률'],(j.daily||[]).map(x=>tr([x.d.slice(5).replace('-','/'),nf(x.people),nf(x.new),nf(x.people-x.new),nf(x.runs),pc(x.acc)])))
+  +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 수 · 참여자: 그 경로로 한 번이라도 푼 사람 수</p>'+tb(['경로','처음 유입','참여자','응시','정답률'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.first),nf(x.people),nf(x.runs),pc(x.acc)])))
+  +'<h3>단계별</h3>'+tb(['단계','참여자','응시','정답률','공식 BQ 평균'],(j.mode||[]).map(x=>tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),pc(x.acc),x.bq==null?'–':Math.round(x.bq)])))};
 if(location.hash==='#admin'){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
-    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
+    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}
+      try{const sr=await timeout(fetch(API_URL+'?action=stats&key='+encodeURIComponent($('akey').value)),20000);const sj=await sr.json();if(sj.ok)renderStats(sj)}catch(_){}
+      await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
   const xdl=w=>{const k=$('akey').value;if(!k){$('impMsg').textContent='관리자 키를 먼저 넣어 주세요.';return}location.href=API_URL+'?action=export&what='+w+'&key='+encodeURIComponent(k)};
   $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
+  try{const k=localStorage.getItem('bq-akey');if(k){$('akey').value=k;setTimeout(()=>$('aload').click(),0)}}catch(_){}
   $('csv').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('csv').textContent='복사했습니다'}catch(_){$('csv').textContent='복사할 수 없습니다'}}}
 render();
 dock.innerHTML='<div class="note">문제를 불러오는 중입니다…</div>';
