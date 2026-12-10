@@ -555,7 +555,7 @@ async function renderAdmin(items){
   CSV='id,난이도,영역,문항,응답수,정답률,판정\n'+rows.map(x=>[x.b.id,x.b.lv,x.b.dom,q(x.b.q),x.n,x.rate==null?'':Math.round(x.rate*100),x.flag].join(',')).join('\n');
 }
 
-const SRCN={yt:'유튜브',youtube:'유튜브',tt:'틱톡',tiktok:'틱톡',facebook:'페이스북',instagram:'인스타그램',naver:'네이버',google:'구글',kakao:'카카오톡',fb:'페이스북',insta:'인스타그램',band:'밴드',daily:'오늘의 퀴즈 공유',share:'결과 공유',direct:'직접 방문'};
+const SRCN={poster:'포스터 QR',yt:'유튜브',youtube:'유튜브',tt:'틱톡',tiktok:'틱톡',facebook:'페이스북',instagram:'인스타그램',naver:'네이버',google:'구글',kakao:'카카오톡',fb:'페이스북',insta:'인스타그램',band:'밴드',daily:'오늘의 퀴즈 공유',share:'결과 공유',direct:'직접 방문'};
 const MODEN={beg:'초급',mid:'중급',adv:'고급',all:'종합',grp:'단체',daily:'오늘의 성경퀴즈'};
 const pc=v=>v==null?'–':Math.round(v)+'%',nf=v=>(+v||0).toLocaleString('ko-KR');
 const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="note" colspan="'+h.length+'">아직 기록이 없습니다.</td></tr>')+'</tbody></table></div>',tr=c=>'<tr>'+c.map((x,i)=>'<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>').join('')+'</tr>';
