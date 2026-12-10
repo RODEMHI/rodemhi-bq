@@ -164,7 +164,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
-  <h3 style="font-size:16px;margin:18px 0 8px">문항별 정답률</h3>
+  <h3 style="font-size:16px;margin:18px 0 8px">틀린 사람이 있는 문항</h3>
   <div class="scroll"><table id="itemTable"></table></div>
 </section>
 <footer class="copy">© 2026 바이블허브(BibleHub) · 성경 퀴즈, 나의 BQ는?<br>문제와 문제 구성의 무단 복제·배포를 금합니다.</footer>
@@ -546,11 +546,11 @@ function render(){
 let CSV='';
 async function renderAdmin(items){
   const st={};for(const x of items){const id=String(x[0]);st[id]={n:+x[1]||0,c:+x[2]||0}}
-  const need=Object.keys(st).filter(id=>!BYID[id]);for(let i=0;i<need.length;i+=60){try{keep((await api('items',{ids:need.slice(i,i+60)})).items||[])}catch(_){}}
-  const rows=Object.keys(st).map(id=>BYID[id]).filter(Boolean).map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
-    .filter(x=>x.n>0).sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||b.n-a.n);
-  if(!rows.length){$('itemTable').innerHTML='<tbody><tr><td class="note">아직 응답이 쌓인 문항이 없습니다.</td></tr></tbody>';CSV='';return}
-  $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">응답이 있는 문항 '+rows.length+'개만 표시합니다. 전체 문제 은행은 '+META.total+'문항입니다.</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
+  const wrongIds=Object.keys(st).filter(id=>st[id].c<st[id].n),need=wrongIds.filter(id=>!BYID[id]);for(let i=0;i<need.length;i+=60){try{keep((await api('items',{ids:need.slice(i,i+60)})).items||[])}catch(_){}}
+  const rows=wrongIds.map(id=>BYID[id]).filter(Boolean).map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
+    .sort((a,b)=>a.rate-b.rate||b.n-a.n);
+  if(!rows.length){$('itemTable').innerHTML='<tbody><tr><td class="note">아직 틀린 사람이 있는 문항이 없습니다.</td></tr></tbody>';CSV='';return}
+  $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">틀린 사람이 있는 문항 '+rows.length+'개를 정답률이 낮은 순서로 보여 줍니다. (응답이 있는 문항 '+Object.keys(st).length+'개 중)</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">오답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.n-Math.round(x.rate*x.n))+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   CSV='id,난이도,영역,문항,응답수,정답률,판정\n'+rows.map(x=>[x.b.id,x.b.lv,x.b.dom,q(x.b.q),x.n,x.rate==null?'':Math.round(x.rate*100),x.flag].join(',')).join('\n');
 }
