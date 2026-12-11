@@ -178,6 +178,8 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/api/store') return store(req, url, env, ctx);
+    // 구글 서치콘솔 소유 확인 파일 (정적 파일로 두면 .html 주소가 다른 주소로 넘어가서 여기서 직접 응답)
+    if (url.pathname === '/googlef11515b2e5eae057.html') return new Response('google-site-verification: googlef11515b2e5eae057.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
     if (url.pathname.startsWith('/api/live/')) return live(req, url, env, { info: liveInfo, pick: livePick });
     if (url.pathname.startsWith('/api/')) return api(req, url);
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
