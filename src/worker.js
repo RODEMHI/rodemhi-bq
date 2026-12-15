@@ -134,7 +134,7 @@ const OT = ['창세기', '출애굽기', '레위기', '민수기', '신명기', 
 const NT = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
 const LV = { all: [1, 2, 3, 4, 5], easy: [1, 2], mid: [2, 3, 4], hard: [4, 5] };
 const LIVE_POOL = BANK.filter(b => b.book !== '암송 말씀' && b.dom !== '말씀');
-const inScope = (b, scope, book) => scope === 'ot' ? OT.includes(b.book) : scope === 'nt' ? NT.includes(b.book) : scope === 'book' ? b.book === book : true;
+const inScope = (b, scope, book) => Array.isArray(book) ? book.includes(b.book) : scope === 'ot' ? OT.includes(b.book) : scope === 'nt' ? NT.includes(b.book) : scope === 'book' ? b.book === book : true;
 const liveInfo = () => {
   const cnt = {}; for (const b of LIVE_POOL) cnt[b.book] = (cnt[b.book] || 0) + 1;
   return { ok: true, ot: OT.map(k => [k, cnt[k] || 0]).filter(x => x[1]), nt: NT.map(k => [k, cnt[k] || 0]).filter(x => x[1]) };

@@ -22,17 +22,18 @@ export async function live(req, url, env, bank) {
   }
   if (p === '/api/live/new' && req.method === 'POST') {
     let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
-    const scope = ['all', 'ot', 'nt', 'book'].includes(b.scope) ? b.scope : 'all';
+    const scope = ['all', 'ot', 'nt', 'book', 'books'].includes(b.scope) ? b.scope : 'all';
     const level = ['all', 'easy', 'mid', 'hard'].includes(b.level) ? b.level : 'all';
     const n = Math.max(3, Math.min(50, Math.round(+b.n) || 10));
-    const book = txt(b.book, 20);
+    const book = scope === 'books' ? (Array.isArray(b.books) ? b.books : []).map(x => txt(x, 20)).filter(Boolean).slice(0, 66) : txt(b.book, 20);
+    if (scope === 'books' && !book.length) return json({ ok: false, error: 'empty' }, 400);
     const qs = bank.pick(scope, book, level, n);
     if (!qs.length) return json({ ok: false, error: 'empty' }, 400);
     const teams = b.team ? (Array.isArray(b.teams) ? b.teams : []).map(t => txt(t, 16)).filter(Boolean).filter((t, i, a) => a.indexOf(t) === i).slice(0, 20) : [];
     if (b.team && teams.length < 2) return json({ ok: false, error: 'teams' }, 400);
     const cfg = {
       title: txt(b.title, 30) || '성경퀴즈 대회',
-      scopeLabel: txt(b.scopeLabel, 30),
+      scopeLabel: txt(b.scopeLabel, 60),
       levelLabel: txt(b.levelLabel, 10),
       mode: b.mode === 'all' ? 'all' : 'one',
       sec: Math.max(5, Math.min(120, Math.round(+b.sec) || 20)),
