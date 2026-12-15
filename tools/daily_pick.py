@@ -50,11 +50,11 @@ def pools():
             continue
         lv, dom, q, opts, ref, book = x[:6]
         t = x[6] if len(x) > 6 else None
-        bank.append(dict(id='q' + b36(h(q)), lv=lv, q=q, ans=str(opts[0]), opts=[str(o) for o in opts], ref=str(ref or ''), book=str(book or ''), triv=(t == 1)))
+        bank.append(dict(id='q' + b36(h(q)), lv=lv, q=q, ans=str(opts[0]), opts=[str(o) for o in opts], ref=str(ref or ''), book=str(book or ''), triv=(t == 1), nod=(t == 3)))
     extra = json.load(open(os.path.join(ROOT, 'data', 'daily_extra.json'), encoding='utf-8'))['items']
     for lv, dom, q, opts, ref, book in extra:
         bank.append(dict(id='q' + b36(h(q)), lv=lv, q=q, ans=str(opts[0]), opts=[str(o) for o in opts], ref=str(ref), book=book, triv=False))
-    al = [b for b in bank if not b['triv'] and b['book'] != '암송 말씀' and link(b['ref'])]
+    al = [b for b in bank if not b['triv'] and not b.get('nod') and b['book'] != '암송 말씀' and link(b['ref'])]
     seen, uniq = set(), []
     for b in al:
         if b['id'] not in seen:

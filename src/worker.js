@@ -19,7 +19,7 @@ const MODES = {
 };
 
 const BANK = (RAW.items || []).filter(x => Array.isArray(x) && [1, 2, 3, 4, 5].includes(x[0]) && typeof x[2] === 'string' && Array.isArray(x[3]) && x[3].length === 4)
-  .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
+  .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, nod: t === 3, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
 const BYID = new Map(BANK.map(b => [b.id, b]));
 // 같은 암송 구절에서 나온 두 문제(구절→장절, 장절→구절)는 한 시험에 함께 내지 않도록 묶음 키를 둡니다.
 // 말씀(구절) 문제와 암송 문제는 '구절' 단위로 묶습니다: 같은 구절을 다른 방식으로 묻는 문제는 같은 문제로 봅니다.
@@ -115,7 +115,7 @@ const kstDate = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice
 const DAILY_START = '2026-12-09';
 const DPOOL = (() => {
   const extra = (DEXTRA.items || []).map(([lv, dom, q, opts, ref, book]) => ({ id: 'q' + hash(q).toString(36), lv, dom, q, opts: opts.map(String), ref: String(ref), book, triv: false }));
-  const all = [...BANK, ...extra].filter(b => !b.triv && b.book !== '암송 말씀' && bibleLink(b.ref));
+  const all = [...BANK, ...extra].filter(b => !b.triv && !b.nod && b.book !== '암송 말씀' && bibleLink(b.ref));
   const seen = new Set(), uniq = all.filter(b => !seen.has(b.id) && seen.add(b.id));
   const ord = a => a.slice().sort((x, y) => hash(x.id + 'daily') - hash(y.id + 'daily'));
   return { easy: ord(uniq.filter(b => b.lv === 1)), mid: ord(uniq.filter(b => b.lv === 3)), hard: ord(uniq.filter(b => b.lv >= 4)) };
