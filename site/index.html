@@ -174,8 +174,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
-  <h3 style="font-size:16px;margin:18px 0 8px">틀린 사람이 있는 문항</h3>
-  <div class="scroll"><table id="itemTable"></table></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px;flex-wrap:wrap"><h3 style="font-size:16px;margin:0">틀린 사람이 있는 문항 <span id="wrongSum" class="note" style="font-size:15px"></span></h3><button type="button" id="wrongBtn" style="min-height:38px;padding:4px 14px" hidden>상세보기</button></div>
+  <div class="scroll" id="wrongBox" hidden><table id="itemTable"></table></div>
 </section>
 <section class="about" aria-labelledby="aboutT">
 <h2 id="aboutT">바이블허브 성경퀴즈 소개</h2>
@@ -600,6 +600,9 @@ async function renderAdmin(items){
   const wrongIds=Object.keys(st).filter(id=>st[id].c<st[id].n),need=wrongIds.filter(id=>!BYID[id]);for(let i=0;i<need.length;i+=60){try{keep((await api('items',{ids:need.slice(i,i+60)})).items||[])}catch(_){}}
   const rows=wrongIds.map(id=>BYID[id]).filter(Boolean).map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
     .sort((a,b)=>a.rate-b.rate||b.n-a.n);
+  const wrongN=rows.reduce((t,x)=>t+(x.n-Math.round(x.rate*x.n)),0);
+  $('wrongSum').innerHTML=rows.length?'· <b style="color:var(--wine)">'+rows.length.toLocaleString('ko-KR')+'</b>문항 · 오답 <b style="color:var(--wine)">'+wrongN.toLocaleString('ko-KR')+'</b>건':'· 없음';
+  $('wrongBtn').hidden=!rows.length;$('wrongBtn').onclick=()=>{const b=$('wrongBox');b.hidden=!b.hidden;$('wrongBtn').textContent=b.hidden?'상세보기':'접기'};
   if(!rows.length){$('itemTable').innerHTML='<tbody><tr><td class="note">아직 틀린 사람이 있는 문항이 없습니다.</td></tr></tbody>';CSV='';return}
   $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">틀린 사람이 있는 문항 '+rows.length+'개를 정답률이 낮은 순서로 보여 줍니다. (응답이 있는 문항 '+Object.keys(st).length+'개 중)</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">오답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.n-Math.round(x.rate*x.n))+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -613,7 +616,7 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div c
   $('astats').innerHTML='<div class="tiles">'+[[nf(t.people),'전체 참여자(기기)'],[nf(t.runs),'전체 응시'],[nf(t.returning),'다시 온 사람(2일 이상)'],[nf(d.people),'오늘 참여자'],[nf(d.new),'오늘 신규'],[pc(t.acc),'전체 정답률']].map(x=>'<div class="tile"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'
   +'<h3>날짜별 (최근 30일)</h3>'+tb(['날짜','참여자','신규','재방문','응시','정답률'],(j.daily||[]).map(x=>tr([x.d.slice(5).replace('-','/'),nf(x.people),nf(x.new),nf(x.people-x.new),nf(x.runs),pc(x.acc)])))
   +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 수 · 참여자: 그 경로로 한 번이라도 푼 사람 수</p>'+tb(['경로','처음 유입','참여자','응시','정답률'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.first),nf(x.people),nf(x.runs),pc(x.acc)])))
-  +'<h3>단계별</h3>'+tb(['단계','참여자','응시','정답률','공식 BQ 평균'],(j.mode||[]).map(x=>tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),pc(x.acc),x.bq==null?'–':Math.round(x.bq)])))};
+  +'<h3>단계별</h3>'+tb(['단계','참여자','응시','정답률','공식 BQ 평균','최고','최저'],(j.mode||[]).map(x=>tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),pc(x.acc),x.bq==null?'–':Math.round(x.bq),x.bqmax==null?'–':Math.round(x.bqmax),x.bqmin==null?'–':Math.round(x.bqmin)])))};
 if(location.hash==='#admin'){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
     try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':j.error==='nokey'?'서버에 관리자 키(ADMIN_KEY)가 아직 설정되지 않았습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}

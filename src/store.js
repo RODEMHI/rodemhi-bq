@@ -123,7 +123,7 @@ async function stats(db) {
     q(`SELECT r.kday d, COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = r.kday THEN r.dev END) new, ROUND(AVG(r.right_n * 100.0 / r.n), 1) acc FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.ts >= ?1 GROUP BY r.kday ORDER BY r.kday DESC`, since),
     q('SELECT src s, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs GROUP BY src ORDER BY people DESC, runs DESC'),
     q('SELECT s, COUNT(*) people FROM (SELECT src s, ROW_NUMBER() OVER (PARTITION BY dev ORDER BY ts) rn FROM runs) WHERE rn = 1 GROUP BY s ORDER BY people DESC'),
-    q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq FROM runs GROUP BY mode ORDER BY runs DESC"),
+    q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq, MAX(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmax, MIN(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmin FROM runs GROUP BY mode ORDER BY runs DESC"),
   ]);
   const one = r => r.results[0] || {};
   const firstBy = Object.fromEntries(first.results.map(x => [x.s, x.people]));
