@@ -1,7 +1,7 @@
 {
   "name": "바이블허브 성경퀴즈 · 나의 BQ는?",
   "short_name": "성경퀴즈",
-  "description": "4,000여 문제로 재는 나의 성경지수 BQ, 매일 오늘의 성경퀴즈",
+  "description": "6,000여 문제로 재는 나의 성경지수 BQ, 매일 오늘의 성경퀴즈",
   "lang": "ko",
   "start_url": "/?from=app",
   "scope": "/",
