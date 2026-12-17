@@ -12,7 +12,7 @@ const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePoint
 const DOMS = ['구약', '신약', '인물', '말씀', '교리'], TRIV = 0.15;
 const CORE = ['하나님은 어떤 분이신가', '예수님은 누구신가', '하나님이 내게 바라시는 것', '사도신경', '주기도문', '십계명', '기본 교리', '꼭 알아야 할 성경의 숫자'];
 const MODES = {
-  beg: { mix: { 1: 12, 2: 8 } },
+  beg: { mix: { 1: 14, 2: 6 } },
   mid: { mix: { 2: 8, 3: 9, 4: 3 } },
   adv: { mix: { 4: 12, 5: 8 }, triv: 0.35 },
   study: { n: 20 },
@@ -42,6 +42,19 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pub = b => ({ id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: b.book });
 const ids = (v, max) => new Set((Array.isArray(v) ? v : []).slice(0, max).map(x => String(x).slice(0, 16)));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+// 초급에서 빼는 문제: ① 참여자 정답률이 낮은 문제(5회 이상 출제, 45% 미만) ② 말씀 위치(장절) 맞히기
+let HARD = new Set(), HARD_AT = 0;
+async function loadHard(env) {
+  if (!env.DB || Date.now() - HARD_AT < 30 * 60000) return;
+  HARD_AT = Date.now();
+  try {
+    const st = {}, rows = await env.DB.prepare('SELECT r FROM runs ORDER BY ts DESC LIMIT 5000').all();
+    for (const row of rows.results) { let r = []; try { r = JSON.parse(row.r); } catch (_) {} for (const [id, ok] of r) { const s = st[id] || (st[id] = [0, 0]); s[0]++; if (ok) s[1]++; } }
+    HARD = new Set(Object.entries(st).filter(([, [n, k]]) => n >= 5 && k / n < 0.45).map(([id]) => id));
+  } catch (_) { HARD_AT = 0; }
+}
+const begOk = b => !HARD.has(b.id) && !/성경 어디에|몇 장 몇 절/.test(b.q);
 
 // 단계·학습·암송·함께 풀기 문제지
 function drawSet(mode, book, seen, domOrder) {
@@ -78,7 +91,7 @@ function drawSet(mode, book, seen, domOrder) {
     if (freshTri < t && freshCore >= n - freshTri) t = freshTri;
     const got = take(core, n - t); take(tri, n - got);
   };
-  if (M.mix) Object.entries(M.mix).forEach(([lv, n]) => draw(BANK.filter(b => b.lv === +lv), n));
+  if (M.mix) Object.entries(M.mix).forEach(([lv, n]) => draw(BANK.filter(b => b.lv === +lv && (key !== 'beg' || begOk(b))), n));
   else draw(BANK.filter(b => !book || b.book === book), M.n);
   return out.sort((a, b) => a.lv - b.lv);
 }
@@ -150,7 +163,7 @@ function livePick(scope, book, level, n) {
   return out.map(b => { const o = shuffle(b.opts.map((t, i) => [t, i])); return { q: b.q, opts: o.map(x => x[0]), ans: o.findIndex(x => x[1] === 0), ref: b.ref, lv: b.lv }; });
 }
 
-async function api(req, url) {
+async function api(req, url, env) {
   const p = url.pathname;
   if (p === '/api/daily') { // ?date=YYYY-MM-DD 는 오늘 이전 날짜만(확인용)
     const q = url.searchParams.get('date'), t = kstDate();
@@ -160,6 +173,7 @@ async function api(req, url) {
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (p === '/api/set') {
+    if (b.mode === 'beg') await loadHard(env);
     const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), seenOf(ids(b.seen, 3000)), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
     return items ? json({ ok: true, items: items.map(pub) }) : json({ ok: false, error: 'mode' }, 400);
   }
@@ -181,7 +195,7 @@ export default {
     // 구글 서치콘솔 소유 확인 파일 (정적 파일로 두면 .html 주소가 다른 주소로 넘어가서 여기서 직접 응답)
     if (url.pathname === '/googlef11515b2e5eae057.html') return new Response('google-site-verification: googlef11515b2e5eae057.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
     if (url.pathname.startsWith('/api/live/')) return live(req, url, env, { info: liveInfo, pick: livePick });
-    if (url.pathname.startsWith('/api/')) return api(req, url);
+    if (url.pathname.startsWith('/api/')) return api(req, url, env);
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
     if (url.pathname === '/today' || url.pathname === '/today/') {
       const page = await env.ASSETS.fetch(new Request(url.origin + '/', req));
