@@ -174,6 +174,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">스레드 자동 게시 <span class="note" style="font-size:13px">매일 07:00 · 오늘의 성경퀴즈 쉬움 문제</span></h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="thSt" style="min-height:38px;padding:4px 14px">상태 확인</button><button type="button" id="thPv" style="min-height:38px;padding:4px 14px">오늘 글 미리보기</button><button type="button" id="thGo" style="min-height:38px;padding:4px 14px">지금 올리기</button></div>
+  <pre id="thOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0" hidden></pre>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px;flex-wrap:wrap"><h3 style="font-size:16px;margin:0">틀린 사람이 있는 문항 <span id="wrongSum" class="note" style="font-size:15px"></span></h3><button type="button" id="wrongBtn" style="min-height:38px;padding:4px 14px" hidden>상세보기</button></div>
   <div class="scroll" id="wrongBox" hidden><table id="itemTable"></table></div>
 </section>
@@ -625,6 +628,15 @@ if(location.hash==='#admin'){$('admin').hidden=false;
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
   const xdl=w=>{const k=$('akey').value;if(!k){$('impMsg').textContent='관리자 키를 먼저 넣어 주세요.';return}location.href=API_URL+'?action=export&what='+w+'&key='+encodeURIComponent(k)};
   $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
+  const thCall=async a=>{const k=$('akey').value,o=$('thOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}o.textContent='확인하는 중…';
+    try{const r=await timeout(fetch('/api/threads?action='+a+'&key='+encodeURIComponent(k)),40000),j=await r.json();
+      if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
+      if(a==='status')o.textContent=(j.hasToken?'✅ 스레드 토큰이 연결되어 있습니다.':'❌ THREADS_TOKEN이 아직 없습니다.')+'\n마지막으로 올린 날: '+(j.lastDate||'없음')+(j.lastError?'\n최근 오류: '+j.lastError:'');
+      else if(a==='preview')o.textContent=j.text+'\n\n[첫 댓글]\n'+j.reply;
+      else o.textContent=j.ok?(j.skipped?'오늘 글은 이미 올렸습니다 ('+j.date+').':'✅ 올렸습니다! 스레드 @biblehubro에서 확인해 보세요.'+(j.reply?'':'\n(링크 댓글은 실패했습니다. 상태 확인에서 오류를 보세요.)')):'❌ 올리지 못했습니다: '+j.error;
+    }catch(e){o.textContent='연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}};
+  $('thSt').onclick=()=>thCall('status');$('thPv').onclick=()=>thCall('preview');
+  let thArm=0;$('thGo').onclick=()=>{if(Date.now()-thArm>5000){thArm=Date.now();$('thOut').hidden=false;$('thOut').textContent='스레드에 오늘 문제를 실제로 올립니다. 5초 안에 「지금 올리기」를 한 번 더 누르세요.';return}thArm=0;thCall('post')};
   try{const k=localStorage.getItem('bq-akey');if(k){$('akey').value=k;setTimeout(()=>$('aload').click(),0)}}catch(_){}
   $('csv').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('csv').textContent='복사했습니다'}catch(_){$('csv').textContent='복사할 수 없습니다'}}}
 render();
