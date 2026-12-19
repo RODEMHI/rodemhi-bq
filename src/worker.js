@@ -212,7 +212,7 @@ export default {
       meta('og:title', '오늘의 성경퀴즈' + label);
       meta('og:description', '매일 모두에게 같은 3문제, 하루 한 번! 해설과 함께 말씀을 배워요.');
       meta('og:url', url.origin + '/today' + (d ? '?d=' + d : ''));
-      meta('og:image', url.origin + '/og-today.png?v=2');
+      meta('og:image', url.origin + '/og-today.png?v=3');
       html = html.replace(/<title>[^<]*<\/title>/, '<title>오늘의 성경퀴즈' + label + ' · 바이블허브</title>');
       return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
     }
