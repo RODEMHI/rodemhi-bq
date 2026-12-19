@@ -40,8 +40,11 @@ export function composePost(d) {
 async function token(env) {
   const db = env.DB;
   let t = await kv(db, 'threads_token'), at = Number(await kv(db, 'threads_token_at')) || 0;
+  // Cloudflare에 새 토큰을 넣으면(값이 바뀌면) 저장해 둔 토큰 대신 새 토큰으로 다시 시작합니다.
+  const seed = env.THREADS_TOKEN ? String(env.THREADS_TOKEN).trim().slice(-12) : '';
+  if (seed && seed !== (await kv(db, 'threads_seed'))) { t = null; await kv(db, 'threads_seed', seed); }
   if (!t) {
-    t = env.THREADS_TOKEN;
+    t = String(env.THREADS_TOKEN || '').trim();
     if (!t) throw new Error('THREADS_TOKEN 비밀값이 없습니다');
     // 짧은 토큰이면 60일 토큰으로 바꿉니다(앱 시크릿이 있을 때).
     if (env.THREADS_APP_SECRET) {
