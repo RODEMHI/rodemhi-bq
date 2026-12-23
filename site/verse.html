@@ -54,6 +54,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
 .box h2{font-size:16px;margin:0 0 10px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .row .lb{color:var(--mute);font-size:13px;width:44px}
+.vsel{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR";max-width:100%}
 .play{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--wine);color:#fff;font:700 18px "Noto Sans KR";cursor:pointer;margin-top:12px}
 .play.on{background:#3a2a2e}
 .done{width:100%;min-height:52px;border:1.5px solid var(--gold);border-radius:14px;background:#fdf3dc;color:#6b4a12;font:700 17px "Noto Sans KR";cursor:pointer}
@@ -95,6 +96,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
       <h2 id="lsT">🔊 반복해서 듣기</h2>
       <div class="row"><span class="lb">횟수</span><span id="rep"></span></div>
       <div class="row"><span class="lb">속도</span><span id="spd"></span></div>
+      <div class="row" id="vRow" hidden><span class="lb">목소리</span><select id="vSel" class="vsel" aria-label="목소리 고르기"></select></div>
       <button type="button" class="play" id="play">🔊 듣기 시작</button>
       <div class="warn" id="noTts" hidden></div>
     </section>
@@ -148,7 +150,18 @@ let playing=false,count=0;
 // 숫자를 한자어로 읽게 바꿉니다(3장 → 삼장, 14절 → 십사절, 119 → 백십구)
 const sino=n=>{const d=['','일','이','삼','사','오','육','칠','팔','구'];n=+n;if(!n)return '영';let o='';const u=[[1000,'천'],[100,'백'],[10,'십']];for(const [v,w] of u){const q=Math.floor(n/v);if(q){o+=(q>1?d[q]:'')+w;n%=v}}return o+d[n]};
 const spoken=t=>String(t).replace(/\d+/g,sino);
-const voice=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));return vs.find(v=>/google|yuna|heami|sunhi|female/i.test(v.name))||vs[0]||null};
+const koVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(_){return []}};
+const voice=()=>{const vs=koVoices(),pick=(load().voice||'');return vs.find(v=>v.voiceURI===pick)||vs.find(v=>/google|yuna|heami|sunhi|female/i.test(v.name))||vs[0]||null};
+// 목소리 고르기: 이 기기에 한국어 목소리가 2개 이상일 때만 보여 줍니다.
+const vLabel=(v,i)=>{const n=v.name.replace(/Microsoft|Google|\(.*?\)|Korean|Korea|한국어|Online|Natural|-|_/gi,' ').replace(/\s+/g,' ').trim();return '목소리 '+(i+1)+(n?' · '+n:'')+(v.localService===false?' (인터넷)':'')};
+function fillVoices(){
+  const vs=koVoices();if(vs.length<2){$('vRow').hidden=true;return}
+  const cur=voice();
+  $('vSel').innerHTML=vs.map((v,i)=>'<option value="'+esc(v.voiceURI)+'"'+(cur&&cur.voiceURI===v.voiceURI?' selected':'')+'>'+esc(vLabel(v,i))+'</option>').join('');
+  $('vRow').hidden=false;
+}
+$('vSel').onchange=()=>{const s=load();s.voice=$('vSel').value;save(s);if(playing)stop();
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('말씀을 이 목소리로 읽어 드릴게요');u.lang='ko-KR';u.rate=rate;const vc=voice();if(vc)u.voice=vc;speechSynthesis.speak(u)}catch(_){}};
 function stop(){playing=false;try{speechSynthesis.cancel()}catch(_){}$('play').textContent='🔊 듣기 시작';$('play').classList.remove('on');for(const w of document.querySelectorAll('.w.say'))w.classList.remove('say')}
 function speakOnce(){
   if(!playing)return;
@@ -170,7 +183,7 @@ $('play').onclick=()=>{
   try{speechSynthesis.cancel()}catch(_){}
   setTimeout(speakOnce,150);
 };
-if(TTS)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}
+if(TTS)try{fillVoices();speechSynthesis.onvoiceschanged=fillVoices;setTimeout(fillVoices,800)}catch(_){}
 const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Barcelona/i.test(navigator.userAgent);
 function ttsHelp(){
   const k=/KAKAOTALK/i.test(navigator.userAgent);
