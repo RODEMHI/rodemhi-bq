@@ -192,7 +192,7 @@ function speakOnce(){
 }
 // ---- AI 음성(서버에서 만든 MP3): 켜져 있으면 이것으로 듣고, 카톡 안에서도 소리가 나요 ----
 let CLOUD=null,audio=null;
-const cloudVoice=()=>load().cloudVoice||'f1';
+let CV=[];const cloudVoice=()=>{const v=load().cloudVoice;return CV.some(x=>x.id===v)?v:(CV[0]||{}).id||'f1'};
 const RATE={0.7:0.8,0.9:1,1.1:1.2};
 function cloudOnce(){
   if(!playing)return;
@@ -275,7 +275,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toa
     $('sub').textContent=V.shared?'친구가 함께 외우자고 보낸 말씀이에요':kDate(V.date)+' · 매일 한 구절, 듣고 따라 하며 외워요';
     $('shared').hidden=!V.shared;
     $('ref').textContent=V.name;render();stat();
-    try{const ti=await (await fetch('/api/tts/info',{cache:'no-store'})).json();if(ti.enabled&&ti.voices&&ti.voices.length){CLOUD=true;cloudVoices(ti.voices);$('vHelpBtn').hidden=true}}catch(_){}
+    try{const ti=await (await fetch('/api/tts/info',{cache:'no-store'})).json();if(ti.enabled&&ti.voices&&ti.voices.length){CLOUD=true;CV=ti.voices;cloudVoices(ti.voices);$('vHelpBtn').hidden=true}}catch(_){}
     if(!TTS&&!CLOUD){ttsHelp();$('noTts').hidden=false}
     $('load').hidden=true;$('app').hidden=false;
   }catch(_){$('load').textContent='말씀을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}

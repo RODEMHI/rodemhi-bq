@@ -218,17 +218,31 @@ const TTS_VOICES = [
   { id: 'm1', label: '남성 1', names: ['ko-KR-Chirp3-HD-Charon', 'ko-KR-Neural2-C'] },
   { id: 'm2', label: '남성 2', names: ['ko-KR-Chirp3-HD-Fenrir', 'ko-KR-Wavenet-D'] },
 ];
+// 일레븐랩스: 비밀값 ELEVENLABS_API_KEY + 변수 ELEVENLABS_VOICES = "장로님=voiceId;여성=voiceId" (목소리 ID는 일레븐랩스 Voices에서 복사)
+const elVoices = env => String(env.ELEVENLABS_VOICES || '').split(/[;\n]/).map(x => x.split('=').map(t => t.trim())).filter(([l, id]) => l && /^[A-Za-z0-9]{10,40}$/.test(id || '')).slice(0, 6).map(([label, id], i) => ({ id: 'e' + (i + 1), label, el: id }));
+const ttsVoices = env => [...(env.ELEVENLABS_API_KEY ? elVoices(env) : []), ...(env.GOOGLE_TTS_KEY ? TTS_VOICES : [])];
 const SINO = n => { const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구']; n = +n; if (!n) return '영'; let o = ''; for (const [v, w] of [[1000, '천'], [100, '백'], [10, '십']]) { const q = Math.floor(n / v); if (q) { o += (q > 1 ? d[q] : '') + w; n %= v; } } return o + d[n]; };
 async function tts(url, env) {
-  const r = url.searchParams.get('r') || '', vid = url.searchParams.get('v') || 'f1', V = VMAP.get(r), voice = TTS_VOICES.find(x => x.id === vid);
-  if (!env.GOOGLE_TTS_KEY) return json({ ok: false, error: 'off' }, 404);
+  const list = ttsVoices(env), r = url.searchParams.get('r') || '', V = VMAP.get(r), voice = list.find(x => x.id === url.searchParams.get('v')) || list[0];
+  if (!list.length) return json({ ok: false, error: 'off' }, 404);
   if (!V || !voice) return json({ ok: false, error: 'bad' }, 400);
-  const db = env.DB, key = vid + '|' + r;
+  const db = env.DB, key = (voice.el ? 'el:' + voice.el : voice.id) + '|' + r;
   await db.prepare('CREATE TABLE IF NOT EXISTS tts (k TEXT PRIMARY KEY, v TEXT, audio BLOB, ts INTEGER)').run();
   const hit = await db.prepare('SELECT audio FROM tts WHERE k = ?1').bind(key).first();
   const send = buf => new Response(buf, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=2592000, immutable' } });
   if (hit && hit.audio) return send(new Uint8Array(hit.audio));
   const text = V.name.replace(/\d+/g, SINO) + '. ' + V.text;
+  if (voice.el) {
+    const res = await fetch((env.TTS_TEST_URL || 'https://api.elevenlabs.io/v1/text-to-speech/' + voice.el) + '?output_format=mp3_44100_64', {
+      method: 'POST', headers: { 'xi-api-key': env.ELEVENLABS_API_KEY, 'content-type': 'application/json', accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: env.ELEVENLABS_MODEL || 'eleven_multilingual_v2', voice_settings: { stability: 0.6, similarity_boost: 0.8 } }),
+    });
+    if (!res.ok) return json({ ok: false, error: 'el ' + res.status }, 502);
+    const bin = new Uint8Array(await res.arrayBuffer());
+    await db.prepare('INSERT OR REPLACE INTO tts (k, v, audio, ts) VALUES (?1, ?2, ?3, ?4)').bind(key, 'el:' + voice.el, bin, Date.now()).run();
+    return send(bin);
+  }
+  if (!env.GOOGLE_TTS_KEY) return json({ ok: false, error: 'off' }, 404);
   for (const name of voice.names) {
     const res = await fetch((env.TTS_TEST_URL || 'https://texttospeech.googleapis.com/v1/text:synthesize') + '?key=' + encodeURIComponent(env.GOOGLE_TTS_KEY), {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -266,7 +280,7 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
-  if (p === '/api/tts/info') return json({ ok: true, enabled: !!env.GOOGLE_TTS_KEY, voices: TTS_VOICES.map(({ id, label }) => ({ id, label })) });
+  if (p === '/api/tts/info') { const l = ttsVoices(env); return json({ ok: true, enabled: l.length > 0, voices: l.map(({ id, label }) => ({ id, label })) }); }
   if (p === '/api/tts') return tts(url, env);
   if (p === '/api/verse') { // ?r=장절(공유 링크) 또는 ?date=오늘 이전 날짜
     const r = url.searchParams.get('r'), d = url.searchParams.get('date'), today = kstDate();
