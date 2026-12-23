@@ -35,10 +35,7 @@ f=/KAKAOTALK/i.test(ua)?'kakao':/musical_ly|BytedanceWebview|TikTok|trill_/i.tes
 /youtube\.com|youtu\.be/i.test(r)?'youtube':/threads\.(net|com)/i.test(r)?'threads':/facebook\.com/i.test(r)?'facebook':/instagram\.com/i.test(r)?'instagram':/kakao/i.test(r)?'kakao':/naver\.com/i.test(r)?'naver':/tiktok\.com/i.test(r)?'tiktok':/google\./i.test(r)?'google':''}
 if(f)localStorage.setItem('bq-from',JSON.stringify(f))}catch(e){}})();
 </script>
-<script>
-/* 고른 색상 테마를 화면이 그려지기 전에 적용(깜빡임 방지) */
-(function(){try{var t=localStorage.getItem('bq-theme');if(t&&/^(rose|sky|mint|lavender)$/.test(t))document.documentElement.dataset.color=t}catch(e){}})();
-</script>
+<script src="/js/color.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -158,25 +155,15 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
 @media (min-width:1080px){nav.main{display:flex}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<!--bh-head--><link rel="stylesheet" href="/site.css"><!--/bh-head-->
 </head>
 <body>
-<header>
-<div class="hd">
-  <a class="logo serif" href="/" aria-label="바이블허브 처음으로">
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 6.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/></svg>바이블허브</a>
-  <nav class="main" aria-label="주 메뉴">
-    <a href="#quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="#word">말씀묵상</a><a href="#church">교회와 함께</a>
-  </nav>
-  <div class="themes" role="radiogroup" aria-label="화면 색상 고르기">
-    <span class="lb">색상</span>
-    <button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button>
-    <button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button>
-    <button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button>
-    <button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button>
-  </div>
-  <a class="cta" href="/quiz#go-all">나의 BQ 테스트</a>
-</div>
-</header>
+<!--bh-top--><div class="bh-top"><div class="bh-in">
+  <a class="bh-logo" href="/" aria-label="바이블허브 처음으로"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 6.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/></svg>바이블허브</a>
+  <nav class="bh-nav" aria-label="주 메뉴"><a href="/quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="/#word">말씀묵상</a><a href="/live">교회와 함께</a></nav>
+  <div class="bh-themes" role="radiogroup" aria-label="화면 색상 고르기"><span class="lb">색상</span><button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button><button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button><button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button><button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button></div>
+  <a class="bh-cta" href="/quiz#go-all">나의 BQ 테스트</a>
+</div></div><!--/bh-top-->
 
 <main class="wrap">
   <section class="hero">
@@ -244,31 +231,12 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
   </section>
 </main>
 
-<footer>
-  <div class="ft">
-    <div class="n"><b class="serif">바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
-    <div class="sns">
-      <a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a>
-      <a href="https://www.tiktok.com/@biblehubro" target="_blank" rel="noopener">틱톡</a>
-      <a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a>
-      <a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a>
-    </div>
-  </div>
-</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   const $=id=>document.getElementById(id), root=document.documentElement;
-  const META={rose:'#fdf9f8',sky:'#f8fafc',mint:'#f8fbf8',lavender:'#faf9fc'};
-  const btns=[...document.querySelectorAll('.themes button')];
-  function setTheme(t,save){root.dataset.color=t;btns.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
-    const m=document.querySelector('meta[name=theme-color]');if(m&&!matchMedia('(prefers-color-scheme: dark)').matches)m.content=META[t];
-    if(save){try{localStorage.setItem('bq-theme',t)}catch(e){}}}
-  let saved=null;try{saved=localStorage.getItem('bq-theme')}catch(e){}
-  setTheme(root.dataset.color||'rose',!saved);
-  btns.forEach((b,i)=>{b.onclick=()=>setTheme(b.dataset.t,true);
-    b.onkeydown=e=>{const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();const n=btns[(i+d+btns.length)%btns.length];n.focus();setTheme(n.dataset.t,true)}});
+  /* 색 고르기는 공통 상단 메뉴(/js/site.js)에서 합니다 */
 
   const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
   const now=new Date(Date.now()+9*3600e3), W='일월화수목금토';
@@ -307,5 +275,10 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
   document.querySelectorAll('.soon').forEach(s=>s.setAttribute('aria-disabled','true'));
 })();
 </script>
+<!--bh-ft--><div class="bh-ft" role="contentinfo"><div class="bh-in">
+  <div class="n"><b>바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
+  <div class="bh-sns"><a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a><a href="https://www.tiktok.com/@biblehubro" target="_blank" rel="noopener">틱톡</a><a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a><a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a></div>
+</div></div><!--/bh-ft-->
+<!--bh-js--><script src="/js/site.js"></script><!--/bh-js-->
 </body>
 </html>

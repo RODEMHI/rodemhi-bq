@@ -139,10 +139,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="/color.css">
 <script src="/js/color.js"></script>
+<!--bh-head--><link rel="stylesheet" href="/site.css"><!--/bh-head-->
 </head>
 <body>
+<!--bh-top--><div class="bh-top"><div class="bh-in">
+  <a class="bh-logo" href="/" aria-label="바이블허브 처음으로"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 6.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/></svg>바이블허브</a>
+  <nav class="bh-nav" aria-label="주 메뉴"><a href="/quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="/#word">말씀묵상</a><a href="/live">교회와 함께</a></nav>
+  <div class="bh-themes" role="radiogroup" aria-label="화면 색상 고르기"><span class="lb">색상</span><button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button><button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button><button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button><button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button></div>
+  <a class="bh-cta" href="/quiz#go-all">나의 BQ 테스트</a>
+</div></div><!--/bh-top-->
 <header>
-  <a class="home" href="/">‹ 바이블허브 홈</a>
   <a class="brand" href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">BibleHub · 바이블허브</a>
   <h1>성경 퀴즈, 나의 BQ는?</h1>
   <p>성경 이야기를 나누듯 한 문제씩 가볍게 풀어 보세요. 점수와 정답은 다 풀고 나서 한꺼번에 알려 드려요. 초급부터 차례로 올라가고, 종합에서는 언제든 나의 BQ(성경지수)를 알아볼 수 있어요.</p>
@@ -688,5 +694,10 @@ api('meta').then(j=>{META=j;if(!META.total)throw new Error('empty');startScreen(
   .catch(()=>{dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>'});
 }
 </script>
+<!--bh-ft--><div class="bh-ft" role="contentinfo"><div class="bh-in">
+  <div class="n"><b>바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
+  <div class="bh-sns"><a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a><a href="https://www.tiktok.com/@biblehubro" target="_blank" rel="noopener">틱톡</a><a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a><a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a></div>
+</div></div><!--/bh-ft-->
+<!--bh-js--><script src="/js/site.js"></script><!--/bh-js-->
 </body>
 </html>

@@ -1,0 +1,36 @@
+/* 바이블허브 공통 상단 메뉴·하단 — 모든 화면에서 같은 모양(tools/chrome.py가 각 화면에 넣음) */
+:root{--bh-ink:light-dark(#1d1416,#f1e9e6);--bh-mute:light-dark(#6d6064,#b3a5a8);--bh-line:light-dark(#ece4e0,#33292c);--bh-card:light-dark(#fff,#1c1719);
+  --bh-bg:light-dark(#fdf9f8,#141012);--bh-foot:light-dark(#f6eeee,#1a1517);--bh-deep:light-dark(#93364a,#f0a9b5)}
+:root[data-color=sky]{--bh-bg:light-dark(#f8fafc,#141012);--bh-foot:light-dark(#eef2f7,#1a1517);--bh-deep:light-dark(#2f5287,#9fc0ef)}
+:root[data-color=mint]{--bh-bg:light-dark(#f8fbf8,#141012);--bh-foot:light-dark(#edf4ee,#1a1517);--bh-deep:light-dark(#2e6a4a,#9ad3b0)}
+:root[data-color=lavender]{--bh-bg:light-dark(#faf9fc,#141012);--bh-foot:light-dark(#f1eff6,#1a1517);--bh-deep:light-dark(#5b4692,#c3b2f0)}
+.bh-top,.bh-top *,.bh-ft,.bh-ft *{box-sizing:border-box}
+.bh-top{position:sticky;top:0;z-index:50;background:var(--bh-bg);border-bottom:1px solid var(--bh-line);font:400 15px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--bh-ink);text-align:left;word-break:keep-all}
+.bh-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px 28px}
+.bh-logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--bh-ink);font:700 20px/1.2 "Gowun Batang",serif;white-space:nowrap}
+.bh-logo svg{stroke:var(--bh-deep)}
+.bh-nav{display:none;gap:24px;flex:1}
+.bh-nav a{color:var(--bh-ink);text-decoration:none;padding:10px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.bh-nav a:hover{color:var(--bh-deep)}
+.bh-nav a[aria-current=page]{color:var(--bh-deep);font-weight:700;border-bottom-color:var(--bh-deep)}
+.bh-themes{display:flex;align-items:center;gap:2px;margin-left:auto}
+.bh-themes .lb{display:none;font-size:12px;color:var(--bh-mute);margin-right:4px}
+.bh-themes button{width:36px;height:44px;min-height:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;margin:0;border-radius:8px;box-shadow:none}
+.bh-themes button:hover{background:transparent}
+.bh-themes button i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset;transition:transform .15s}
+.bh-themes button[aria-checked=true] i{border-color:var(--bh-ink);transform:scale(1.12)}
+.bh-themes button:focus-visible{outline:2px solid var(--bh-deep);outline-offset:-4px}
+.bh-cta{display:none;min-height:44px;padding:0 18px;border-radius:8px;background:var(--bh-deep);color:#fff;text-decoration:none;font-weight:700;font-size:15px;align-items:center;white-space:nowrap}
+.bh-cta:hover{filter:brightness(1.08)}
+@media (prefers-color-scheme:dark){.bh-cta{color:#141012}}
+.bh-ft{margin-top:44px;background:var(--bh-foot);font:400 14px/1.6 "Noto Sans KR",system-ui,sans-serif;color:var(--bh-ink);text-align:left}
+.bh-ft .bh-in{padding:28px 20px 40px;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+.bh-ft .n{display:flex;flex-direction:column;gap:4px}
+.bh-ft .n b{font:700 18px/1.3 "Gowun Batang",serif}
+.bh-ft .n span{font-size:13px;color:var(--bh-mute)}
+.bh-sns{display:flex;flex-wrap:wrap;gap:8px}
+.bh-sns a{font-size:13px;padding:9px 14px;border-radius:999px;background:var(--bh-card);border:1px solid var(--bh-line);text-decoration:none;color:var(--bh-ink)}
+.bh-sns a:hover{border-color:var(--bh-deep);color:var(--bh-deep)}
+@media (min-width:900px){.bh-in{padding:12px 32px}.bh-cta{display:flex}.bh-themes{margin-left:auto}.bh-themes .lb{display:inline}.bh-ft{margin-top:80px}.bh-ft .bh-in{padding:40px 32px}}
+@media (min-width:1080px){.bh-nav{display:flex}.bh-themes{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.bh-themes button i{transition:none}}
