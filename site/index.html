@@ -1,690 +1,281 @@
-<!DOCTYPE html>
-<html lang="ko">
+<!doctype html>
+<html lang="ko" data-color="rose">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>성경 퀴즈, 나의 BQ는?</title>
-<meta name="description" content="성경퀴즈로 재는 나의 성경지수 BQ. 6,000여 문제은행에서 30문항, 매일 오늘의 성경퀴즈 3문제, 초급부터 고급·말씀 암송·책별 학습·교회 성경퀴즈대회까지 무료로 즐겨요.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바이블허브 · 말씀을 알고, 외우고, 나누는 곳</title>
+<meta name="description" content="오늘의 암송 말씀, 오늘의 성경퀴즈, 나의 BQ 테스트, 교회 성경퀴즈대회까지. 바이블허브에서 매일 말씀 한 걸음.">
+<meta name="theme-color" content="#fdf9f8">
+<link rel="manifest" href="/manifest.json">
 <link rel="canonical" href="https://bq.biblehub.co.kr/">
 <meta name="naver-site-verification" content="71a573c3c27ea7ae7175e66862416fc871032699" />
-<link rel="manifest" href="/manifest.json">
-<meta name="apple-mobile-web-app-title" content="성경퀴즈">
+<meta name="apple-mobile-web-app-title" content="바이블허브">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"바이블허브 성경퀴즈 · 나의 BQ는?","url":"https://bq.biblehub.co.kr/","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"ko","description":"6,000여 문제은행으로 재는 성경지수 BQ, 매일 오늘의 성경퀴즈, 교회 성경퀴즈대회","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"바이블허브(BibleHub)","url":"https://www.youtube.com/@biblehubro"}}</script>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="성경 퀴즈">
+<meta property="og:site_name" content="바이블허브">
 <meta property="og:url" content="https://bq.biblehub.co.kr/">
-<meta property="og:title" content="성경 퀴즈, 나의 BQ는?">
-<meta property="og:description" content="문제를 풀며 하나님과 예수님을 더 깊이 알아가요. 초급부터 가볍게 시작해 보세요.">
+<meta property="og:title" content="바이블허브 · 오늘도 말씀 한 걸음">
+<meta property="og:description" content="오늘의 암송 말씀, 오늘의 성경퀴즈, 나의 BQ 테스트, 교회 성경퀴즈대회까지. 퀴즈로 알고, 소리로 외우고, 함께 나눠요.">
 <meta property="og:image" content="https://bq.biblehub.co.kr/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#6b1d2a">
+<script>
+/* 예전 첫 화면(퀴즈) 주소의 #표시는 퀴즈 화면(/quiz)으로 넘겨 줍니다: #admin, #memo, #함께, #오늘, #go-… */
+(function(){var h=location.hash;try{h=decodeURIComponent(h)}catch(e){}
+if(/^#(admin|memo|함께|group|오늘|today|go-[a-z]+)$/.test(h)){location.replace('/quiz'+location.search+location.hash);return}
+/* 유입 경로(?from=… 또는 앱·사이트 출처)를 퀴즈 화면과 같은 곳에 기록 */
+try{var u=new URL(location.href),f=(u.searchParams.get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+if(u.searchParams.has('from')&&f!=='app'){u.searchParams.delete('from');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+if(!f){var ua=navigator.userAgent,r=document.referrer;
+f=/KAKAOTALK/i.test(ua)?'kakao':/musical_ly|BytedanceWebview|TikTok|trill_/i.test(ua)?'tiktok':/Barcelona/i.test(ua)?'threads':/FBAN|FBAV|FB_IAB/i.test(ua)?'facebook':/Instagram/i.test(ua)?'instagram':/NAVER\(inapp|BAND/i.test(ua)?'naver':
+/youtube\.com|youtu\.be/i.test(r)?'youtube':/threads\.(net|com)/i.test(r)?'threads':/facebook\.com/i.test(r)?'facebook':/instagram\.com/i.test(r)?'instagram':/kakao/i.test(r)?'kakao':/naver\.com/i.test(r)?'naver':/tiktok\.com/i.test(r)?'tiktok':/google\./i.test(r)?'google':''}
+if(f)localStorage.setItem('bq-from',JSON.stringify(f))}catch(e){}})();
+</script>
+<script>
+/* 고른 색상 테마를 화면이 그려지기 전에 적용(깜빡임 방지) */
+(function(){try{var t=localStorage.getItem('bq-theme');if(t&&/^(rose|sky|mint|lavender)$/.test(t))document.documentElement.dataset.color=t}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 따뜻하고 단정한 진행자, 시험이지만 대화처럼
-   IDEA: 오래된 성경책의 와인색 가죽 표지와 금박 띠
-   PICTURE: 대화형 문답 창 자체 + 실시간 게이지, 아래 공동체 순위표
-   COLOUR and TYPE: 흰 바탕, 와인 #6b1d2a, 올리브 #56622c, 금박 #b8862b / Gowun Batang + Noto Sans KR
-   LAYOUT: 와인색 머리 띠, 왼쪽 대화창, 오른쪽 게이지(좁으면 위로), 아래 순위표와 관리자 통계 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141012);--ink:light-dark(#1d1416,#f1e9e6);--mute:light-dark(#6d6064,#b3a5a8);
---wine:light-dark(#6b1d2a,#5a1622);--wineSoft:light-dark(#f6ecee,#2a1a1e);--olive:light-dark(#56622c,#a8b86a);
---gold:light-dark(#b8862b,#d9a948);--line:light-dark(#e8dfe1,#33282b);--card:light-dark(#fff,#1c1619);--bad:light-dark(#a3332f,#e57a72);--hi:light-dark(#6b1d2a,#d9a948)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-header{background:radial-gradient(ellipse at 50% 45%,#a5525f 0%,#8e3a48 55%,#7a2d3a 100%);color:#fbf3ee;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 26px;border-bottom:3px solid var(--gold);text-align:center}
-header{position:relative;overflow:hidden;isolation:isolate}
-header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/bh-mark.svg) center/auto 100% no-repeat;opacity:.42;z-index:-1;pointer-events:none}
-@media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
-.notice{background:var(--wineSoft);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;line-height:1.6;margin:10px 0}.notice .warnTxt{color:var(--bad);font-weight:700}
-.vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--wineSoft);color:var(--ink);text-decoration:none;font-size:14px}.vcard b{color:var(--wine)}.vcard .vgo{flex:none;color:var(--wine);font-weight:700;font-size:13px}
-.daily{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#fff7e6,#fbeedd);border:2px solid var(--gold);border-radius:8px;padding:12px 14px;margin:6px 0 14px}
-.daily b{color:var(--wine);font-size:17px}.daily small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.daily small b{font-size:13px}.daily .ddone{color:#4f7a2a;font-weight:700}.daily button{flex:none;min-width:110px;text-align:center}.daily .dbtns{display:flex;flex-direction:column;gap:6px}.daily>div:first-child{min-width:0;flex:1}.daily .dbtns button{white-space:nowrap;min-width:0;width:108px;padding-left:6px;padding-right:6px;font-size:14px}.daily .dbtns .dshare{font-size:12.5px}.daily .dshare{font-size:13px;min-height:34px;padding:4px 10px}
-.dailyrev .exp{margin-top:6px;background:#fff8e8;border-radius:8px;padding:8px 10px;line-height:1.55}.dailyrev .refl{margin-top:6px;font-size:14px}.dailyrev a{color:var(--wine);font-weight:700}
-button.kakao{background:#FEE500;color:#191919;border-color:#FEE500;font-weight:700}button.kakao:hover{background:#f5dc00}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:99;max-width:90vw}
-.about{max-width:760px;margin:24px auto 0;padding:0 16px;color:var(--mute);font-size:13px;line-height:1.7}.about h2{font-size:15px;color:var(--ink);margin:0 0 6px}.about ul{margin:6px 0 0;padding-left:18px}.about b{color:var(--ink);font-weight:600}
-.copy{text-align:center;font-size:12px;color:var(--mute);padding:28px 16px 36px;line-height:1.7}
-header .brand{display:inline-flex;align-items:center;gap:6px;color:#f3d99f;font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;border:1px solid rgba(233,196,120,.6);border-radius:999px;padding:3px 12px;margin-bottom:10px}
-header .brand:hover{background:rgba(233,196,120,.15)}
-header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
-button.flag{min-height:30px;padding:2px 10px;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;margin-left:6px;vertical-align:middle;text-align:center}
-button.flag:disabled{opacity:.7}
-#rep{border:2px solid var(--gold);border-radius:8px;padding:0;max-width:min(460px,94vw);width:100%;color:var(--ink);background:var(--card)}
-#rep::backdrop{background:rgba(30,10,15,.45)}
-#rep form{padding:18px;display:grid;gap:10px}
-#rep h3{margin:0;font-size:18px;color:var(--wine)}
-#rep .rq{font-size:14px;background:var(--wineSoft);border-radius:8px;padding:8px 10px}
-#rep label{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;font-size:15px;min-height:34px;cursor:pointer}
-#rep input[type=radio]{all:revert;width:18px;height:18px;margin:0;flex:none;accent-color:var(--wine)}
-#rep input[type=text]{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box}
-#rep .row{display:flex;gap:8px;justify-content:flex-end}#rep .row button{text-align:center;min-width:90px}
-/* 순위표 닉네임 공개 체크는 당분간 숨김(값은 그대로 유지, 기본은 공개) */
-label.chk:has(#pub){display:none}
-header p{margin:0 auto;max-width:62ch;opacity:.88;word-break:keep-all}
-h2{font:700 clamp(22px,3vw,28px)/1.2 "Gowun Batang",serif;margin:0 0 6px}
-main,.wrap{max-width:1120px;margin:0 auto;padding:24px max(4vw,14px)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-main.solo{grid-template-columns:minmax(0,760px);justify-content:center}
-.chat{border:1px solid var(--line);border-radius:8px;background:var(--card);display:flex;flex-direction:column}
-.log{flex:1;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:68vh}
-.msg{max-width:88%;padding:12px 15px;border-radius:8px;line-height:1.55}
-.host{background:var(--wineSoft);border-top-left-radius:4px;align-self:flex-start}
-.me{background:var(--wine);color:#fff;border-top-right-radius:4px;align-self:flex-end}
-.ok{border-left:4px solid var(--olive)}.no{border-left:4px solid var(--bad)}
-.qhead{font-size:13px;color:var(--mute);margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap}
-.stars{color:var(--gold);letter-spacing:1px}
-.qtext{font:700 18px/1.45 "Gowun Batang",serif}
-.ref{font-size:13px;color:var(--mute)}
-.dock{border-top:1px solid var(--line);padding:14px;display:grid;gap:10px}
-.tm{display:flex;align-items:center;gap:10px;font-size:14px}.tm .bar{flex:1;height:10px;border-radius:5px}.tm .bar i{background:var(--olive);transition:none}.tm.warn .bar i{background:var(--bad)}.tm.warn b{color:var(--bad)}.tm b{font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-button{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:8px 12px;text-align:left}
-@media(hover:hover){button:hover{border-color:var(--wine)}}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.primary{background:var(--wine);color:#fff;border-color:var(--wine);text-align:center;font-weight:700}
-button:disabled{opacity:.5;cursor:default}
-.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wineSoft);font-size:13px;font-weight:700;margin-right:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}.row>button{text-align:center}
-.lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
-.bqtag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--wine);color:#fff;font-size:13px;font-weight:700;vertical-align:1px}
-.nickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--wineSoft);border-radius:8px;padding:6px 6px 6px 14px}.nickbar button{min-height:40px;font-size:14px}.gnick{display:block;color:var(--hi);font-weight:700}
-.books{display:flex;flex-wrap:wrap;gap:8px}.books button{min-height:40px;padding:6px 12px;text-align:center}.books small{color:var(--mute);font-size:12px}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.modes button{display:grid;gap:2px;text-align:center}.modes small.lock{color:var(--bad)}.modes small{font-size:13px;color:var(--mute)}
-.mlist{display:grid;gap:8px;margin-top:8px}@media(min-width:700px){.mlist{grid-template-columns:1fr 1fr}.mrow.bq{grid-column:1/-1}}.mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:66px;color:var(--ink)}.mrow .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--wineSoft)}.mrow .tx{flex:1;display:grid;gap:1px;min-width:0}.mrow b{font-size:16px}.mrow small{color:var(--mute);font-size:13px;line-height:1.4}.mrow .go{flex:none;color:var(--mute);font-size:26px;line-height:1}.mrow.bq{background:#fdf3dc;border:1.5px solid var(--gold)}.mrow.bq .ic{background:#f6dc9a}.mrow.bq b{font-size:17px;color:var(--wine)}.mrow .pill{flex:none;background:var(--wine);color:#fff;border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px}.mrow.locked{background:#faf8f8}.mrow.soon{background:#fbfaf7;border-style:dashed}.mrow.soon .ic{background:#f3eee2}.mrow .pill.soonp{background:#efe9dc;color:#8a7a5a;font-size:13px;padding:4px 11px}.mrow.locked b,.mrow.locked small{color:#a99ea1}.mrow:active{transform:scale(.99)}@keyframes ah{0%,100%{box-shadow:0 0 0 0 rgba(184,134,43,.5)}50%{box-shadow:0 0 0 8px rgba(184,134,43,0)}}.addhome.pulse{animation:ah 1.4s ease-in-out infinite;border-style:solid;background:#fdf3dc;font-weight:700}.addhome{display:block;width:100%;margin-top:10px;background:none;border:1px dashed var(--gold);color:var(--wine);font-size:14px;min-height:42px}.lblh{font-weight:400;color:var(--mute);font-size:13px}#bookOpt{margin-top:12px}
-.pick button[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);font-weight:700}
-.modes button.hero,.modes button.hero[aria-pressed=true]{grid-column:span 3;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:16px 18px;min-height:128px;border-radius:8px;color:#fbf3ee;border:2px solid #c9a24a;background:radial-gradient(ellipse at 18% 25%,#a5525f 0%,#8e3a48 50%,#6b1d2a 100%);box-shadow:0 6px 18px rgba(107,29,42,.22);position:relative;overflow:hidden}.modes button.hero[aria-pressed=true]{border-color:#f2c94c;box-shadow:0 0 0 3px rgba(242,201,76,.45),0 6px 18px rgba(107,29,42,.25)}.modes button.hero::after{content:'';position:absolute;inset:0;background:url(img/bh-mark.svg) no-repeat 105% 50%/auto 140%;opacity:.07;pointer-events:none}.hero .hx{display:grid;gap:4px;min-width:0;position:relative;z-index:1}.hero .tag{justify-self:start;background:#f2c94c;color:#4a2a00;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}.hero .ht{font:700 clamp(22px,5vw,28px)/1.25 'Gowun Batang',serif;color:#fff;white-space:nowrap}.modes .hero small{color:#f3dfe2;font-size:13px}.modes .hero small.mybq{color:#ffe08a;font-weight:700}.hero svg{flex:none;width:108px;height:72px;position:relative;z-index:1}
-input,textarea{font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
-textarea{min-height:110px;font-size:14px}
-.chk{display:flex;gap:8px;align-items:center;font-size:14px}.chk input{width:20px;min-height:20px}
-aside{position:sticky;top:16px;display:grid;gap:14px}
-.gauge{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--card);text-align:center}
-.gauge small{color:var(--mute);font-size:13px}
-.big{font:700 clamp(52px,8vw,72px)/1 "Gowun Batang",serif;color:var(--hi);margin:6px 0;font-variant-numeric:tabular-nums}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
-.doms{display:grid;gap:8px;text-align:left;font-size:14px}
-.dom{display:grid;grid-template-columns:5.5em 1fr 3em;gap:8px;align-items:center}
-.dom b{text-align:right;font-variant-numeric:tabular-nums}
-.result{background:var(--wine);color:#fbf3ee;border-radius:8px;padding:20px;border:2px solid var(--gold);max-width:100%}
-.result .big{color:#fff}
-.review{display:grid;gap:8px;max-width:100%}
-.review div.right{border-left-color:var(--olive)}.review div[hidden]{display:none}.review div{border-left:4px solid var(--bad);padding:8px 12px;background:var(--wineSoft);border-radius:0 8px 8px 0;font-size:15px}
-.code{font:13px/1.4 ui-monospace,monospace;word-break:break-all;background:var(--wineSoft);padding:10px;border-radius:8px;max-height:90px;overflow:auto}
-.note{font-size:13px;color:var(--mute)}
-.band{border-top:3px solid var(--gold);background:var(--wineSoft)}
-.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
-.board{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
-.band.show{animation:rise .7s ease-out}@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}tr.mine td{background:var(--wineSoft);font-weight:700}
-.board h3{margin:0 0 8px;font:700 18px/1.3 "Gowun Batang",serif}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:500}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.flag{color:var(--bad);font-weight:700;white-space:nowrap}
-.stat{display:flex;gap:24px;flex-wrap:wrap}.stat b{font:700 30px/1.1 "Gowun Batang",serif;display:block;color:var(--hi)}
-.scroll{overflow-x:auto}.livelink{display:block;margin-top:10px;padding:10px 14px;border:1px dashed var(--gold);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;text-align:center}.livelink:hover{background:var(--wineSoft)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 16px}.tile{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card);text-align:center}.tile b{display:block;font-size:26px;color:var(--wine)}.tile small{color:var(--mute);font-size:12px}#astats h3{font-size:16px;margin:18px 0 8px}#astats table{margin-bottom:6px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.gauge:first-child{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;align-items:center}.gauge:first-child .big{grid-row:span 3;font-size:52px}}
-@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button.hero,.modes button.hero[aria-pressed=true]{grid-column:1/-1}.msg{max-width:96%}.log{max-height:none}table{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}.band.show{animation:none}}
+  --ink:#1d1416;--mute:#6d6064;--card:#fff;--line:#ece4e0;--soonBg:#f4efea;--soonLine:#d9cdc8;--soonTx:#4d4245;--pill:#e9e0dc;--pillTx:#5c5053;
+  --gospel:#fbf3e2;--gospelLine:#e2cfa6;--gospelLabel:#8a6a1f}
+[data-color=rose]{--accent:#f2d4d7;--onAccent:#3a1a20;--hi:#8c2f3d;--soft:#6e4f55;--aline:#d9a9b0;--deep:#93364a;--ground:#fdf9f8;--foot:#f6eeee;--dark:#dfe8d3;--darkInk:#23301f;--darkSub:#46553f;--darkHi:#3d5a35}
+[data-color=sky]{--accent:#d6e4f5;--onAccent:#16263f;--hi:#2f5287;--soft:#50627c;--aline:#a9c0e0;--deep:#2f5287;--ground:#f8fafc;--foot:#eef2f7;--dark:#f5e6c8;--darkInk:#3b2c12;--darkSub:#64502a;--darkHi:#7d5a14}
+[data-color=mint]{--accent:#d5eadb;--onAccent:#173226;--hi:#2e6a4a;--soft:#4d6659;--aline:#a6ceb2;--deep:#2e6a4a;--ground:#f8fbf8;--foot:#edf4ee;--dark:#f3d9de;--darkInk:#3f1b24;--darkSub:#6a4350;--darkHi:#8c2f45}
+[data-color=lavender]{--accent:#e3dcf2;--onAccent:#261d3d;--hi:#5b4692;--soft:#625a7a;--aline:#c4b8e3;--deep:#5b4692;--ground:#faf9fc;--foot:#f1eff6;--dark:#fbe0cf;--darkInk:#4a2410;--darkSub:#74462a;--darkHi:#a24b1c}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#f1e9e6;--mute:#b3a5a8;--card:#1c1719;--line:#33292c;--soonBg:#1a1517;--soonLine:#3d3336;--soonTx:#d8cdd0;--pill:#2e2528;--pillTx:#cfc3c6;--gospel:#241f15;--gospelLine:#4a3d22;--gospelLabel:#d9b46a}
+  [data-color]{--ground:#141012;--foot:#1a1517}
+  [data-color=rose]{--accent:#3a2328;--onAccent:#fbe9ec;--hi:#f0a9b5;--soft:#d2b6bb;--aline:#6e4650;--deep:#f0a9b5;--dark:#26301f;--darkInk:#eef4e8;--darkSub:#c3cfbb;--darkHi:#b9d3a8}
+  [data-color=sky]{--accent:#1f2b3d;--onAccent:#e9f1fc;--hi:#9fc0ef;--soft:#b5c3d8;--aline:#3e5677;--deep:#9fc0ef;--dark:#352b18;--darkInk:#fbf2df;--darkSub:#ddc99f;--darkHi:#e8c675}
+  [data-color=mint]{--accent:#1d3026;--onAccent:#e6f4ea;--hi:#9ad3b0;--soft:#b2cbbd;--aline:#3d5e4b;--deep:#9ad3b0;--dark:#3a2229;--darkInk:#fbe9ee;--darkSub:#dcb7c2;--darkHi:#f0a3b6}
+  [data-color=lavender]{--accent:#2a2440;--onAccent:#efeafb;--hi:#c3b2f0;--soft:#c2bad8;--aline:#4d4470;--deep:#c3b2f0;--dark:#3a2619;--darkInk:#fdeee3;--darkSub:#e3c0a6;--darkHi:#f3a777}
+}
+*{box-sizing:border-box}
+body{margin:0;word-break:keep-all;background:var(--ground);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%;transition:background .3s}
+a{color:inherit}
+.serif{font-family:'Gowun Batang',serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--ground);position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:12px 28px;padding:10px 20px;max-width:1160px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:20px}
+.logo svg{stroke:var(--deep)}
+nav.main{display:none;gap:24px;flex:1;font-size:15px}
+nav.main a{text-decoration:none;padding:10px 0;white-space:nowrap}
+nav.main a:hover{color:var(--deep)}
+.themes{display:flex;align-items:center;gap:2px;margin-left:auto}
+.themes .lb{font-size:12px;color:var(--mute);margin-right:4px}
+.themes button{width:36px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.themes button i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset;transition:transform .15s}
+.themes button[aria-checked=true] i{border-color:var(--ink);transform:scale(1.12)}
+.themes button:focus-visible{outline:2px solid var(--deep);outline-offset:-4px;border-radius:8px}
+.cta{display:none;min-height:44px;padding:0 18px;border-radius:8px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;font-size:15px;align-items:center}
+@media (prefers-color-scheme:dark){.cta{color:#141012}}
+.hero{display:flex;flex-direction:column;gap:16px;padding-top:26px}
+.greet{display:flex;flex-direction:column;gap:6px}
+.date{margin:0;font-size:13px;font-weight:500;color:var(--hi);letter-spacing:.5px}
+h1{margin:0;font-size:30px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
+.lead{margin:0;font-size:15px;line-height:1.6;color:var(--mute)}
+.verse{background:var(--accent);color:var(--onAccent);border-radius:8px;padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px;transition:background .3s}
+.verse .top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.verse .top b{color:var(--hi);font-weight:500}.verse .top span{color:var(--soft)}
+.verse .tx{margin:0;font-size:21px;line-height:1.6;min-height:3.2em}
+.verse .ref{margin:0;font-size:14px;font-weight:700;color:var(--hi)}
+.vbtns{display:flex;gap:10px;flex-wrap:wrap}
+.vbtns a,.vbtns button{min-height:46px;border-radius:8px;font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer}
+.vbtns .play{flex:1;background:var(--onAccent);color:var(--accent);font-weight:700;border:0}
+.vbtns .share{padding:0 16px;background:transparent;border:1px solid var(--aline);color:var(--onAccent)}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+a.card:hover{border-color:var(--aline);transform:translateY(-1px)}
+.card .k{font-size:12px;font-weight:500;color:var(--hi)}
+.card b{font-size:18px;line-height:1.35}
+.card .s{font-size:13px;color:var(--mute);line-height:1.5}
+.cols{display:flex;flex-direction:column;gap:34px;padding-top:34px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec .hd2{display:flex;align-items:baseline;justify-content:space-between}
+h2{margin:0;font-size:22px}
+.sec .hd2 span{font-size:13px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.list a{display:flex;align-items:center;gap:14px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+.list a:last-child{border-bottom:0}
+.list a:hover{background:var(--ground)}
+.lv{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.lv.b{background:#eef1e4;color:#56622c}.lv.m{background:#f5ecd9;color:#7a5d18}.lv.a{background:#f6ecee;color:#8c2f3d}.lv.s{background:var(--pill);color:var(--soonTx)}
+.list .t{flex:1;display:flex;flex-direction:column;gap:2px}.list .t b{font-size:16px}.list .t small{font-size:13px;color:var(--mute)}
+.list .go{color:var(--mute);font-size:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.soon{background:var(--soonBg);border:1px dashed var(--soonLine);border-radius:8px;padding:18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--soonTx);cursor:default}
+.soon b{font-size:16px}.soon span{font-size:13px;line-height:1.5;color:var(--mute)}
+.pill{align-self:flex-start;margin-top:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--pill);color:var(--pillTx)}
+.live{background:var(--dark);color:var(--darkInk);border-radius:8px;padding:22px 20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:background .3s}
+.live .k{font-size:12px;font-weight:500;color:var(--darkHi)}
+.live b{font-size:21px}.live .s{font-size:14px;line-height:1.6;color:var(--darkSub)}
+.live .btn{align-self:flex-start;margin-top:4px;min-height:44px;padding:0 18px;border-radius:8px;background:var(--darkHi);color:var(--dark);font-weight:700;font-size:15px;display:flex;align-items:center}
+.gospel{margin-top:34px;border:1px solid var(--gospelLine);background:var(--gospel);border-radius:8px;padding:22px 20px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
+.gospel .l{flex:1 1 300px;display:flex;flex-direction:column;gap:8px}
+.gospel .k{font-size:12px;font-weight:500;color:var(--gospelLabel)}
+.gospel b{font-size:20px;line-height:1.4}
+.gospel p{flex:1 1 300px;margin:0;font-size:14px;line-height:1.7;color:var(--mute)}
+footer{margin-top:44px;background:var(--foot);transition:background .3s}
+.ft{max-width:1160px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.ft .n{display:flex;flex-direction:column;gap:4px}.ft .n b{font-size:18px}.ft .n span{font-size:13px;color:var(--mute)}
+.sns{display:flex;flex-wrap:wrap;gap:8px}
+.sns a{font-size:13px;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--soonTx)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1416;color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (min-width:900px){
+  .wrap{padding:0 32px}.hd{padding:12px 32px}
+  .cta{display:flex}.cta{white-space:nowrap}.themes{margin-left:0}.themes .lb{display:inline}
+  .hero{flex-direction:row;gap:40px;padding-top:56px;align-items:stretch}
+  .hero .left{flex:1 1 420px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+  .verse{flex:1 1 440px;border-radius:8px;padding:42px 40px 34px;justify-content:space-between;gap:22px}
+  .verse .tx{font-size:29px;line-height:1.55}
+  h1{font-size:52px;line-height:1.25;letter-spacing:-1px}
+  .lead{font-size:18px;line-height:1.7;max-width:460px}
+  .quick{max-width:520px;margin-top:8px}
+  .card b{font-size:20px}
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-top:68px;align-items:start}
+  h2{font-size:26px}
+  .gospel{margin-top:60px;padding:34px 40px;border-radius:8px}.gospel b{font-size:26px}.gospel p{font-size:15px}
+  footer{margin-top:80px}.ft{padding:40px 32px}
+}
+@media (max-width:899px){.themes .lb{display:none}.hero .left{display:contents}.greet{order:0}.verse{order:1}.quick{order:2}}
+@media (min-width:1080px){nav.main{display:flex}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/color.css">
-<script src="/js/color.js"></script>
 </head>
 <body>
 <header>
-  <a class="brand" href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">BibleHub · 바이블허브</a>
-  <h1>성경 퀴즈, 나의 BQ는?</h1>
-  <p>성경 이야기를 나누듯 한 문제씩 가볍게 풀어 보세요. 점수와 정답은 다 풀고 나서 한꺼번에 알려 드려요. 초급부터 차례로 올라가고, 종합에서는 언제든 나의 BQ(성경지수)를 알아볼 수 있어요.</p>
-</header>
-<main>
-  <section class="chat" aria-label="문답">
-    <div class="log" id="log" aria-live="polite"></div>
-    <div class="dock" id="dock"></div>
-  </section>
-  <aside id="side" hidden>
-    <div class="gauge">
-      <small id="gNick" class="gnick"></small>
-      <small id="gLabel">현재 추정 BQ</small>
-      <div class="big" id="gNow">–</div>
-      <small id="gSub">모드를 고르고 시작해 주세요</small>
-      <small id="prog">0 / 0 문항</small>
-    </div>
-    <div class="gauge doms" id="doms"></div>
-    <p class="note" id="bqNote" hidden>BQ는 <b>100이 보통</b>이 되도록 맞춘 성경 지수예요. 지금은 참여 기록이 적어 임시 점수이고, 기록이 쌓이면 더 정확해집니다.</p>
-  </aside>
-</main>
-<section class="band" id="boardBand" hidden>
-  <div class="wrap">
-    <h2>공동체 순위표</h2>
-    <p class="note" id="boardNote">불러오는 중입니다…</p>
-    <div class="stat" id="stats"></div>
-    <div class="boards" id="boards"></div>
+<div class="hd">
+  <a class="logo serif" href="/" aria-label="바이블허브 처음으로">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 6.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/></svg>바이블허브</a>
+  <nav class="main" aria-label="주 메뉴">
+    <a href="#quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="#word">말씀묵상</a><a href="#church">교회와 함께</a>
+  </nav>
+  <div class="themes" role="radiogroup" aria-label="화면 색상 고르기">
+    <span class="lb">색상</span>
+    <button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button>
+    <button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button>
+    <button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button>
+    <button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button>
   </div>
-</section>
-<section class="wrap" id="admin" hidden data-nosnippet>
-  <h2>관리자 통계</h2>
-  <p class="note">주소 끝에 #admin을 붙여 들어온 관리자용 화면입니다. Cloudflare에 넣어 둔 관리자 키(ADMIN_KEY)를 넣으면 참여 현황과 문항별 정답률을 불러옵니다. 이 기기에서는 키를 기억해 두었다가 다음부터 바로 보여 줍니다.</p>
-  <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
-  <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
-  <p class="note" id="impMsg"></p>
-  <div id="astats"></div>
-  <h3 style="font-size:16px;margin:18px 0 8px">말씀 추천 <span class="note" style="font-size:13px">구독자가 외우고 싶다고 추천한 말씀 · 많은 순</span></h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="vrqSt" style="min-height:38px;padding:4px 14px">추천 목록 보기</button></div>
-  <div id="vrqOut" class="note" style="margin:8px 0 0" hidden></div>
-  <h3 style="font-size:16px;margin:18px 0 8px">암송 말씀 음성 <span class="note" style="font-size:13px">220구절을 미리 만들어 두면 듣는 사람이 기다리지 않아요</span></h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ttsSt" style="min-height:38px;padding:4px 14px">만든 현황 보기</button><button type="button" id="ttsGo" style="min-height:38px;padding:4px 14px">미리 만들기</button></div>
-  <pre id="ttsOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0" hidden></pre>
-  <h3 style="font-size:16px;margin:18px 0 8px">스레드 자동 게시 <span class="note" style="font-size:13px">매일 07:00 · 오늘의 성경퀴즈 쉬움 문제</span></h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="thSt" style="min-height:38px;padding:4px 14px">상태 확인</button><button type="button" id="thPv" style="min-height:38px;padding:4px 14px">오늘 글 미리보기</button><button type="button" id="thGo" style="min-height:38px;padding:4px 14px">지금 올리기</button></div>
-  <pre id="thOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0" hidden></pre>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px;flex-wrap:wrap"><h3 style="font-size:16px;margin:0">틀린 사람이 있는 문항 <span id="wrongSum" class="note" style="font-size:15px"></span></h3><button type="button" id="wrongBtn" style="min-height:38px;padding:4px 14px" hidden>상세보기</button></div>
-  <div class="scroll" id="wrongBox" hidden><table id="itemTable"></table></div>
-</section>
-<section class="about" aria-labelledby="aboutT">
-<h2 id="aboutT">바이블허브 성경퀴즈 소개</h2>
-<p>바이블허브 성경퀴즈는 6,000여 문제은행으로 나의 성경 지식을 재는 무료 성경퀴즈입니다. 회원가입 없이 바로 풀 수 있고, 다 풀면 정답과 성경 구절을 함께 알려 드려요.</p>
-<ul>
-<li><b>나의 BQ(성경지수) 테스트</b> · 30문항으로 평균 100 기준의 성경지수를 알아봐요. 공식 기록은 하루 한 번.</li>
-<li><b>오늘의 성경퀴즈</b> · 매일 모두에게 같은 3문제, 해설과 함께 말씀을 배워요.</li>
-<li><b>단계 도전</b> · 초급·중급·고급으로 차례로 올라가요.</li>
-<li><b>말씀 암송·책별 학습</b> · 성경 구절을 외우고, 창세기부터 요한계시록까지 책별로 공부해요.</li>
-<li><b>교회 성경퀴즈대회</b> · 앞 화면에 문제를 띄우고 휴대폰으로 함께 겨루는 실시간 대회(개인전·팀전).</li>
-</ul>
-</section>
-<footer class="copy">© 2026 바이블허브(BibleHub) · 성경 퀴즈, 나의 BQ는?<br>문제와 문제 구성의 무단 복제·배포를 금합니다.</footer>
+  <a class="cta" href="/quiz#go-all">나의 BQ 테스트</a>
+</div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="left">
+      <div class="greet">
+        <p class="date" id="date">오늘</p>
+        <h1 class="serif">오늘도 말씀 한 걸음</h1>
+        <p class="lead">퀴즈로 알고, 소리로 외우고, 교회와 함께 나눠요.</p>
+      </div>
+      <div class="quick" id="quickD">
+        <a class="card" href="/today"><span class="k" id="dKey">매일 3문제</span><b class="serif">오늘의 성경퀴즈</b><span class="s">하루 한 번 도전</span></a>
+        <a class="card" href="/quiz#go-all"><span class="k" id="bqKey">30문항</span><b class="serif">나의 BQ 테스트</b><span class="s">나의 성경 지수는?</span></a>
+      </div>
+    </div>
+    <article class="verse" aria-labelledby="vLbl">
+      <div class="top"><b id="vLbl">오늘의 암송 말씀</b><span id="vVer">개역개정</span></div>
+      <p class="tx serif" id="vText">&nbsp;</p>
+      <p class="ref" id="vName">&nbsp;</p>
+      <div class="vbtns">
+        <a class="play" href="/verse"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v4h3l4 3V4L6 7z"/><path d="M13 6.5a3.5 3.5 0 0 1 0 5"/></svg>듣고 외우기</a>
+        <button type="button" class="share" id="share">나누기</button>
+      </div>
+    </article>
+  </section>
+
+  <div class="cols">
+    <section class="sec" id="quiz" aria-labelledby="h-quiz">
+      <div class="hd2"><h2 class="serif" id="h-quiz">성경퀴즈</h2><span>6,000여 문제 · 66권</span></div>
+      <div class="list">
+        <a href="/quiz#go-beg"><span class="lv b">초</span><span class="t"><b>초급</b><small>처음 시작하는 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/quiz#go-mid"><span class="lv m">중</span><span class="t"><b>중급</b><small>교회 생활에 익숙한 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/quiz#go-adv"><span class="lv a">고</span><span class="t"><b>고급</b><small>성경을 깊이 읽은 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/quiz#go-study"><span class="lv s"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3.5h9a3 3 0 0 1 3 3v10H7a3 3 0 0 1-3-3z"/><path d="M4 13.5a3 3 0 0 1 3-3h9"/></svg></span><span class="t"><b>말씀 학습</b><small>성경 책을 골라 차례로 공부</small></span><span class="go" aria-hidden="true">›</span></a>
+      </div>
+    </section>
+
+    <section class="sec" id="word" aria-labelledby="h-word">
+      <div class="hd2"><h2 class="serif" id="h-word">말씀</h2></div>
+      <div class="two">
+        <a class="card" href="/verse"><b style="font-size:16px">말씀 암송</b><span class="s">반복 듣기 · 단계별 외우기 · 암송 퀴즈</span></a>
+        <div class="soon"><b>말씀묵상</b><span>오늘의 말씀을 읽고 마음에 새겨요</span><span class="pill">준비중</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="church" aria-labelledby="h-church">
+      <div class="hd2"><h2 class="serif" id="h-church">교회와 함께</h2></div>
+      <a class="live" href="/live"><span class="k">실시간 · 무료</span><b class="serif">성경퀴즈대회</b><span class="s">앞 화면에 문제, 성도는 휴대폰으로 답해요. 구역·청년부 대항도 됩니다.</span><span class="btn">방 만들기 · 참가</span></a>
+      <div class="two">
+        <div class="soon"><b>성경퀴즈 골든벨</b><span>끝까지 남는 한 사람에게 골든벨</span><span class="pill">준비중</span></div>
+        <div class="soon"><b>교회학교 퀴즈</b><span>어린이·청소년 눈높이 문제</span><span class="pill">준비중</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="gospel" aria-labelledby="h-gospel">
+    <div class="l"><span class="k">처음 만나는 성경 · 준비중</span><b class="serif" id="h-gospel">성경이 처음인 친구에게 건네는 퀴즈</b></div>
+    <p>교회에 다니지 않아도 재미있게 풀 수 있는 복음 퀴즈를 준비하고 있어요. 친구에게 링크 하나로 건넬 수 있게 만듭니다.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="ft">
+    <div class="n"><b class="serif">바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
+    <div class="sns">
+      <a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a>
+      <a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a>
+      <a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-{
-// [난이도 1~5, 영역, 문제, [정답, 오답, 오답, 오답], 출처]
+(function(){
+  const $=id=>document.getElementById(id), root=document.documentElement;
+  const META={rose:'#fdf9f8',sky:'#f8fafc',mint:'#f8fbf8',lavender:'#faf9fc'};
+  const btns=[...document.querySelectorAll('.themes button')];
+  function setTheme(t,save){root.dataset.color=t;btns.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    const m=document.querySelector('meta[name=theme-color]');if(m&&!matchMedia('(prefers-color-scheme: dark)').matches)m.content=META[t];
+    if(save){try{localStorage.setItem('bq-theme',t)}catch(e){}}}
+  let saved=null;try{saved=localStorage.getItem('bq-theme')}catch(e){}
+  setTheme(root.dataset.color||'rose',!saved);
+  btns.forEach((b,i)=>{b.onclick=()=>setTheme(b.dataset.t,true);
+    b.onkeydown=e=>{const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();const n=btns[(i+d+btns.length)%btns.length];n.focus();setTheme(n.dataset.t,true)}});
 
-const hash=s=>{let h=5381;for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;return h};
-// 문제은행은 서버(/api)에 있고, 시험에 필요한 문제만 받아 옵니다. 받은 문제는 BYID에 모아 둡니다.
-let META={total:0,fixedN:20,books:[]};const BYID={};
-const keep=a=>{for(const b of a)if(b&&b.id)BYID[b.id]=b;return a};
-const api=async(path,body)=>{const res=await timeout(fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}),15000);const j=await res.json();if(!j.ok)throw new Error(j.error||'api');return j};
-const DOMS=['구약','신약','인물','말씀','교리'],TRIV=0.15,CORE=['하나님은 어떤 분이신가','예수님은 누구신가','하나님이 내게 바라시는 것','사도신경','주기도문','십계명','기본 교리','꼭 알아야 할 성경의 숫자'],isCore=b=>b.ess||CORE.includes(b.book);
-const MODES={beg:{label:'초급',lv:[1,2],n:20,hint:'★1~2',mix:{1:14,2:6}},mid:{label:'중급',lv:[2,3,4],n:20,hint:'★2~4',mix:{2:8,3:9,4:3}},adv:{label:'고급',lv:[4,5],n:20,hint:'★4~5',mix:{4:12,5:8},triv:0.35},all:{label:'종합',lv:[1,2,3,4,5],n:30,hint:'나의 BQ'},memo:{label:'말씀 암송',lv:[1,2,3,4,5],n:20,hint:'암송 구절 220'},study:{label:'말씀 학습',lv:[1,2,3,4,5],n:20,hint:'책별 문제지'},grp:{label:'함께 풀기',lv:[1,2,3,4,5],n:20,hint:'단체 문제지'}};
-let DTHEME;
-MODES.daily={label:'오늘의 성경퀴즈',lv:[1,3,4],n:3,hint:'매일 3문제'};
-const MAIN=['all','beg','mid','adv','memo','study'];
-const CANON='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
-const TODAY=/^\/today\/?$/.test(location.pathname)||(()=>{try{return ['#오늘','#today'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
-const GROUP=(()=>{try{return ['#함께','#group'].includes(decodeURIComponent(location.hash))}catch(_){return false}})();
-const NEXT={beg:'mid',mid:'adv',adv:'all'};
-// 단계 잠금: 앞 단계를 3회 이상 풀고 최근 3회 평균 70% 이상이면 다음 단계가 열림 (기기별 기억)
-const GATE={mid:'beg',adv:'mid'};
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
-const hist=()=>{const h=LS.get('bq-hist',{});return h&&typeof h==='object'?h:{}};
-const recent=m=>{const a=(Array.isArray(hist()[m])?hist()[m]:[]).filter(Number.isFinite);const r=a.slice(-3);return{n:a.length,avg:r.length?Math.round(r.reduce((x,y)=>x+y,0)/r.length):null}};
-const passed=m=>{const r=recent(m);return r.n>=3&&r.avg>=70};
-const isOpen=m=>{if(!GATE[m])return true;const u=LS.get('bq-open',{});return !!(u&&u[m])||passed(GATE[m])};
-// 종합 공식 기록: 하루 한 번(그날 첫 종합)만 공식, 나의 BQ = 공식 기록 평균
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-// 오늘의 성경퀴즈 기록: 하루 한 번(서버의 한국 날짜 기준), 연속 참여 일수
-const dailyRec=()=>{const r=LS.get('bq-daily',null);return r&&r.date?r:null};
-const dailyDoneToday=()=>{const r=dailyRec();return !!r&&r.date===today()};
-const dailyStreak=()=>{const h=LS.get('bq-daily-days',[]);if(!Array.isArray(h)||!h.length)return 0;const set=new Set(h);let n=0;const d=new Date(today()+'T00:00:00');if(!set.has(today()))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!set.has(k))break;n++;d.setDate(d.getDate()-1)}return n};
-const mmdd=d=>String(d||today()).slice(5).replace('-','');
-const todayLink=d=>'https://bq.biblehub.co.kr/today?d='+mmdd(d)+'&from=daily';
-// ---- 카카오톡 공유 (카카오 디벨로퍼스 앱 '바이블허브', 등록 도메인 bq.biblehub.co.kr) ----
-const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';
-let kakaoReady=null;
-const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
-async function kakaoShare(o,fallbackText){
-  try{const K=await timeout(loadKakao(),8000);K.Share.sendDefault({objectType:'feed',content:{title:o.title,description:o.desc,imageUrl:'https://bq.biblehub.co.kr/og-today.png?v=6',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:o.url,webUrl:o.url}},buttons:[{title:o.btn||'오늘 문제 풀기',link:{mobileWebUrl:o.url,webUrl:o.url}}]});return true}
-  catch(_){try{if(navigator.share){await navigator.share({title:o.title,text:fallbackText});return true}await navigator.clipboard.writeText(fallbackText);alertNote('카카오톡을 열 수 없어 공유 문구를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',fallbackText)}return false}
-}
-const alertNote=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),3200)};
-const kDate=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?(+m[1])+'월 '+(+m[2])+'일':''};
-const offRecs=()=>{const a=LS.get('bq-official',[]);return Array.isArray(a)?a.filter(x=>x&&Number.isFinite(+x.score)):[]};
-const officialToday=()=>offRecs().some(x=>x.d===today());
-const myBQ=()=>{const a=offRecs();if(a.length)return{score:Math.round(a.reduce((t,x)=>t+(+x.score),0)/a.length),n:a.length};const v=LS.get('bq-my',null);return v&&Number.isFinite(+v.score)?{score:+v.score,n:1}:null};
-const bqTag=()=>{const v=myBQ();return v?' <span class="bqtag">BQ '+esc(Math.round(+v.score))+'</span>':''};
-const seenSet=()=>{const a=LS.get('bq-seen',[]);return new Set(Array.isArray(a)?a:[])};
-const LIMIT={beg:20,mid:20,adv:20,all:20,study:30,memo:30,grp:20,daily:30};let TIMER=null;
-const stopTimer=()=>{if(TIMER){cancelAnimationFrame(TIMER);TIMER=null}};
-const EXP={1:.9,2:.75,3:.6,4:.45,5:.35};
+  const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+  const now=new Date(Date.now()+9*3600e3), W='일월화수목금토';
+  $('date').textContent=(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일 '+W[now.getUTCDay()]+'요일';
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const GRID=[];for(let t=-4;t<=4.0001;t+=0.1)GRID.push(+t.toFixed(2));
-const P=(th,b)=>0.25+0.75/(1+Math.exp(-1.7*(th-b)));
-const eap=resp=>{let num=0,den=0,sq=0;for(const t of GRID){let w=Math.exp(-(t**2)/2);for(const r of resp){const p=P(t,r.lv-3);w*=r.ok?p:1-p}num+=w*t;den+=w;sq+=w*t*t}const m=num/den;return{m,se:Math.sqrt(Math.max(sq/den-m*m,0))}};
-const toBQ=t=>Math.round(Math.min(160,Math.max(40,100+15*t)));
-const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
-const topPct=t=>Math.max(0.1,(1-0.5*(1+erf(t/Math.SQRT2)))*100);
-const grade=q=>q>=130?'말씀의 달인':q>=115?'지혜의 단계':q>=100?'충실한 단계':q>=85?'성장 단계':'새싹 단계';
-const badge=p=>p>=90?'완벽 통과':p>=70?'통과':p>=50?'조금만 더':'다시 도전';
+  try{const v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))$('bqKey').textContent='나의 BQ '+Math.round(+v.score)}catch(e){}
 
-const $=id=>document.getElementById(id);
-const log=$('log'),dock=$('dock');
-let S={},cfg={nick:'',mode:'all',form:'adapt',len:40,pub:true};
-// 휴대폰처럼 대화창이 화면보다 길어지면, 새 문제가 화면 맨 위에 오도록 자동으로 올려 줌
-const focusMsg=el=>{if(!el)return;requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top+window.scrollY-10;const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);window.scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'auto'})})};
-// 입력 칸: 화면을 위로 올리고, 휴대폰 자판이 올라와도 안내 문구와 입력 칸이 자판 위에 보이게 함
-// 화면이 바뀔 때마다 아래쪽 버튼(입력 영역)의 맨 끝까지 보이도록 자동으로 올려 줌.
-// anchor가 있으면 그 말풍선부터 끝까지 한 화면에 들어오게 하고, 다 안 들어가면 anchor를 맨 위에 둠
-const settle=anchor=>{requestAnimationFrame(()=>{requestAnimationFrame(()=>{
-  const vh=window.visualViewport?visualViewport.height:innerHeight;
-  const bottom=dock.getBoundingClientRect().bottom+window.scrollY+12;
-  let top=bottom-vh;
-  const list=(Array.isArray(anchor)?anchor:[anchor]).filter(Boolean);
-  if(list.length){const fit=list.find(a=>bottom-(a.getBoundingClientRect().top+window.scrollY-10)<=vh);if(!fit)top=list[list.length-1].getBoundingClientRect().top+window.scrollY-10}
-  top=Math.max(0,top);
-  if(Math.abs(top-window.scrollY)<4)return;
-  window.scrollTo(0,top);
-})})};
-const settleNow=anchor=>{settle(anchor);setTimeout(()=>settle(anchor),350)};
-const typeHere=(anchor,input)=>{
-  const fix=()=>{if(!document.body.contains(input)||document.activeElement!==input)return;const r=anchor.getBoundingClientRect();if(Math.abs(r.top-8)>4)window.scrollBy({top:r.top-8,behavior:'auto'})};
-  input.addEventListener('focus',()=>{document.body.style.paddingBottom='60vh';setTimeout(fix,300);setTimeout(fix,700)});
-  input.addEventListener('blur',()=>{setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'&&ae.type!=='checkbox'))document.body.style.paddingBottom=''},200)});
-  if(window.visualViewport){const onR=()=>{if(!document.body.contains(input)){visualViewport.removeEventListener('resize',onR);return}if(document.activeElement===input)fix()};visualViewport.addEventListener('resize',onR)}
-  try{input.focus({preventScroll:true})}catch(_){}
-  if(document.activeElement===input){document.body.style.paddingBottom='60vh'}
-  setTimeout(fix,60);
-};
-const say=(html,cls='host')=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+  let V=null;
+  fetch('/api/verse').then(r=>r.json()).then(v=>{V=v;
+    $('vText').textContent=v.text;$('vName').textContent=v.name;$('vVer').textContent=v.ver||'개역개정';
+    if(v.theme&&v.theme.name)$('vLbl').textContent=v.theme.name+' · 오늘의 암송 말씀';
+  }).catch(()=>{$('vText').textContent='오늘의 말씀을 불러오지 못했어요.';});
+  fetch('/api/daily').then(r=>r.json()).then(d=>{if(d.theme&&d.theme.name)$('dKey').textContent=d.theme.name+' · 매일 3문제'}).catch(()=>{});
 
-function startScreen(){
-  stopTimer();log.innerHTML='';S={};update();$('boardBand').hidden=true;$('boardBand').classList.remove('show');
-  const saved=String(LS.get('bq-nick','')||'').slice(0,20);
-  if(saved){cfg.nick=saved;if(!startScreen.seen){const v=myBQ();say('안녕하세요, '+esc(saved)+'님. 다시 오셨네요!'+(v?' 지금 나의 BQ는 <b>'+esc(Math.round(+v.score))+'</b>('+grade(+v.score)+')예요.':''))}startScreen.seen=true;modeScreen();return}
-  startScreen.seen=true;
-  const askEl=say('안녕하세요, 성경 퀴즈에 오신 것을 환영해요. 처음 오셨으니 닉네임을 알려 주세요. 한 번만 정하면 다음부터는 묻지 않아요.');
-  dock.innerHTML='<label class="lbl" for="nm">닉네임</label><div class="row"><input id="nm" placeholder="예: 다윗의물맷돌" maxlength="20" autocomplete="off" enterkeyhint="next" value="'+esc(cfg.nick)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">다음</button></div>';
-  const go=()=>{cfg.nick=$('nm').value.trim().slice(0,20)||'참가자';LS.set('bq-nick',cfg.nick);say(esc(cfg.nick),'me');modeScreen()};
-  $('nx').onclick=go;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};
-  typeHere(askEl,$('nm'));
-}
-function renameScreen(){
-  const old=cfg.nick;
-  const askEl=say('새 닉네임을 알려 주세요. 바꾸면 지금까지 저장된 이전 기록의 닉네임도 모두 함께 바뀌어요.');
-  dock.innerHTML='<label class="lbl" for="nm">새 닉네임</label><div class="row"><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="done" value="'+esc(old)+'" style="flex:3 1 180px"><button class="primary" id="nx" type="button">바꾸기</button></div><button type="button" id="cancel">취소</button>';
-  const done=async()=>{
-    const nick=$('nm').value.trim().slice(0,20);
-    if(!nick||nick===old){modeScreen();return}
-    $('nx').disabled=true;cfg.nick=nick;LS.set('bq-nick',nick);say(esc(nick),'me');
-    const ok=await renameAll(nick);
-    say(ok?'닉네임을 바꿨어요. 이전 기록도 모두 "'+esc(nick)+'"(으)로 바꿨습니다.':'닉네임을 바꿨어요. 다만 지금은 이전 기록을 바꾸지 못했어요. 다음 결과부터 새 닉네임으로 저장됩니다.');
-    modeScreen();
+  $('share').onclick=async()=>{
+    const url=location.origin+'/verse'+(V?'?r='+encodeURIComponent(V.ref)+'&from=share':'');
+    const text=V?'「'+V.text+'」 '+V.name:'오늘의 암송 말씀';
+    try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀 · 바이블허브',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text+'\n'+url);toast('말씀과 링크를 복사했어요')}catch(e){toast('링크: '+url)}
   };
-  $('nx').onclick=done;$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();done()}};
-  $('cancel').onclick=modeScreen;
-  typeHere(askEl,$('nm'));try{$('nm').select()}catch(_){}
-}
-const bqHero=on=>{const v=myBQ(),q=v?Math.round(+v.score):null,f=q==null?0:Math.max(0,Math.min(1,(q-55)/90)),done=officialToday();
-  const L=Math.PI*52,arc='M8 66 A52 52 0 0 1 112 66';
-  const g='<svg viewBox="0 0 120 78" aria-hidden="true"><defs><linearGradient id="bqg" x1="0" x2="1"><stop offset="0" stop-color="#3fd0c9"/><stop offset=".5" stop-color="#f2d14c"/><stop offset="1" stop-color="#f08a3c"/></linearGradient></defs><path d="'+arc+'" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" stroke-linecap="round"/>'+(q==null?'':'<path d="'+arc+'" fill="none" stroke="url(#bqg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(L*f).toFixed(1)+' '+L.toFixed(1)+'"/>')+'<text x="60" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#f3dfe2">BQ</text><text x="60" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">'+(q==null?'?':q)+'</text></svg>';
-  return '<button type="button" class="hero" data-k="all" aria-pressed="'+on+'"><span class="hx"><span class="tag">대표 · 성경지수</span><span class="ht">나의 BQ 테스트</span><small>30문항 · 평균 100 기준</small>'
-   +(q==null?'<small class="mybq">아직 BQ가 없어요 · 도전해 보세요</small>':'<small class="mybq">나의 BQ '+q+' · '+grade(q)+'</small>')
-   +'<small>'+(done?'오늘 공식 응시 완료 · 지금은 연습':'오늘 공식 응시 가능 · 하루 1회')+'</small></span>'+g+'</button>'};
-const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-const installApp=async()=>{const ua=navigator.userAgent;
-  if(INSTALL){INSTALL.prompt();try{const r=await INSTALL.userChoice;if(r.outcome==='accepted')alertNote('홈 화면에 추가됐어요. 이제 아이콘을 눌러 바로 여세요!')}catch(_){}INSTALL=null;return}
-  if(/KAKAOTALK/i.test(ua)){alertNote('휴대폰 기본 브라우저로 여는 중이에요. 열리면 이 버튼을 한 번 더 눌러 주세요.');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/?from=kakao&install=1');return}
-  if(/iPhone|iPad|iPod/i.test(ua)){alertNote('사파리 아래쪽 공유 버튼(네모에 위 화살표) → "홈 화면에 추가"를 누르세요.');return}
-  alertNote('브라우저 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가" 또는 "앱 설치"를 누르세요.')};
-const menuRows=()=>{const ic={beg:'🌱',mid:'🌿',adv:'🌳',memo:'📜',study:'📚'};
-  const v=myBQ(),q=v?Math.round(+v.score):null,done=officialToday();
-  const row=(k,cls,icon,title,sub,right)=>'<button type="button" class="mrow'+(cls?' '+cls:'')+'" data-k="'+k+'"><span class="ic" aria-hidden="true">'+icon+'</span><span class="tx"><b>'+title+'</b><small>'+sub+'</small></span>'+right+'</button>';
-  const go='<span class="go" aria-hidden="true">›</span>';
-  let h=row('all','bq','🎯','나의 BQ 테스트','30문항 · '+(done?'오늘은 연습으로 기록':'오늘 공식 응시 가능'),'<span class="pill">BQ '+(q==null?'?':q)+'</span>');
-  for(const k of ['beg','mid','adv','memo','study']){const m=MODES[k],open=isOpen(k);let sub;
-    if(!open)sub=MODES[GATE[k]].label+' 3회 · 평균 70% 이상이면 열려요';
-    else if(k==='memo')sub='오늘의 암송 말씀 · 반복 듣기 · 단계별 외우기';
-    else if(k==='study')sub='성경 책을 골라 공부해요';
-    else{const r=recent(k);sub=m.hint+' · '+m.n+'문항'+(r.n?' · '+r.n+'회 · 평균 '+r.avg+'%':'')}
-    h+=row(k,open?'':'locked',open?ic[k]:'🔒',k==='study'?'말씀 학습':m.label,sub,open?go:'')}
-  return h+'<button type="button" class="mrow soon" data-soon="묵상"><span class="ic" aria-hidden="true">🕊️</span><span class="tx"><b>말씀묵상</b><small>오늘의 말씀을 읽고 마음에 새겨요</small></span><span class="pill soonp">준비중</span></button>'
-    +'<button type="button" class="mrow" data-live="1"><span class="ic" aria-hidden="true">⛪</span><span class="tx"><b>성경퀴즈대회</b><small>교회 실시간 대회 · 방 만들기·참가</small></span>'+go+'</button>'
-    +'<button type="button" class="mrow soon" data-soon="골든벨"><span class="ic" aria-hidden="true">🔔</span><span class="tx"><b>성경퀴즈 골든벨</b><small>틀리면 탈락! 끝까지 남는 한 사람에게 골든벨이 울려요</small></span><span class="pill soonp">준비중</span></button>'};
-function modeScreen(){
-  if(/^#memo$/.test(location.hash)&&!modeScreen.memo&&isOpen('memo')){modeScreen.memo=true;cfg.mode='memo';begin();return}
-  if(TODAY&&!modeScreen.today){modeScreen.today=true;if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin();return}
-  const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
-  if(GROUP){
-    cfg.mode='grp';
-    say(esc(cfg.nick)+'님, 함께 풀기에 오신 것을 환영해요. 이 링크로 들어온 모든 분이 똑같은 '+META.fixedN+'문제를 같은 순서로 풀고, 결과는 단체 순위표에 따로 모입니다.');
-    dock.innerHTML=nickbar+'<label class="chk"><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label><button class="primary" id="go" type="button">함께 풀기 시작</button>';
-    $('back').onclick=renameScreen;$('go').onclick=begin;settleNow();return;
-  }
-  say(esc(cfg.nick)+'님, 무엇을 해 볼까요? 단계 도전은 초급부터 차례로 올라가요. 앞 단계를 3번 이상 풀고 최근 3번 평균이 70% 이상이면 다음 단계가 열립니다. 종합에서는 언제든 나의 BQ를, 말씀 학습에서는 성경 책별로 문제를 풀며 공부할 수 있어요. 메뉴를 누르면 바로 시작돼요.');
-  if(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode))cfg.mode='all';
-  const m=cfg.mode;
-  const status=k=>{if(!isOpen(k))return '<small class="lock">잠김 · '+MODES[GATE[k]].label+' 3회 이상, 최근 3회 평균 70%</small>';if(k==='all')return '<small>'+(officialToday()?'오늘 공식 응시 완료 · 지금은 연습':'오늘 공식 응시 가능')+'</small>';if(k==='study'||k==='memo')return '';const r=recent(k);return r.n?'<small>'+r.n+'회 도전 · 최근 평균 '+r.avg+'%</small>':''};
-  const books=(Array.isArray(META.books)?META.books:[]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
-  if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
-  const dd=dailyDoneToday(),st=dailyStreak(),dr=dailyRec();
-  dock.innerHTML=nickbar+'<div class="daily"><div><b id="dTitle">'+(DTHEME?DTHEME.emoji+' '+DTHEME.name+' · 오늘의 성경퀴즈':'📖 오늘의 성경퀴즈')+'</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare kakao">카톡으로 보내기</button></div></div>'+'<a class="vcard" href="/verse" id="vcard"><span>📜 <b>오늘의 암송 말씀</b> <span id="vref"></span></span><span class="vgo">🔊 듣고 외우기 ›</span></a>'+'<div class="lbl">무엇을 할까요? <span class="lblh">누르면 바로 시작해요</span></div><div class="mlist" id="modeSel">'+menuRows()+'</div>'+(STANDALONE?'':'<button type="button" class="addhome" id="addHome">📲 휴대폰 홈 화면에 앱처럼 추가하기</button>')
-   +'<div id="bookOpt" hidden><div class="lbl">📚 성경 책을 고르면 바로 시작해요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
-   +'<label class="chk" id="pubRow" hidden><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>';
-  const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
-  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.live){location.href='/live';return}if(b.dataset.k==='memo'&&isOpen('memo')){location.href='/verse';return}if(b.dataset.soon){alertNote(b.dataset.soon==='묵상'?'🕊️ 말씀묵상은 준비 중이에요. 매일 말씀과 함께하는 시간을 곧 열어 드릴게요!':'🔔 성경퀴즈 골든벨은 준비 중이에요. 교회 행사에서 함께할 수 있도록 곧 열어 드릴게요!');return}const k=b.dataset.k;
-    if(!isOpen(k)){alertNote('🔒 '+MODES[k].label+'은(는) '+MODES[GATE[k]].label+'을 3번 이상 풀고 최근 3번 평균이 70% 이상이면 열려요.');return}
-    if(k==='study'){const o=$('bookOpt');o.hidden=!o.hidden;if(!o.hidden)o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
-    cfg.mode=k;begin()};
-  // 새 메인(/new)에서 넘어온 바로가기: /#go-beg 처럼 오면 그 메뉴를 눌러 준 것처럼 시작
-  {const g=/^#go-(all|beg|mid|adv|study)$/.exec(location.hash);if(g&&!modeScreen.go){modeScreen.go=true;history.replaceState(null,'',location.pathname+location.search);const b=$('modeSel').querySelector('[data-k="'+g[1]+'"]');if(b)setTimeout(()=>b.click(),60)}}
-  $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;cfg.mode='study';press($('bookSel'),'b',cfg.book);begin()};
-  $('back').onclick=renameScreen;
-  if($('addHome'))$('addHome').onclick=installApp;
-  if($('addHome')&&/[?&]install=1/.test(location.search)&&!/KAKAOTALK/i.test(navigator.userAgent)){const h=$('addHome');h.classList.add('pulse');setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'center'}),400);alertNote('이제 아래 📲 버튼을 누르면 홈 화면에 추가할 수 있어요.')}
-  $('dailyShare').onclick=()=>{const u=todayLink(),t='📖 오늘의 성경퀴즈 ('+kDate(today())+')\n매일 3문제, 하루 한 번! 같이 풀어요 🙏\n👉 '+u;kakaoShare({title:(DTHEME?DTHEME.emoji+' '+DTHEME.name+' · ':'📖 ')+'오늘의 성경퀴즈 · '+kDate(today()),desc:'매일 모두에게 같은 3문제! 하루 한 번, 해설과 함께 말씀을 배워요.',url:u,btn:'오늘 문제 풀기'},t)};
-  fetch('/api/verse',{cache:'no-store'}).then(r=>r.json()).then(v=>{const e=$('vref');if(e&&v.ok)e.textContent='· '+v.name}).catch(()=>{});
-  if(DTHEME===undefined){DTHEME=null;api('daily').then(j=>{DTHEME=j.theme||null;const t=$('dTitle');if(t&&DTHEME)t.textContent=DTHEME.emoji+' '+DTHEME.name+' · 오늘의 성경퀴즈'}).catch(()=>{DTHEME=undefined})}
-  $('dailyGo').onclick=()=>{if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin()};
-  settleNow();
-}
-async function begin(){
-  cfg.pub=$('pub')?$('pub').checked:cfg.pub;
-  if(GROUP)cfg.mode='grp';
-  else if(cfg.mode!=='daily'&&(!MAIN.includes(cfg.mode)||!isOpen(cfg.mode)))cfg.mode='beg';
-  const memo=cfg.mode==='memo',M=MODES[memo?'study':cfg.mode],mode=memo?'study':cfg.mode;
-  S={official:mode==='all'&&!officialToday(),nick:cfg.nick,mode,form:mode==='all'?'adapt':mode==='grp'?'fixed':mode==='study'?'study':'set',book:mode==='study'?(memo?'암송 말씀':cfg.book):'',pub:cfg.pub,resp:[],used:new Set(),domOrder:shuffle(DOMS),cur:null,queue:null};
-  const run=S;
-  if(mode!=='all'){
-    dock.innerHTML='<div class="note">문제를 준비하는 중입니다…</div>';
-    try{if(mode==='daily'){cfg.mode='beg';const j=await api('daily');if(S!==run)return;const r=dailyRec();if(r&&r.date===j.date){dailyReview(r,true);return}S.dailyDate=j.date;S.dailyNo=j.no;S.dailyTheme=j.theme||null;DTHEME=S.dailyTheme;S.queue=keep(Array.isArray(j.items)?j.items:[])}
-      else{const j=await api('set',{mode:memo?'memo':mode,book:S.book,seen:[...seenSet()].slice(-3000),domOrder:S.domOrder});if(S!==run)return;S.queue=keep(Array.isArray(j.items)?j.items:[])}}
-    catch(_){if(S!==run)return;dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
-    if(!S.queue.length){dock.innerHTML='<div class="note">문제가 없습니다.</div><button type="button" class="primary" id="again">처음으로</button>';$('again').onclick=startScreen;return}
-  }
-  S.len=S.queue?S.queue.length:M.n;
-  const desc=(mode==='daily'?'오늘의 성경퀴즈 #'+S.dailyNo:memo?'말씀 암송':mode==='study'?'말씀 학습 · '+(S.book||'전체'):M.label)+' · '+S.len+'문항';
-  S.introEl=say(esc(S.nick)+' · '+esc(desc),'me');
-  if(mode==='daily')say((S.dailyTheme?S.dailyTheme.emoji+' <b>'+S.dailyTheme.name+'</b>! ':'')+kDate(S.dailyDate)+' 오늘의 성경퀴즈예요. 쉬움·중간·어려움 <b>3문제</b>, 모두에게 똑같은 문제예요. <b>하루에 한 번만</b> 도전할 수 있고, 다 풀면 해설을 보며 공부할 수 있어요.');
-  else say(mode==='all'?(S.official?'오늘의 <b>공식</b> 종합 테스트예요. ':'오늘은 이미 공식 테스트를 치러서 이번은 <b>연습</b>이에요. 공식 기록에는 들어가지 않아요. ')+'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':mode==='grp'?'모두에게 똑같은 문제가 쉬운 것부터 차례로 나옵니다.':mode==='study'?esc(S.book||'성경 전체')+'에서 '+S.len+'문제를 냅니다. 풀 때마다 바로 정답을 알려 드려요.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
-  say('한 문제에 '+LIMIT[mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
-  update();next();
-}
-async function pickAdaptive(){
-  const target=(S.resp.length?eap(S.resp).m:0)-0.3,dom=S.domOrder[S.resp.length%5];
-  for(let i=0;i<2;i++){try{const j=await api('next',{used:[...S.used],seen:[...seenSet()].slice(-3000),target,dom});return j.item?keep([j.item])[0]:null}catch(_){}}
-  throw new Error('net');
-}
-async function next(){
-  if(S.resp.length>=S.len)return finish();
-  const run=S;let it;
-  if(S.queue)it=S.queue[S.resp.length];
-  else{try{it=await pickAdaptive()}catch(_){if(S!==run)return;dock.innerHTML='<div class="note">다음 문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div><button type="button" class="primary" id="retryQ">다시 시도</button>';$('retryQ').onclick=next;return}
-    if(S!==run)return}
-  if(!it)return finish();
-  S.used.add(it.id);
-  const opts=S.form==='fixed'?shuffle(it.opts,rng(hash(it.id))):shuffle(it.opts);
-  S.cur={it,opts};
-  // 문제를 푸는 동안에는 지난 문제를 지우고 현재 문제만 남겨 한 화면에 들어오게 함 (학습 모드는 바로 앞 정답 안내만 남김)
-  if(S.resp.length>0){const keep=S.mode==='study'?1:0;while(log.children.length>keep)log.removeChild(log.firstChild)}
-  const qEl=say('<div class="qhead"><span>'+(S.resp.length+1)+' / '+S.len+' 문제</span><span>'+esc(it.dom)+'</span><span class="stars" aria-label="난이도 '+it.lv+'">'+'★'.repeat(it.lv)+'☆'.repeat(5-it.lv)+'</span></div><div class="qtext">'+esc(it.q)+'</div>');
-  const lim=LIMIT[S.mode];
-  dock.innerHTML='<div class="tm" id="tm" role="timer" aria-label="남은 시간"><div class="bar"><i id="tbar" style="width:100%"></i></div><b id="tnum">'+lim+'초</b></div><div class="opts">'+opts.map((o,k)=>'<button type="button" data-k="'+k+'"><span class="num">'+(k+1)+'</span>'+esc(o)+'</button>').join('')+'</div>';
-  dock.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)};
-  settleNow(S.resp.length===0&&S.introEl?[S.introEl,qEl]:qEl);
-  runTimer();
-}
-// 제한 시간 진행 (오류 신고 창을 닫은 뒤 다시 시작할 때도 사용)
-function runTimer(){
-  const lim=LIMIT[S.mode];
-  stopTimer();const t0=performance.now(),cur=S.cur;let shown=-1;
-  const tick=()=>{if(S.cur!==cur||!$('tbar'))return;const left=Math.max(0,lim-(performance.now()-t0)/1000);
-    $('tbar').style.width=(left/lim*100)+'%';const sec=Math.ceil(left);if(sec!==shown){shown=sec;$('tnum').textContent=sec+'초';$('tm').classList.toggle('warn',sec<=5)}
-    if(left<=0){TIMER=null;answer(-1);return}TIMER=requestAnimationFrame(tick)};
-  TIMER=requestAnimationFrame(tick);
-}
-function answer(k){
-  const c=S.cur;if(!c)return;S.cur=null;stopTimer();
-  for(const b of dock.querySelectorAll('button'))b.disabled=true;
-  const timeout=k<0,choice=timeout?'시간 초과':c.opts[k],ans=c.it.opts[0],ok=!timeout&&choice===ans;
-  say(timeout?'⏱ 시간 초과':esc(choice),'me');
-  S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
-  {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-3000))}}
-  if(S.mode==='study'){say((ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>')+flagBtn(c.it.id,choice),ok?'host ok':'host no');update();const run=S;setTimeout(()=>{if(S!==run)return;if(REP.open)REP.pending=true;else next()},1400);return}
-  update();setTimeout(next,450);
-}
-function summary(resp,mode){
-  const right=resp.filter(r=>r.ok).length,pct=resp.length?Math.round(right/resp.length*100):0;
-  if(mode==='all'){const e=eap(resp);return{score:toBQ(e.m),se:e.se,th:e.m,right,pct}}
-  return{score:pct,right,pct};
-}
-function update(){
-  const n=S.resp?S.resp.length:0,isAll=S.mode==='all';
-  $('side').hidden=!S.mode;document.querySelector('main').classList.toggle('solo',!S.mode);$('doms').hidden=!S.done;$('bqNote').hidden=!isAll;
-  $('prog').textContent=n+' / '+(S.len||0)+' 문항';
-  {const v=myBQ();$('gNick').textContent=S.nick?S.nick+'님 도전 중'+(v?' · 나의 BQ '+Math.round(+v.score):''):''}
-  if(n&&!S.done){$('gLabel').textContent=isAll?'BQ':MODES[S.mode].label+' 정답률';$('gNow').textContent='?';$('gSub').textContent='결과와 정답은 모두 푼 뒤 공개됩니다';$('doms').innerHTML=domRows({},isAll);return}
-  $('gLabel').textContent=S.mode?(isAll?'현재 추정 BQ':MODES[S.mode].label+' 정답률'):'현재 추정 BQ';
-  if(!n){$('gNow').textContent='–';$('gSub').textContent=S.mode?'첫 문제를 풀어 주세요':'모드를 고르고 시작해 주세요';$('doms').innerHTML=domRows({},isAll);return}
-  const s=summary(S.resp,S.mode);
-  $('gNow').textContent=isAll?s.score:s.pct+'%';
-  $('gSub').textContent=isAll?'오차 범위 ±'+Math.round(15*s.se)+' · '+grade(s.score):s.right+'문항 정답 · '+badge(s.pct);
-  const d={};for(const D of DOMS){const r=S.resp.filter(x=>x.dom===D);if(r.length)d[D]=isAll?toBQ(eap(r).m):Math.round(r.filter(x=>x.ok).length/r.length*100)}
-  $('doms').innerHTML=domRows(d,isAll);
-}
-function domRows(d,isAll){return '<small>영역별 '+(isAll?'지수':'정답률')+'</small>'+DOMS.map(D=>{const v=d[D];const w=v==null?0:isAll?Math.min(100,Math.max(4,(v-55)/90*100)):Math.max(4,v);return '<div class="dom"><span>'+esc(D)+'</span><div class="bar"><i style="width:'+w+'%"></i></div><b>'+(v==null?'–':isAll?v:v+'%')+'</b></div>'}).join('')}
-
-function finishDaily(){
-  S.done=true;update();
-  const right=S.resp.filter(x=>x.ok).length;
-  const rec={date:S.dailyDate,no:S.dailyNo,right,items:S.resp.map(x=>{const b=BYID[x.id]||{};return {q:b.q,ans:(b.opts||[])[0],choice:x.choice,ok:!!x.ok,exp:b.exp||'',ref:b.ref||'',link:b.link||null,level:b.level||'',lv:b.lv}})};
-  LS.set('bq-daily',rec);const days=LS.get('bq-daily-days',[]);const dd=(Array.isArray(days)?days:[]).filter(d=>d!==rec.date).concat(rec.date).slice(-400);LS.set('bq-daily-days',dd);
-  // 통계용으로 시트에도 남깁니다(순위표에는 나오지 않음).
-  save({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:'daily',form:'daily',score:Math.round(right/3*100),right,n:S.resp.length,pub:false,from:FROM,official:false,nick:S.nick,dev:DEV,r:S.resp.map(x=>[x.id,x.ok?1:0])});
-  dailyReview(rec,false);
-}
-function dailyReview(rec,again){
-  S.done=true;const st=dailyStreak();
-  if(again)say('오늘의 성경퀴즈는 하루에 한 번만 도전할 수 있어요. 오늘 결과와 해설을 다시 보여 드릴게요. 내일 새 문제가 열려요!');
-  const marks=rec.items.map(x=>x.ok?'⭕':'❌').join('');
-  const card=say('<div class="result"><small>'+esc(kDate(rec.date))+' 오늘의 성경퀴즈 #'+esc(rec.no)+'</small><div class="big">'+rec.right+' / 3</div><div style="font-size:26px;letter-spacing:4px">'+marks+'</div>'+(st?'<div style="margin-top:6px"><b>'+st+'일 연속</b> 참여 중!</div>':'')+'</div>','host');
-  const list=document.createElement('div');list.className='review dailyrev';list.style.marginTop='8px';
-  list.innerHTML=rec.items.map((x,i)=>'<div class="'+(x.ok?'right':'wrong')+'"><b>'+(i+1)+'. '+esc(x.level)+'</b> '+esc(x.q)+'<br>'+(x.ok?'⭕ 정답: <b>'+esc(x.ans)+'</b>':'❌ 내 답: '+esc(x.choice||'시간 초과')+' → 정답: <b>'+esc(x.ans)+'</b>')
-    +(x.exp?'<div class="exp">💡 '+esc(x.exp)+'</div>':'')
-    +'<div class="refl"><span class="ref">'+esc(x.ref)+'</span>'+(x.link?' <a href="'+esc(x.link.url)+'" target="_blank" rel="noopener">📖 '+esc(x.link.label)+' 읽기</a>':'')+'</div></div>').join('');
-  card.appendChild(list);
-  const share='📖 오늘의 성경퀴즈 #'+rec.no+' ('+kDate(rec.date)+')\n'+marks+' '+rec.right+'/3'+(st?' · '+st+'일 연속':'')+'\n나도 도전하기 👉 '+todayLink(rec.date);
-  dock.innerHTML='<div class="note">틀린 문제는 해설과 성경 본문으로 꼭 한 번 읽어 보세요. 내일 새 문제가 열려요!</div><div class="row"><button type="button" id="dkakao" class="kakao">카카오톡 공유</button><button type="button" id="dshare">다른 앱으로 공유</button><button type="button" class="primary" id="again">처음으로</button></div>';
-  $('dshare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'오늘의 성경퀴즈',text:share});return}await navigator.clipboard.writeText(share);$('dshare').textContent='복사했어요! 카톡에 붙여 넣으세요'}catch(_){prompt('아래 문구를 복사하세요',share)}};
-  $('dkakao').onclick=()=>kakaoShare({title:'📖 오늘의 성경퀴즈 #'+rec.no+' · '+kDate(rec.date),desc:marks+' '+rec.right+'/3'+(st?' · '+st+'일 연속':'')+' — 나도 오늘 문제에 도전해 보세요!',url:todayLink(rec.date),btn:'나도 풀어 보기'},share);
-  $('again').onclick=startScreen;settleNow();
-}
-function finish(){
-  if(S.mode==='daily')return finishDaily();
-  S.done=true;update();
-  const s=summary(S.resp,S.mode),M=MODES[S.mode],isAll=S.mode==='all';
-  const run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:S.mode,form:S.form,score:s.score,right:s.right,n:S.resp.length,pub:S.pub,from:FROM,official:!!S.official,r:S.resp.map(x=>[x.id,x.ok?1:0])};
-  const study=S.mode==='study',grp=S.mode==='grp';
-  const endEl=say('수고하셨습니다, '+esc(S.nick)+'님. '+(study?'말씀 학습 · '+esc(S.book||'전체'):M.label)+' 문제를 모두 푸셨어요.');
-  const prevBQ=myBQ();
-  if(isAll&&S.official){const a=offRecs().concat({d:today(),score:s.score,t:Date.now()}).slice(-200);LS.set('bq-official',a)}
-  const nowBQ=myBQ();
-  const card=say('','result');focusMsg(endEl);
-  const top=isAll?topPct(s.th):0,topTxt=isAll?(top>=50?'평균 이하 구간':'상위 약 '+(top<1?top.toFixed(1):Math.round(top))+'%'):'';
-  card.innerHTML=isAll
-    ?'<small>'+esc(S.nick)+'님의 '+(S.official?'<b>공식</b> 종합 점수':'<b>연습</b> 점수 (공식 기록에 들어가지 않아요)')+'</small><div class="big">'+s.score+'</div><div><b>'+grade(s.score)+'</b> · '+topTxt+'</div><div style="opacity:.85;font-size:14px">'+s.right+' / '+run.n+' 정답 · 오차 범위 ±'+Math.round(15*s.se)+'</div>'
-      +(nowBQ?'<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)">나의 BQ(공식 '+nowBQ.n+'회 평균) <b style="font-size:22px">'+nowBQ.score+'</b>'+(S.official&&prevBQ&&prevBQ.score!==nowBQ.score?' <span style="opacity:.85">(이전 '+prevBQ.score+')</span>':'')+'</div>':'')
-    :'<small>'+esc(S.nick)+'님의 '+(study?'말씀 학습('+esc(S.book||'전체')+')':M.label)+' 결과</small><div class="big">'+s.pct+'%</div><div><b>'+badge(s.pct)+'</b> · '+s.right+' / '+run.n+' 정답</div>';
-  if(!isAll&&NEXT[S.mode]){const nx=NEXT[S.mode],before=isOpen(nx);const h=hist();h[S.mode]=(Array.isArray(h[S.mode])?h[S.mode]:[]).concat(s.pct).slice(-20);LS.set('bq-hist',h);
-    const r=recent(S.mode);
-    if(GATE[nx]&&passed(S.mode)){const u=LS.get('bq-open',{})||{};u[nx]=true;LS.set('bq-open',u)}
-    if(GATE[nx]&&!before&&isOpen(nx))say('축하합니다! '+MODES[nx].label+' 단계가 열렸어요. ('+M.label+' '+r.n+'회 도전, 최근 3회 평균 '+r.avg+'%)','host ok');
-    else if(GATE[nx]&&!isOpen(nx))say(M.label+' '+r.n+'회째 도전이에요. 최근 '+Math.min(r.n,3)+'회 평균은 '+r.avg+'%입니다. 3회 이상 풀고 최근 3회 평균이 70% 이상이면 '+MODES[nx].label+' 단계가 열려요.');
-    else say(nx==='all'?'종합에서 나의 BQ도 알아볼 수 있어요.':MODES[nx].label+' 단계에 도전해 보세요.')}
-  const wrongs=S.resp.map((r,i)=>[r,i]).filter(([r])=>!r.ok),wrong=wrongs.length;
-  const box=say('<b>결과</b> · 전체 '+run.n+'문항 중 <b>정답 '+s.right+'</b> · <b>오답 '+wrong+'</b>'+(wrong?'<br><span class="note">틀린 문제를 아래에 정답과 함께 보여 드려요. 문제에 오류가 있으면 ⚑ 신고를 눌러 주세요.</span>':'<br>모두 맞히셨습니다! <span class="note">문제에 오류가 있었다면 아래에서 ⚑ 신고해 주세요.</span>'),wrong?'host':'host ok');
-  {const list=document.createElement('div');list.className='review';list.style.marginTop='8px';
-    list.innerHTML=S.resp.map((r,i)=>{const b=BYID[r.id];if(!b)return '';return '<div class="'+(r.ok?'right':'wrong')+'"'+(r.ok?' hidden':'')+'><b>'+(i+1)+'번</b> <span class="stars">'+'★'.repeat(b.lv)+'</span> '+esc(b.q)+'<br>'+(r.ok?'✓ 정답: <b>'+esc(b.opts[0])+'</b>':'✗ 내 답: '+esc(r.choice)+' → 정답: <b>'+esc(b.opts[0])+'</b>')+' <span class="ref">'+esc(b.ref)+'</span>'+flagBtn(b.id,r.choice)+'</div>'}).join('');
-    box.appendChild(list);
-    if(s.right){const t=document.createElement('button');t.type='button';t.className='flag';t.style.marginTop='8px';t.style.marginLeft='0';t.textContent='맞힌 문제도 보기 ('+s.right+')';
-      t.onclick=()=>{const show=t.dataset.on!=='1';t.dataset.on=show?'1':'';for(const d of list.querySelectorAll('div.right'))d.hidden=!show;t.textContent=(show?'맞힌 문제 숨기기':'맞힌 문제도 보기')+' ('+s.right+')'};box.appendChild(t)}}
-  const txt=isAll?'나의 BQ(성경지수)는 '+(nowBQ?nowBQ.score:s.score)+' · '+grade(nowBQ?nowBQ.score:s.score)+(nowBQ?' (공식 '+nowBQ.n+'회 평균)':'')+'. 이번 '+(S.official?'공식':'연습')+' 테스트 '+run.n+'문항 중 '+s.right+'문항 정답!':'BQ '+M.label+' 도전 '+s.pct+'% · '+badge(s.pct)+' ('+run.n+'문항 중 '+s.right+'문항 정답)';
-  if(study){
-    dock.innerHTML='<div class="row"><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">학습 결과는 순위표에 저장되지 않아요.</div>';
-    const t2=S.nick+'님 말씀 학습('+(S.book||'전체')+') '+s.right+'/'+run.n+' 정답';
-    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(t2);$('cp').textContent='복사했습니다'}catch(_){$('cp').textContent='직접 선택해 복사해 주세요'}};
-    $('again').onclick=startScreen;return;
-  }
-  dock.innerHTML='<div class="note" id="saveMsg">결과를 저장하는 중입니다…</div><button type="button" id="retry" hidden>다시 저장하기</button>'
-    +'<div class="row"><button type="button" id="seeBoard" hidden>'+(grp?'단체 순위 보기':'공동체 순위 보기')+'</button><button type="button" id="cp">결과 문구 복사</button><button type="button" class="primary" id="again">처음으로</button></div><div class="note">'+esc(txt)+'</div>';
-  const copy=(btn,val)=>async()=>{try{await navigator.clipboard.writeText(val);btn.textContent='복사했습니다'}catch(_){btn.textContent='직접 선택해 복사해 주세요'}};
-  $('cp').onclick=copy($('cp'),txt);
-  $('again').onclick=startScreen;
-  const reveal=()=>{if(!BOARD_ON)return;const band=$('boardBand');if(band.hidden){band.hidden=false;band.classList.add('show');render()}};
-  $('seeBoard').onclick=()=>{reveal();$('boardBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
-  const doSave=()=>{$('retry').hidden=true;$('saveMsg').textContent='결과를 저장하는 중입니다…';save({...run,nick:S.nick,dev:DEV}).then(ok=>{$('saveMsg').textContent=ok?(BOARD_ON?'결과가 공동체 순위표에 저장되었습니다.':'결과가 저장되었습니다.'):'인터넷 연결 문제로 저장하지 못했습니다. 다시 저장하기를 눌러 주세요.';$('retry').hidden=ok;loadBoard().then(()=>{$('seeBoard').hidden=!BOARD_ON;if(ok)$('saveMsg').textContent=BOARD_ON?'결과가 공동체 순위표에 저장되었습니다.':'결과가 저장되었습니다.';reveal()})})};
-  $('retry').onclick=doSave;doSave();
-}
-
-// ---- 유입 경로: ?from=yt 같은 표시, 없으면 카톡·페이스북·인스타 앱 브라우저나 이전 페이지로 짐작 ----
-const FROM=(()=>{let f='';try{const u=new URL(location.href);f=(u.searchParams.get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
-  if(u.searchParams.has('from')){u.searchParams.delete('from');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(_){}
-  if(!f){const ua=navigator.userAgent,r=document.referrer;
-    f=/KAKAOTALK/i.test(ua)?'kakao':/musical_ly|BytedanceWebview|TikTok|trill_/i.test(ua)?'tiktok':/Barcelona/i.test(ua)?'threads':/FBAN|FBAV|FB_IAB/i.test(ua)?'facebook':/Instagram/i.test(ua)?'instagram':/NAVER\(inapp|BAND/i.test(ua)?'naver':
-      /youtube\.com|youtu\.be/i.test(r)?'youtube':/threads\.(net|com)/i.test(r)?'threads':/facebook\.com/i.test(r)?'facebook':/instagram\.com/i.test(r)?'instagram':/kakao/i.test(r)?'kakao':/naver\.com/i.test(r)?'naver':/tiktok\.com/i.test(r)?'tiktok':/google\./i.test(r)?'google':''}
-  if(f){LS.set('bq-from',f);return f}
-  const prev=LS.get('bq-from','');return typeof prev==='string'&&prev?prev:'direct'})();
-// ---- 문제 오류 신고 ----
-const REP={open:false,pending:false};
-const reported=()=>{const a=LS.get('bq-reported',[]);return new Set(Array.isArray(a)?a:[])};
-const flagBtn=(id,choice)=>reported().has(id)?' <button type="button" class="flag" disabled>신고됨</button>':' <button type="button" class="flag" data-id="'+esc(id)+'" data-c="'+esc(choice||'')+'">⚑ 신고</button>';
-const REASONS=['정답이 틀렸어요','정답이 2개 이상이에요','성경 구절(장절)이 틀려요','오타나 문장이 어색해요','기타'];
-function openReport(btn){
-  const b=BYID[btn.dataset.id];if(!b)return;
-  let d=$('rep');if(!d){d=document.createElement('dialog');d.id='rep';document.body.appendChild(d)}
-  d.innerHTML='<form method="dialog"><h3>⚑ 문제 오류 신고</h3><div class="rq">'+esc(b.q)+'<br><span class="note">정답: '+esc(b.opts[0])+' · '+esc(b.ref)+'</span></div>'
-    +REASONS.map((r,i)=>'<label><input type="radio" name="why" value="'+esc(r)+'"'+(i?'':' checked')+'> '+esc(r)+'</label>').join('')
-    +'<input type="text" id="repMemo" maxlength="200" placeholder="자세한 내용 (선택) 예: 정답은 ○○ 같아요"><div class="note" id="repMsg"></div>'
-    +'<div class="row"><button type="button" id="repNo">취소</button><button type="submit" class="primary" id="repGo">보내기</button></div></form>';
-  // 신고하는 동안 문제 시간이 흐르지 않도록 멈춤
-  const paused=!!S.cur;if(paused)stopTimer();REP.open=true;
-  const close=()=>{d.close()};
-  d.onclose=()=>{REP.open=false;if(paused&&S.cur)runTimer();if(REP.pending){REP.pending=false;if(!S.done)next()}};
-  $('repNo').onclick=close;
-  d.querySelector('form').onsubmit=async e=>{e.preventDefault();
-    const why=(d.querySelector('input[name=why]:checked')||{}).value||'기타',memo=$('repMemo').value.trim();
-    $('repGo').disabled=true;$('repMsg').textContent='보내는 중입니다…';
-    const ok=await sendReport({action:'report',id:b.id,q:b.q,ans:b.opts[0],ref:b.ref,choice:btn.dataset.c||'',why,memo,nick:S.nick||cfg.nick||'',dev:DEV});
-    if(ok){const a=[...reported(),b.id].slice(-500);LS.set('bq-reported',a);for(const x of document.querySelectorAll('button.flag[data-id="'+b.id+'"]')){x.disabled=true;x.textContent='신고됨'}
-      $('repMsg').textContent='감사합니다. 확인 후 고칠게요.';setTimeout(close,1100)}
-    else{$('repGo').disabled=false;$('repMsg').textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}};
-  d.showModal();
-}
-document.addEventListener('click',e=>{const f=e.target.closest('button.flag[data-id]');if(f&&!f.disabled)openReport(f)});
-async function sendReport(o){
-  if(!API_URL)return false;
-  try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}),15000);const j=await res.json();return !!j.ok}catch(_){return false}
-}
-
-// ---- 저장소: 구글 Apps Script 웹 앱 ----
-// 아래 주소를 Apps Script 배포 후 받은 "웹 앱 URL"로 바꿔 주세요.
-// 결과 저장소: Cloudflare D1 (src/store.js). 예전 구글 Apps Script 주소는 apps-script/Code.gs 참고
-const API_URL='/api/store';
-let DEV='';try{DEV=localStorage.getItem('bq-dev')||'';if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',DEV)}}catch(_){DEV='d'+Math.random().toString(36).slice(2,12)}
-let MYKEY='',BOARD=null;
-(async()=>{try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(DEV));MYKEY=[...new Uint8Array(h)].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(_){}})();
-const timeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
-async function save(run){
-  if(!API_URL)return false;
-  try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(run)}),15000);const j=await res.json();return !!j.ok}catch(_){return false}
-}
-async function renameAll(nick){
-  if(!API_URL)return false;
-  try{const res=await timeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'rename',dev:DEV,nick})}),15000);const j=await res.json();if(j.ok){loadBoard();return true}return false}catch(_){return false}
-}
-// 공동체 순위표는 전체 응시가 BOARD_OPEN건 이상 쌓이면 자동으로 공개 (함께 풀기 링크의 단체 순위는 항상 공개)
-const BOARD_OPEN=1000;let BOARD_ON=false;
-async function loadBoard(){
-  if(!API_URL){$('boardNote').textContent='아직 저장소가 연결되지 않았습니다. index.html의 API_URL을 설정해 주세요.';return}
-  try{const res=await timeout(fetch(API_URL+'?action=board&t='+Date.now()),15000);const j=await res.json();if(!j.ok)throw 0;BOARD=j;BOARD_ON=!!GROUP||(+j.runs||0)>=BOARD_OPEN;$('boardNote').textContent='각 단계에서 참여자별 최고 기록입니다.';render()}
-  catch(_){$('boardNote').textContent='순위표를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'}
-}
-function render(){
-  const B=BOARD||{people:0,runs:0,avgAll:null,boards:{}};
-  $('stats').innerHTML='<div><b>'+esc(+B.people||0)+'</b><span class="note">참여자</span></div><div><b>'+esc(+B.runs||0)+'</b><span class="note">응시 횟수</span></div><div><b>'+(B.avgAll==null?'–':esc(Math.round(+B.avgAll)))+'</b><span class="note">종합 평균 BQ</span></div>';
-  const keys=GROUP?['grp']:['beg','mid','adv','all'].concat(Array.isArray(B.boards&&B.boards.grp)&&B.boards.grp.length?['grp']:[]);
-  $('boards').innerHTML=keys.map(k=>[k,MODES[k]]).map(([k,v])=>{const rows=Array.isArray(B.boards&&B.boards[k])?B.boards[k]:[];return '<div class="board"><h3>'+v.label+(k==='all'?' · BQ 상위 10':' · 정답률 상위 10')+'</h3>'+(rows.length?'<table><tbody>'+rows.map((r,i)=>'<tr'+(MYKEY&&r.k===MYKEY?' class="mine"':'')+'><td class="n">'+(i+1)+'</td><td>'+esc(r.nick)+(r.form==='fixed'?' <span class="note">고정</span>':'')+'</td><td class="n"><b>'+esc(Math.round(+r.score))+(k==='all'?'':'%')+'</b></td></tr>').join('')+'</tbody></table>':'<p class="note">아직 기록이 없습니다.</p>')+'</div>'}).join('');
-}
-let CSV='';
-async function renderAdmin(items){
-  const st={};for(const x of items){const id=String(x[0]);st[id]={n:+x[1]||0,c:+x[2]||0}}
-  const wrongIds=Object.keys(st).filter(id=>st[id].c<st[id].n),need=wrongIds.filter(id=>!BYID[id]);for(let i=0;i<need.length;i+=60){try{keep((await api('items',{ids:need.slice(i,i+60)})).items||[])}catch(_){}}
-  const rows=wrongIds.map(id=>BYID[id]).filter(Boolean).map(b=>{const s=st[b.id]||{n:0,c:0};const rate=s.n?s.c/s.n:null;let flag='';if(s.n>=5){if(rate>EXP[b.lv]+.25)flag='예상보다 쉬움';else if(rate<EXP[b.lv]-.25)flag='예상보다 어려움'}return{b,n:s.n,rate,flag}})
-    .sort((a,b)=>a.rate-b.rate||b.n-a.n);
-  const wrongN=rows.reduce((t,x)=>t+(x.n-Math.round(x.rate*x.n)),0);
-  $('wrongSum').innerHTML=rows.length?'· <b style="color:var(--wine)">'+rows.length.toLocaleString('ko-KR')+'</b>문항 · 오답 <b style="color:var(--wine)">'+wrongN.toLocaleString('ko-KR')+'</b>건':'· 없음';
-  $('wrongBtn').hidden=!rows.length;$('wrongBtn').onclick=()=>{const b=$('wrongBox');b.hidden=!b.hidden;$('wrongBtn').textContent=b.hidden?'상세보기':'접기'};
-  if(!rows.length){$('itemTable').innerHTML='<tbody><tr><td class="note">아직 틀린 사람이 있는 문항이 없습니다.</td></tr></tbody>';CSV='';return}
-  $('itemTable').innerHTML='<caption class="note" style="caption-side:bottom;text-align:left;padding-top:8px">틀린 사람이 있는 문항 '+rows.length+'개를 정답률이 낮은 순서로 보여 줍니다. (응답이 있는 문항 '+Object.keys(st).length+'개 중)</caption><thead><tr><th>문항</th><th class="n">난이도</th><th class="n">응답</th><th class="n">오답</th><th class="n">정답률</th><th>판정</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.b.q)+'</td><td class="n">'+'★'.repeat(x.b.lv)+'</td><td class="n">'+x.n+'</td><td class="n">'+(x.n-Math.round(x.rate*x.n))+'</td><td class="n">'+(x.rate==null?'–':Math.round(x.rate*100)+'%')+'</td><td class="flag">'+esc(x.flag)+'</td></tr>').join('')+'</tbody>';
-  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  CSV='id,난이도,영역,문항,응답수,정답률,판정\n'+rows.map(x=>[x.b.id,x.b.lv,x.b.dom,q(x.b.q),x.n,x.rate==null?'':Math.round(x.rate*100),x.flag].join(',')).join('\n');
-}
-
-const SRCN={app:'홈 화면 앱',poster:'포스터 QR',yt:'유튜브',youtube:'유튜브',tt:'틱톡',tiktok:'틱톡',facebook:'페이스북',instagram:'인스타그램',threads:'스레드',naver:'네이버',google:'구글',kakao:'카카오톡',fb:'페이스북',insta:'인스타그램',band:'밴드',daily:'오늘의 퀴즈 공유',share:'결과 공유',direct:'직접 방문'};
-const MORD=['all','daily','beg','mid','adv','memo','study','grp'];const MODEN={beg:'초급',mid:'중급',adv:'고급',all:'종합',grp:'단체',daily:'오늘의 성경퀴즈'};
-const pc=v=>v==null?'–':Math.round(v)+'%',nf=v=>(+v||0).toLocaleString('ko-KR');
-const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="note" colspan="'+h.length+'">아직 기록이 없습니다.</td></tr>')+'</tbody></table></div>',tr=c=>'<tr>'+c.map((x,i)=>'<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>').join('')+'</tr>';
-  $('astats').innerHTML='<div class="tiles">'+[[nf(t.people),'전체 참여자(기기)'],[nf(t.runs),'전체 응시'],[nf(t.returning),'다시 온 사람(2일 이상)'],[nf(d.people),'오늘 참여자'],[nf(d.new),'오늘 신규'],[pc(t.acc),'전체 정답률']].map(x=>'<div class="tile"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'
-  +'<h3>날짜별 (최근 30일)</h3>'+tb(['날짜','참여자','신규','재방문','응시','정답률'],(j.daily||[]).map(x=>tr([x.d.slice(5).replace('-','/'),nf(x.people),nf(x.new),nf(x.people-x.new),nf(x.runs),pc(x.acc)])))
-  +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 수 · 참여자: 그 경로로 한 번이라도 푼 사람 수</p>'+tb(['경로','처음 유입','참여자','응시','정답률'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.first),nf(x.people),nf(x.runs),pc(x.acc)])))
-  +'<h3>단계별</h3><p class="note" style="margin:0 0 6px">종합은 하루 1회 공식 BQ, 나머지는 한 번 풀 때마다의 정답률로 평균·최고·최저를 보여 줍니다.</p>'+tb(['단계','참여자','응시','평균','최고','최저'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%';return tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc),bq?f(x.bqmax):f(x.accmax),bq?f(x.bqmin):f(x.accmin)])}))};
-if(location.hash==='#admin'){$('admin').hidden=false;
-  $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
-    try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':j.error==='nokey'?'서버에 관리자 키(ADMIN_KEY)가 아직 설정되지 않았습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}
-      try{const sr=await timeout(fetch(API_URL+'?action=stats&key='+encodeURIComponent($('akey').value)),20000);const sj=await sr.json();if(sj.ok)renderStats(sj)}catch(_){}
-      await renderAdmin(Array.isArray(j.items)?j.items:[]);$('impMsg').textContent='응시 '+esc(+j.runs||0)+'건을 집계했습니다.'}
-    catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
-  const xdl=w=>{const k=$('akey').value;if(!k){$('impMsg').textContent='관리자 키를 먼저 넣어 주세요.';return}location.href=API_URL+'?action=export&what='+w+'&key='+encodeURIComponent(k)};
-  $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
-  const thCall=async a=>{const k=$('akey').value,o=$('thOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}o.textContent='확인하는 중…';
-    try{const r=await timeout(fetch('/api/threads?action='+a+'&key='+encodeURIComponent(k)),40000),j=await r.json();
-      if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
-      if(a==='status')o.textContent=(j.hasToken?'✅ 스레드 토큰이 연결되어 있습니다.':'❌ THREADS_TOKEN이 아직 없습니다.')+'\n마지막으로 올린 날: '+(j.lastDate||'없음')+(j.lastError?'\n최근 오류: '+j.lastError:'');
-      else if(a==='preview')o.textContent=j.text+'\n\n[첫 댓글]\n'+j.reply;
-      else o.textContent=j.ok?(j.skipped?'오늘 글은 이미 올렸습니다 ('+j.date+').':'✅ 올렸습니다! 스레드 @biblehubro에서 확인해 보세요.'+(j.reply?'':'\n(링크 댓글은 실패했습니다. 상태 확인에서 오류를 보세요.)')):'❌ 올리지 못했습니다: '+j.error;
-    }catch(e){o.textContent='연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}};
-  $('vrqSt').onclick=async()=>{const k=$('akey').value,o=$('vrqOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}
-    try{const j=await (await fetch('/api/verse/reqs?key='+encodeURIComponent(k),{cache:'no-store'})).json();
-      if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
-      if(!j.items.length){o.textContent='아직 추천이 없습니다.';return}
-      o.innerHTML='<p style="margin:0 0 6px">모두 '+j.total+'건 · '+j.people+'명</p><div class="scroll"><table><thead><tr><th>말씀</th><th>추천</th><th>암송 목록</th><th>한마디</th></tr></thead><tbody>'+j.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.n+'명</td><td>'+(x.inList?'있음':'<b>추가 후보</b>')+'</td><td>'+esc(x.notes||'')+'</td></tr>').join('')+'</tbody></table></div>'}
-    catch(_){o.textContent='연결하지 못했습니다.'}};
-  let ttsRun=false;
-  const ttsInfo=async()=>{const k=$('akey').value,o=$('ttsOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return null}
-    const j=await (await fetch('/api/tts/status?key='+encodeURIComponent(k),{cache:'no-store'})).json();
-    if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return null}
-    if(!j.voices.length){o.textContent='❌ 음성 서비스 키가 아직 없습니다. (ELEVENLABS_API_KEY와 ELEVENLABS_VOICES, 또는 GOOGLE_TTS_KEY)';return null}
-    o.textContent=j.voices.map(v=>'🔊 '+v.label+' · '+v.done+' / '+j.total+'구절'+(v.done>=j.total?' ✅':'')).join('\n');return j};
-  $('ttsSt').onclick=()=>ttsInfo().catch(()=>{$('ttsOut').textContent='연결하지 못했습니다.'});
-  $('ttsGo').onclick=async()=>{
-    if(ttsRun){ttsRun=false;return}
-    const j=await ttsInfo().catch(()=>null);if(!j)return;
-    if(!confirm('목소리 '+j.voices.length+'개로 아직 안 만든 구절을 모두 만듭니다. 일레븐랩스는 구절당 약 60크레딧이 듭니다. 진행할까요?'))return;
-    ttsRun=true;$('ttsGo').textContent='멈추기';const o=$('ttsOut');let made=0,fail=0;
-    for(const v of j.voices){for(let i=0;i<j.refs.length&&ttsRun;i++){
-      try{const r=await fetch('/api/tts?r='+encodeURIComponent(j.refs[i])+'&v='+v.id);if(r.ok){made++;await r.arrayBuffer()}else fail++}catch(_){fail++}
-      o.textContent='⏳ '+v.label+' · '+(i+1)+' / '+j.refs.length+'구절 확인 중…  (실패 '+fail+')';
-      if(fail>=5){ttsRun=false;o.textContent+='\n❌ 실패가 계속되어 멈췄습니다. 키나 크레딧을 확인해 주세요.'}}}
-    const done=ttsRun;ttsRun=false;$('ttsGo').textContent='미리 만들기';
-    const s=await ttsInfo().catch(()=>null);if(s)o.textContent=(done?'✅ 끝났습니다.\n':'⏸ 멈췄습니다.\n')+o.textContent};
-  $('thSt').onclick=()=>thCall('status');$('thPv').onclick=()=>thCall('preview');
-  let thArm=0;$('thGo').onclick=()=>{if(Date.now()-thArm>5000){thArm=Date.now();$('thOut').hidden=false;$('thOut').textContent='스레드에 오늘 문제를 실제로 올립니다. 5초 안에 「지금 올리기」를 한 번 더 누르세요.';return}thArm=0;thCall('post')};
-  try{const k=localStorage.getItem('bq-akey');if(k){$('akey').value=k;setTimeout(()=>$('aload').click(),0)}}catch(_){}
-  $('csv').onclick=async()=>{try{await navigator.clipboard.writeText(CSV);$('csv').textContent='복사했습니다'}catch(_){$('csv').textContent='복사할 수 없습니다'}}}
-render();
-dock.innerHTML='<div class="note">문제를 불러오는 중입니다…</div>';
-api('meta').then(j=>{META=j;if(!META.total)throw new Error('empty');startScreen()})
-  .catch(()=>{dock.innerHTML='<div class="note">문제를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>'});
-}
+  document.querySelectorAll('.soon').forEach(s=>s.setAttribute('aria-disabled','true'));
+})();
 </script>
 </body>
 </html>

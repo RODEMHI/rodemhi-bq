@@ -382,6 +382,8 @@ export default {
     if (url.pathname.startsWith('/api/live/')) return live(req, url, env, { info: liveInfo, pick: livePick });
     if (url.pathname.startsWith('/api/')) return api(req, url, env);
     // 오늘의 암송 말씀: verse.html에 그 구절의 카톡 미리보기(og)를 넣어 줍니다.
+    // 시험용 주소였던 /new 는 새 첫 화면으로
+    if (url.pathname === '/new' || url.pathname === '/new/') return Response.redirect(url.origin + '/' + url.search, 301);
     if (url.pathname === '/verse' || url.pathname === '/verse/') {
       const page = await env.ASSETS.fetch(new Request(url.origin + '/verse', req));
       let html = await page.text();
@@ -396,7 +398,7 @@ export default {
     }
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
     if (url.pathname === '/today' || url.pathname === '/today/') {
-      const page = await env.ASSETS.fetch(new Request(url.origin + '/', req));
+      const page = await env.ASSETS.fetch(new Request(url.origin + '/quiz', req));
       let html = await page.text();
       const d = (url.searchParams.get('d') || '').replace(/[^0-9]/g, '');
       const label = /^\d{4}$/.test(d) ? ' · ' + (+d.slice(0, 2)) + '월 ' + (+d.slice(2)) + '일' : '';
