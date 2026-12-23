@@ -5,6 +5,7 @@ import RAW from '../data/questions.json';
 import DEXP from '../data/daily_exp.json';
 import DEXTRA from '../data/daily_extra.json';
 import SEASONS from '../data/seasons.json';
+import VERSE_TEXT from '../data/verses_text.json';
 import { store } from './store.js';
 import { LiveRoom, live } from './live.js';
 import { postDaily, threadsAdmin } from './threads.js';
@@ -195,7 +196,8 @@ const VERSES = (() => {
     const m = /「(.+)」/.exec(b.q); if (!m) continue;
     const ref = String(b.ref).replace(/\s*\(개역한글\)\s*$/, '').trim();
     if (seen.has(ref)) continue; seen.add(ref);
-    out.push({ ref, name: String(b.opts[0]), text: m[1] });
+    const alt = (VERSE_TEXT.texts || {})[ref]; // 개역개정 본문이 들어 있으면 그것으로(data/verses_text.json)
+    out.push({ ref, name: String(b.opts[0]), text: alt || m[1], ver: alt ? (VERSE_TEXT.version || '개역개정') : '개역한글' });
   }
   return out.sort((x, y) => hash(x.ref + 'verse') - hash(y.ref + 'verse'));
 })();

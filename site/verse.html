@@ -90,7 +90,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
     <div class="card">
       <p class="ref" id="ref"></p>
       <p class="text" id="text"></p>
-      <p class="ver">개역한글</p>
+      <p class="ver" id="ver">개역한글</p>
     </div>
     <div class="stages" role="group" aria-label="외우기 단계">
       <button type="button" class="chip" data-st="0" aria-pressed="true">① 전체 보기</button>
@@ -274,7 +274,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toa
     $('h1').innerHTML=V.shared?'📜 함께 외워요':'📜 오늘의 암송 말씀'+(V.theme?'<span class="badge">'+V.theme.emoji+' '+esc(V.theme.name.replace(' 특집',''))+'</span>':'');
     $('sub').textContent=V.shared?'친구가 함께 외우자고 보낸 말씀이에요':kDate(V.date)+' · 매일 한 구절, 듣고 따라 하며 외워요';
     $('shared').hidden=!V.shared;
-    $('ref').textContent=V.name;render();stat();
+    $('ref').textContent=V.name;$('ver').textContent=V.ver||'개역한글';render();stat();
     try{const ti=await (await fetch('/api/tts/info',{cache:'no-store'})).json();if(ti.enabled&&ti.voices&&ti.voices.length){CLOUD=true;CV=ti.voices;cloudVoices(ti.voices);$('vHelpBtn').hidden=true}}catch(_){}
     if(!TTS&&!CLOUD){ttsHelp();$('noTts').hidden=false}
     $('load').hidden=true;$('app').hidden=false;
