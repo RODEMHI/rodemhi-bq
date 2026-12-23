@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 암송 말씀 · 바이블허브</title>
+<meta name="description" content="매일 한 구절, 듣고 따라 하며 외우는 오늘의 암송 말씀. 반복 듣기와 단계별 외우기로 말씀을 마음에 새겨요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="바이블허브 성경퀴즈">
+<meta property="og:url" content="https://bq.biblehub.co.kr/verse">
+<meta property="og:title" content="📜 오늘의 암송 말씀">
+<meta property="og:description" content="매일 한 구절, 듣고 따라 하며 외워요.">
+<meta property="og:image" content="https://bq.biblehub.co.kr/og-verse.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#6b1d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf7f2,#141012);--ink:light-dark(#1d1416,#f1e9e6);--mute:light-dark(#6d6064,#b3a5a8);
+--wine:light-dark(#6b1d2a,#c9707e);--wineSoft:light-dark(#f6ecee,#2a1a1e);--gold:light-dark(#b8862b,#d9a948);
+--line:light-dark(#e8dfe1,#33282b);--card:light-dark(#fff,#1c1619);--hide:light-dark(#efe7d6,#3a3024)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:680px;margin:0 auto}
+.top a{color:var(--mute);text-decoration:none;font-size:14px}
+.top .brand{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}
+.top .brand img{height:22px}
+@media (prefers-color-scheme:dark){.top .brand img{filter:invert(1)}}
+main{max-width:680px;margin:0 auto;padding:4px 16px 40px}
+h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.badge{display:inline-block;background:#fdf3dc;color:#7a5a1a;border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-size:13px;margin-left:4px;vertical-align:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px 18px;box-shadow:0 8px 24px rgba(60,20,30,.06)}
+.ref{font:700 18px "Noto Sans KR";color:var(--wine);margin:0 0 10px}
+.text{font:400 clamp(21px,5.4vw,26px)/1.75 "Gowun Batang",serif;word-break:keep-all;margin:0}
+.text .w{display:inline;border-radius:6px;transition:background .2s}
+.text .w.h{background:var(--hide);color:transparent;cursor:pointer;user-select:none}
+.text .w .r{border-radius:6px}
+.text .w.f .r{background:var(--hide);color:transparent;cursor:pointer;user-select:none}
+.text .w.say{background:#fbe9b7;color:var(--ink)}
+@media (prefers-color-scheme:dark){.text .w.say{background:#5b4a1f}}
+.ver{color:var(--mute);font-size:12px;text-align:right;margin:10px 0 0}
+.stages{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 14px "Noto Sans KR";cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
+.box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.box h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row .lb{color:var(--mute);font-size:13px;width:44px}
+.play{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--wine);color:#fff;font:700 18px "Noto Sans KR";cursor:pointer;margin-top:12px}
+.play.on{background:#3a2a2e}
+.done{width:100%;min-height:52px;border:1.5px solid var(--gold);border-radius:14px;background:#fdf3dc;color:#6b4a12;font:700 17px "Noto Sans KR";cursor:pointer}
+.done.ok{background:var(--gold);color:#fff}
+.stat{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btns button,.btns a{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans KR";cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btns .kakao{background:#fee500;border-color:#fee500;color:#191919}
+.btns .wide{grid-column:1/-1}
+.warn{background:#fff6e5;border:1px solid #f0d49a;color:#6b4a12;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.warn button{margin-top:6px;border:0;background:#6b4a12;color:#fff;border-radius:8px;padding:6px 12px;font:700 14px "Noto Sans KR"}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;max-width:90vw}
+.shared{background:var(--wineSoft);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.shared a{color:var(--wine);font-weight:700}
+.load{color:var(--mute);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="/"><img src="/img/bh-mark.svg" alt="">바이블허브</a><a href="/">성경퀴즈 홈 ›</a></div>
+<main>
+  <p class="load" id="load">말씀을 불러오는 중…</p>
+  <div id="app" hidden>
+    <div class="shared" id="shared" hidden>친구가 보낸 말씀이에요. <a href="/verse">오늘의 암송 말씀 보기 ›</a></div>
+    <h1 id="h1">📜 오늘의 암송 말씀</h1>
+    <p class="sub" id="sub"></p>
+    <div class="card">
+      <p class="ref" id="ref"></p>
+      <p class="text" id="text"></p>
+      <p class="ver">개역한글</p>
+    </div>
+    <div class="stages" role="group" aria-label="외우기 단계">
+      <button type="button" class="chip" data-st="0" aria-pressed="true">① 전체 보기</button>
+      <button type="button" class="chip" data-st="1" aria-pressed="false">② 일부 가리기</button>
+      <button type="button" class="chip" data-st="2" aria-pressed="false">③ 첫 글자만</button>
+    </div>
+    <p class="hint" id="stHint">소리 내어 읽으며 외워 보세요. 가려진 말은 누르면 보여요.</p>
+
+    <section class="box" aria-labelledby="lsT">
+      <h2 id="lsT">🔊 반복해서 듣기</h2>
+      <div class="row"><span class="lb">횟수</span><span id="rep"></span></div>
+      <div class="row"><span class="lb">속도</span><span id="spd"></span></div>
+      <button type="button" class="play" id="play">🔊 듣기 시작</button>
+      <div class="warn" id="noTts" hidden></div>
+    </section>
+
+    <section class="box">
+      <button type="button" class="done" id="done">✋ 외웠어요</button>
+      <p class="stat" id="stat"></p>
+    </section>
+
+    <div class="btns">
+      <button type="button" class="kakao" id="kakao">카톡으로 보내기</button>
+      <button type="button" id="copy">링크 복사</button>
+      <a class="wide" href="/#memo">📝 외운 말씀 퀴즈로 확인하기</a>
+    </div>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),3200)};
+const qs=new URLSearchParams(location.search);
+const KEY='bq-verse';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(_){return {}}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(_){}};
+const kDate=d=>{const [y,m,dd]=d.split('-').map(Number);return m+'월 '+dd+'일'};
+const prevDay=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)};
+let V=null,stage=0,reps=3,rate=0.9;
+
+// ---- 말씀 표시와 단계별 가리기 ----
+const words=()=>V.text.split(/\s+/).filter(Boolean);
+const h=s=>{let x=5381;for(const c of s)x=((x*33)^c.codePointAt(0))>>>0;return x};
+function render(){
+  const ws=words();
+  $('text').innerHTML=ws.map((w,i)=>{
+    if(stage===2){const a=[...w];return '<span class="w f" data-i="'+i+'">'+esc(a[0])+'<span class="r">'+esc(a.slice(1).join(''))+'</span></span>'}
+    const cls=stage===1&&i>0&&h(V.ref+i)%5<2?'w h':'w';
+    return '<span class="'+cls+'" data-i="'+i+'">'+esc(w)+'</span>';
+  }).join(' ');
+  $('stHint').textContent=['소리 내어 읽으며 외워 보세요.','가려진 말을 떠올리며 읽어 보세요. 누르면 보여요.','첫 글자만 보고 끝까지 말해 보세요. 누르면 보여요.'][stage];
+}
+$('text').onclick=e=>{const w=e.target.closest('.w.h,.w.f');if(w)w.classList.remove('h','f')};
+document.querySelector('.stages').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;stage=+b.dataset.st;for(const x of document.querySelectorAll('[data-st]'))x.setAttribute('aria-pressed',x===b);render()};
+
+// ---- 반복 듣기(휴대폰·PC에 있는 한국어 음성) ----
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const chips=(box,list,cur,set)=>{$(box).innerHTML=list.map(([v,l])=>'<button type="button" class="chip" data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+l+'</button>').join(' ');$(box).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;set(+b.dataset.v);for(const x of $(box).querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',x===b)}};
+chips('rep',[[1,'1번'],[3,'3번'],[5,'5번'],[10,'10번']],reps,v=>reps=v);
+chips('spd',[[0.7,'천천히'],[0.9,'보통'],[1.1,'빠르게']],rate,v=>rate=v);
+let playing=false,count=0;
+const voice=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));return vs.find(v=>/google|yuna|heami|sunhi|female/i.test(v.name))||vs[0]||null};
+function stop(){playing=false;try{speechSynthesis.cancel()}catch(_){}$('play').textContent='🔊 듣기 시작';$('play').classList.remove('on');for(const w of document.querySelectorAll('.w.say'))w.classList.remove('say')}
+function speakOnce(){
+  if(!playing)return;
+  if(count>=reps){stop();toast('🙏 '+reps+'번 들었어요. 이제 소리 내어 따라 해 보세요!');return}
+  count++;$('play').textContent='⏹ 멈추기 · '+count+'/'+reps;
+  const u=new SpeechSynthesisUtterance(V.name+'. '+V.text);
+  u.lang='ko-KR';u.rate=rate;const vc=voice();if(vc)u.voice=vc;
+  const ws=[...document.querySelectorAll('#text .w')],off=V.name.length+2;
+  let starts=[],p=0;for(const w of words()){const k=V.text.indexOf(w,p);starts.push(k);p=k+w.length}
+  u.onboundary=e=>{const c=e.charIndex-off;if(c<0)return;let i=0;while(i+1<starts.length&&starts[i+1]<=c)i++;ws.forEach((w,j)=>w.classList.toggle('say',j===i))};
+  u.onend=()=>{for(const w of ws)w.classList.remove('say');if(playing)setTimeout(speakOnce,900)};
+  u.onerror=e=>{if(!playing)return;stop();if(e&&e.error!=='interrupted'&&e.error!=='canceled')toast('이 기기에서는 음성을 재생할 수 없어요. 크롬이나 사파리에서 열어 보세요.')};
+  speechSynthesis.speak(u);
+}
+$('play').onclick=()=>{
+  if(!TTS){$('noTts').hidden=false;return}
+  if(playing){stop();return}
+  playing=true;count=0;$('play').classList.add('on');
+  try{speechSynthesis.cancel()}catch(_){}
+  setTimeout(speakOnce,150);
+};
+if(TTS)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}
+const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Barcelona/i.test(navigator.userAgent);
+function ttsHelp(){
+  const k=/KAKAOTALK/i.test(navigator.userAgent);
+  $('noTts').innerHTML='이 화면에서는 소리 듣기가 지원되지 않아요.'+(k?' 휴대폰 기본 브라우저로 열면 들을 수 있어요.<br><button type="button" id="ext">기본 브라우저로 열기</button>':' 크롬이나 사파리에서 열어 주세요.');
+  if(k)$('ext').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+}
+
+// ---- 외웠어요 · 연속 일수 ----
+function stat(){
+  const s=load(),n=Object.keys(s.done||{}).length,mine=(s.done||{})[V.ref];
+  $('done').textContent=mine?'✅ 외웠어요! ('+kDate(mine)+')':'✋ 외웠어요';$('done').classList.toggle('ok',!!mine);
+  const st=(s.last===V.date||s.last===prevDay(V.date))?(s.streak||0):0;
+  $('stat').textContent=(st?'🔥 '+st+'일 연속 · ':'')+'외운 말씀 '+n+'구절'+(n?'':' · 오늘 첫 구절을 외워 보세요');
+}
+$('done').onclick=()=>{
+  const s=load();s.done=s.done||{};
+  if(s.done[V.ref]){toast('이미 외운 말씀이에요. 내일 말씀도 기다릴게요!');return}
+  s.done[V.ref]=V.date;
+  if(!V.shared){if(s.last===prevDay(V.date))s.streak=(s.streak||0)+1;else if(s.last!==V.date)s.streak=1;s.last=V.date}
+  save(s);stat();toast('🎉 잘하셨어요! 말씀이 마음에 새겨졌어요.');
+};
+
+// ---- 공유 ----
+const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';
+let kakaoReady=null;
+const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
+const link=()=>'https://bq.biblehub.co.kr/verse?r='+encodeURIComponent(V.ref)+'&from=kakao';
+const plain=()=>'📜 오늘의 암송 말씀 · '+V.name+'\n「'+V.text+'」\n\n함께 듣고 외워요 👉 '+link();
+$('kakao').onclick=async()=>{
+  try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
+    K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀 · '+V.name,description:V.text.length>60?V.text.slice(0,58)+'…':V.text,imageUrl:'https://bq.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link(),webUrl:link()}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:link(),webUrl:link()}}]});
+  }catch(_){try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀',text:plain()});return}await navigator.clipboard.writeText(plain());toast('카카오톡을 열 수 없어 말씀과 링크를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',plain())}}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};
+
+// ---- 불러오기 ----
+(async()=>{
+  try{
+    const r=qs.get('r'),res=await fetch('/api/verse'+(r?'?r='+encodeURIComponent(r):''),{cache:'no-store'});V=await res.json();if(!V.ok)throw 0;
+    $('h1').innerHTML=V.shared?'📜 함께 외워요':'📜 오늘의 암송 말씀'+(V.theme?'<span class="badge">'+V.theme.emoji+' '+esc(V.theme.name.replace(' 특집',''))+'</span>':'');
+    $('sub').textContent=V.shared?'친구가 함께 외우자고 보낸 말씀이에요':kDate(V.date)+' · 매일 한 구절, 듣고 따라 하며 외워요';
+    $('shared').hidden=!V.shared;
+    $('ref').textContent=V.name;render();stat();
+    if(!TTS){ttsHelp();$('noTts').hidden=false}
+    $('load').hidden=true;$('app').hidden=false;
+  }catch(_){$('load').textContent='말씀을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
+})();
+addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(_){}});
+}
+</script>
+</body>
+</html>

@@ -45,6 +45,7 @@ header{position:relative;overflow:hidden;isolation:isolate}
 header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/bh-mark.svg) center/auto 100% no-repeat;opacity:.42;z-index:-1;pointer-events:none}
 @media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
 .notice{background:var(--wineSoft);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;line-height:1.6;margin:10px 0}.notice .warnTxt{color:var(--bad);font-weight:700}
+.vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--wineSoft);color:var(--ink);text-decoration:none;font-size:14px}.vcard b{color:var(--wine)}.vcard .vgo{flex:none;color:var(--wine);font-weight:700;font-size:13px}
 .daily{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#fff7e6,#fbeedd);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 14px}
 .daily b{color:var(--wine);font-size:17px}.daily small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.daily small b{font-size:13px}.daily .ddone{color:#4f7a2a;font-weight:700}.daily button{flex:none;min-width:110px;text-align:center}.daily .dbtns{display:flex;flex-direction:column;gap:6px}.daily>div:first-child{min-width:0;flex:1}.daily .dbtns button{white-space:nowrap;min-width:0;width:108px;padding-left:6px;padding-right:6px;font-size:14px}.daily .dbtns .dshare{font-size:12.5px}.daily .dshare{font-size:13px;min-height:34px;padding:4px 10px}
 .dailyrev .exp{margin-top:6px;background:#fff8e8;border-radius:8px;padding:8px 10px;line-height:1.55}.dailyrev .refl{margin-top:6px;font-size:14px}.dailyrev a{color:var(--wine);font-weight:700}
@@ -334,7 +335,7 @@ const menuRows=()=>{const ic={beg:'🌱',mid:'🌿',adv:'🌳',memo:'📜',study
   let h=row('all','bq','🎯','나의 BQ 테스트','30문항 · '+(done?'오늘은 연습으로 기록':'오늘 공식 응시 가능'),'<span class="pill">BQ '+(q==null?'?':q)+'</span>');
   for(const k of ['beg','mid','adv','memo','study']){const m=MODES[k],open=isOpen(k);let sub;
     if(!open)sub=MODES[GATE[k]].label+' 3회 · 평균 70% 이상이면 열려요';
-    else if(k==='memo')sub='암송 구절 220 · '+m.n+'문항';
+    else if(k==='memo')sub='오늘의 암송 말씀 · 반복 듣기 · 단계별 외우기';
     else if(k==='study')sub='성경 책을 골라 공부해요';
     else{const r=recent(k);sub=m.hint+' · '+m.n+'문항'+(r.n?' · '+r.n+'회 · 평균 '+r.avg+'%':'')}
     h+=row(k,open?'':'locked',open?ic[k]:'🔒',k==='study'?'말씀 학습':m.label,sub,open?go:'')}
@@ -342,6 +343,7 @@ const menuRows=()=>{const ic={beg:'🌱',mid:'🌿',adv:'🌳',memo:'📜',study
     +'<button type="button" class="mrow" data-live="1"><span class="ic" aria-hidden="true">⛪</span><span class="tx"><b>성경퀴즈대회</b><small>교회 실시간 대회 · 방 만들기·참가</small></span>'+go+'</button>'
     +'<button type="button" class="mrow soon" data-soon="골든벨"><span class="ic" aria-hidden="true">🔔</span><span class="tx"><b>성경퀴즈 골든벨</b><small>틀리면 탈락! 끝까지 남는 한 사람에게 골든벨이 울려요</small></span><span class="pill soonp">준비중</span></button>'};
 function modeScreen(){
+  if(/^#memo$/.test(location.hash)&&!modeScreen.memo&&isOpen('memo')){modeScreen.memo=true;cfg.mode='memo';begin();return}
   if(TODAY&&!modeScreen.today){modeScreen.today=true;if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin();return}
   const nickbar='<div class="nickbar"><span>닉네임 <b>'+esc(cfg.nick)+'</b>'+bqTag()+'</span><button type="button" id="back">닉네임 바꾸기</button></div>';
   if(GROUP){
@@ -357,11 +359,11 @@ function modeScreen(){
   const books=(Array.isArray(META.books)?META.books:[]).filter(x=>x[1]>=10).sort((x,y)=>CANON.indexOf(x[0])-CANON.indexOf(y[0]));
   if(!cfg.book||!books.some(x=>x[0]===cfg.book))cfg.book='';
   const dd=dailyDoneToday(),st=dailyStreak(),dr=dailyRec();
-  dock.innerHTML=nickbar+'<div class="daily"><div><b id="dTitle">'+(DTHEME?DTHEME.emoji+' '+DTHEME.name+' · 오늘의 성경퀴즈':'📖 오늘의 성경퀴즈')+'</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare kakao">카톡으로 보내기</button></div></div>'+'<div class="lbl">무엇을 할까요? <span class="lblh">누르면 바로 시작해요</span></div><div class="mlist" id="modeSel">'+menuRows()+'</div>'+(STANDALONE?'':'<button type="button" class="addhome" id="addHome">📲 휴대폰 홈 화면에 앱처럼 추가하기</button>')
+  dock.innerHTML=nickbar+'<div class="daily"><div><b id="dTitle">'+(DTHEME?DTHEME.emoji+' '+DTHEME.name+' · 오늘의 성경퀴즈':'📖 오늘의 성경퀴즈')+'</b><small>'+kDate(today())+' · 모두 같은 3문제 · 하루 한 번'+(st?' · <b>'+st+'일 연속</b>':'')+'</small>'+(dd?'<small class="ddone">오늘 도전 완료 · '+dr.right+'/3 정답</small>':'')+'</div><div class="dbtns"><button type="button" id="dailyGo" class="'+(dd?'':'primary')+'">'+(dd?'해설 보기':'도전하기')+'</button><button type="button" id="dailyShare" class="dshare kakao">카톡으로 보내기</button></div></div>'+'<a class="vcard" href="/verse" id="vcard"><span>📜 <b>오늘의 암송 말씀</b> <span id="vref"></span></span><span class="vgo">🔊 듣고 외우기 ›</span></a>'+'<div class="lbl">무엇을 할까요? <span class="lblh">누르면 바로 시작해요</span></div><div class="mlist" id="modeSel">'+menuRows()+'</div>'+(STANDALONE?'':'<button type="button" class="addhome" id="addHome">📲 휴대폰 홈 화면에 앱처럼 추가하기</button>')
    +'<div id="bookOpt" hidden><div class="lbl">📚 성경 책을 고르면 바로 시작해요</div><div class="books pick" id="bookSel" style="margin-top:8px"><button type="button" data-b="" aria-pressed="'+(!cfg.book)+'">전체 섞어서</button>'+books.map(([bk,n])=>'<button type="button" data-b="'+esc(bk)+'" aria-pressed="'+(bk===cfg.book)+'">'+esc(bk)+' <small>'+n+'</small></button>').join('')+'</div><p class="note">학습 모드는 한 문제를 풀 때마다 바로 정답과 성경 구절을 알려 드려요. 점수는 나만 보고, 순위표와 단계 잠금에는 들어가지 않아요.</p></div>'
    +'<label class="chk" id="pubRow" hidden><input type="checkbox" id="pub" '+(cfg.pub?'checked':'')+'> 순위표에 닉네임 공개</label>';
   const press=(box,attr,val)=>{for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset[attr]===String(val))};
-  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.live){location.href='/live';return}if(b.dataset.soon){alertNote(b.dataset.soon==='묵상'?'🕊️ 말씀묵상은 준비 중이에요. 매일 말씀과 함께하는 시간을 곧 열어 드릴게요!':'🔔 성경퀴즈 골든벨은 준비 중이에요. 교회 행사에서 함께할 수 있도록 곧 열어 드릴게요!');return}const k=b.dataset.k;
+  $('modeSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.live){location.href='/live';return}if(b.dataset.k==='memo'&&isOpen('memo')){location.href='/verse';return}if(b.dataset.soon){alertNote(b.dataset.soon==='묵상'?'🕊️ 말씀묵상은 준비 중이에요. 매일 말씀과 함께하는 시간을 곧 열어 드릴게요!':'🔔 성경퀴즈 골든벨은 준비 중이에요. 교회 행사에서 함께할 수 있도록 곧 열어 드릴게요!');return}const k=b.dataset.k;
     if(!isOpen(k)){alertNote('🔒 '+MODES[k].label+'은(는) '+MODES[GATE[k]].label+'을 3번 이상 풀고 최근 3번 평균이 70% 이상이면 열려요.');return}
     if(k==='study'){const o=$('bookOpt');o.hidden=!o.hidden;if(!o.hidden)o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
     cfg.mode=k;begin()};
@@ -370,6 +372,7 @@ function modeScreen(){
   if($('addHome'))$('addHome').onclick=installApp;
   if($('addHome')&&/[?&]install=1/.test(location.search)&&!/KAKAOTALK/i.test(navigator.userAgent)){const h=$('addHome');h.classList.add('pulse');setTimeout(()=>h.scrollIntoView({behavior:'smooth',block:'center'}),400);alertNote('이제 아래 📲 버튼을 누르면 홈 화면에 추가할 수 있어요.')}
   $('dailyShare').onclick=()=>{const u=todayLink(),t='📖 오늘의 성경퀴즈 ('+kDate(today())+')\n매일 3문제, 하루 한 번! 같이 풀어요 🙏\n👉 '+u;kakaoShare({title:(DTHEME?DTHEME.emoji+' '+DTHEME.name+' · ':'📖 ')+'오늘의 성경퀴즈 · '+kDate(today()),desc:'매일 모두에게 같은 3문제! 하루 한 번, 해설과 함께 말씀을 배워요.',url:u,btn:'오늘 문제 풀기'},t)};
+  fetch('/api/verse',{cache:'no-store'}).then(r=>r.json()).then(v=>{const e=$('vref');if(e&&v.ok)e.textContent='· '+v.name}).catch(()=>{});
   if(DTHEME===undefined){DTHEME=null;api('daily').then(j=>{DTHEME=j.theme||null;const t=$('dTitle');if(t&&DTHEME)t.textContent=DTHEME.emoji+' '+DTHEME.name+' · 오늘의 성경퀴즈'}).catch(()=>{DTHEME=undefined})}
   $('dailyGo').onclick=()=>{if(dailyDoneToday()){dailyReview(dailyRec(),true);return}cfg.mode='daily';begin()};
   settleNow();

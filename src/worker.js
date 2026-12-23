@@ -187,6 +187,29 @@ function daily(date) {
   return { date, no: day + 1, items, theme: se ? { id: se.s.id, name: se.s.name, emoji: se.s.emoji } : null };
 }
 
+// ---- 오늘의 암송 말씀: 암송 말씀 220구절(개역한글)에서 날짜마다 한 구절, 절기에는 절기 구절 ----
+const VERSES = (() => {
+  const seen = new Set(), out = [];
+  for (const b of BANK) {
+    if (b.book !== '암송 말씀') continue;
+    const m = /「(.+)」/.exec(b.q); if (!m) continue;
+    const ref = String(b.ref).replace(/\s*\(개역한글\)\s*$/, '').trim();
+    if (seen.has(ref)) continue; seen.add(ref);
+    out.push({ ref, name: String(b.opts[0]), text: m[1] });
+  }
+  return out.sort((x, y) => hash(x.ref + 'verse') - hash(y.ref + 'verse'));
+})();
+const VMAP = new Map(VERSES.map(v => [v.ref, v]));
+const VERSE_START = '2026-12-23';
+function verseOf(date) {
+  const day = Math.round((D0(date) - D0(VERSE_START)) / DAYMS);
+  const se = seasonFor(date), pin = date >= SEASONS.start && (SEASONS.versePins || {})[date.slice(5)];
+  let v = pin && VMAP.get(pin);
+  if (!v && se && se.s.verses) { const list = se.s.verses.map(r => VMAP.get(r)).filter(Boolean); if (list.length) v = list[se.idx % list.length]; }
+  if (!v) v = VERSES[((day % VERSES.length) + VERSES.length) % VERSES.length];
+  return { ok: true, date, no: day + 1, ...v, theme: se ? { id: se.s.id, name: se.s.name, emoji: se.s.emoji } : null };
+}
+
 // ---- 실시간 대회: 출제 범위·난이도에 맞춰 문제를 뽑습니다 ----
 const OT = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
 const NT = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
@@ -210,6 +233,11 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/verse') { // ?r=장절(공유 링크) 또는 ?date=오늘 이전 날짜
+    const r = url.searchParams.get('r'), d = url.searchParams.get('date'), today = kstDate();
+    if (r && VMAP.has(r)) { const v = verseOf(today); const x = VMAP.get(r); return json(x.ref === v.ref ? v : { ok: true, date: today, shared: true, ...x, theme: null }); }
+    return json(verseOf(/^\d{4}-\d{2}-\d{2}$/.test(d || '') && d <= today ? d : today));
+  }
   if (p === '/api/daily') { // ?date=YYYY-MM-DD 는 오늘 이전 날짜만(확인용)
     const q = url.searchParams.get('date'), t = kstDate();
     return json({ ok: true, ...daily(q && /^\d{4}-\d{2}-\d{2}$/.test(q) && q <= t ? q : t) });
@@ -246,6 +274,19 @@ export default {
     if (url.pathname === '/api/threads') return threadsAdmin(req, url, env, daily, kstDate);
     if (url.pathname.startsWith('/api/live/')) return live(req, url, env, { info: liveInfo, pick: livePick });
     if (url.pathname.startsWith('/api/')) return api(req, url, env);
+    // 오늘의 암송 말씀: verse.html에 그 구절의 카톡 미리보기(og)를 넣어 줍니다.
+    if (url.pathname === '/verse' || url.pathname === '/verse/') {
+      const page = await env.ASSETS.fetch(new Request(url.origin + '/verse', req));
+      let html = await page.text();
+      const r = url.searchParams.get('r'), v = r && VMAP.has(r) ? { ...VMAP.get(r), theme: null } : verseOf(kstDate());
+      const e = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const meta = (k, val) => { html = html.replace(new RegExp('(<meta property="' + k + '" content=")[^"]*(")'), '$1' + e(val) + '$2'); };
+      meta('og:title', '📜 오늘의 암송 말씀 · ' + v.name);
+      meta('og:description', v.text.length > 60 ? v.text.slice(0, 58) + '…' : v.text);
+      meta('og:url', url.origin + '/verse?r=' + encodeURIComponent(v.ref));
+      html = html.replace(/<title>[^<]*<\/title>/, '<title>' + e(v.name) + ' · 오늘의 암송 말씀 · 바이블허브</title>');
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+    }
     // 오늘의 성경퀴즈 전용 링크: 같은 화면을 주되, 카톡 미리보기(og)만 오늘의 성경퀴즈용으로 바꿉니다.
     if (url.pathname === '/today' || url.pathname === '/today/') {
       const page = await env.ASSETS.fetch(new Request(url.origin + '/', req));
