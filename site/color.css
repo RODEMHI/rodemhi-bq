@@ -15,10 +15,22 @@
 :root[data-color] header p{opacity:.85}
 :root[data-color] .modes button.hero,:root[data-color] .modes button.hero[aria-pressed=true]{background:radial-gradient(ellipse at 18% 25%,var(--heroA) 0%,var(--heroB) 50%,var(--heroC) 100%);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 /* 암송 말씀 화면(.vp): 새 메인과 같은 파스텔 색 — 버튼은 파스텔 바탕에 진한 글씨 */
-:root.vp[data-color=rose]{--pastel:light-dark(#f2d4d7,#3a2328);--onPastel:light-dark(#3a1a20,#fbe9ec);--pastelLine:light-dark(#d9a9b0,#6e4650);--bg:light-dark(#fdf9f8,#141012)}
-:root.vp[data-color=sky]{--pastel:light-dark(#d6e4f5,#1f2b3d);--onPastel:light-dark(#16263f,#e9f1fc);--pastelLine:light-dark(#a9c0e0,#3e5677);--bg:light-dark(#f8fafc,#141012)}
-:root.vp[data-color=mint]{--pastel:light-dark(#d5eadb,#1d3026);--onPastel:light-dark(#173226,#e6f4ea);--pastelLine:light-dark(#a6ceb2,#3d5e4b);--bg:light-dark(#f8fbf8,#141012)}
-:root.vp[data-color=lavender]{--pastel:light-dark(#e3dcf2,#2a2440);--onPastel:light-dark(#261d3d,#efeafb);--pastelLine:light-dark(#c4b8e3,#4d4470);--bg:light-dark(#faf9fc,#141012)}
+/* 퀴즈·대회 화면도 새 메인과 같은 파스텔: 짙은 바탕 버튼·말풍선 → 파스텔 바탕 + 진한 글씨 */
+:root[data-color=rose]{--pastel:light-dark(#f2d4d7,#3a2328);--onPastel:light-dark(#3a1a20,#fbe9ec);--pastelLine:light-dark(#d9a9b0,#6e4650);--pastelSub:light-dark(#6e4f55,#d2b6bb)}
+:root.vp[data-color=rose]{--bg:light-dark(#fdf9f8,#141012)}
+:root[data-color=sky]{--pastel:light-dark(#d6e4f5,#1f2b3d);--onPastel:light-dark(#16263f,#e9f1fc);--pastelLine:light-dark(#a9c0e0,#3e5677);--pastelSub:light-dark(#50627c,#b5c3d8)}
+:root.vp[data-color=sky]{--bg:light-dark(#f8fafc,#141012)}
+:root[data-color=mint]{--pastel:light-dark(#d5eadb,#1d3026);--onPastel:light-dark(#173226,#e6f4ea);--pastelLine:light-dark(#a6ceb2,#3d5e4b);--pastelSub:light-dark(#4d6659,#b2cbbd)}
+:root.vp[data-color=mint]{--bg:light-dark(#f8fbf8,#141012)}
+:root[data-color=lavender]{--pastel:light-dark(#e3dcf2,#2a2440);--onPastel:light-dark(#261d3d,#efeafb);--pastelLine:light-dark(#c4b8e3,#4d4470);--pastelSub:light-dark(#625a7a,#c2bad8)}
+:root.vp[data-color=lavender]{--bg:light-dark(#faf9fc,#141012)}
+:root[data-color] .me,:root[data-color] button.primary,:root[data-color] .bqtag,:root[data-color] .mrow .pill,:root[data-color] .result{background:var(--pastel);color:var(--onPastel);border-color:var(--pastelLine)}
+:root[data-color] button.primary{border:1px solid var(--pastelLine)}
+:root[data-color] button.primary:hover{filter:brightness(.97)}
+:root[data-color] .result .big{color:var(--onPastel)}
+:root[data-color] .modes button.hero,:root[data-color] .modes button.hero[aria-pressed=true]{background:var(--pastel);border-color:var(--pastelLine);box-shadow:none}
+:root[data-color] .modes button.hero[aria-pressed=true]{box-shadow:0 0 0 3px var(--pastelLine)}
+:root[data-color] .hero .ht{color:var(--onPastel)}:root[data-color] .hero small{color:var(--pastelSub)}:root[data-color] .hero small.mybq{color:var(--hi)}
 :root.vp[data-color] .chip[aria-pressed=true],:root.vp[data-color] .qbtn[aria-expanded=true],:root.vp[data-color] .vhelp .tabs button[aria-pressed=true],:root.vp[data-color] .play{background:var(--pastel);border-color:var(--pastelLine);color:var(--onPastel)}
 :root.vp[data-color] .play{border:1px solid var(--pastelLine)}
 :root.vp[data-color] .chip[aria-pressed=true]{font-weight:700}
