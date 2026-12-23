@@ -298,7 +298,7 @@ async function verseReq(req, url, env) {
     return json({ ok: false, error: 'bad' }, 400);
   const today = await db.prepare('SELECT COUNT(*) n FROM verse_req WHERE dev = ?1 AND ts > ?2').bind(dev, Date.now() - 86400000).first();
   if (today && today.n >= 10) return json({ ok: false, error: 'many' }, 429);
-  const ref = ABBR[book] + ' ' + ch + ':' + vs + (vs2 ? '-' + vs2 : ''), name = book + ' ' + ch + '장 ' + vs + (vs2 ? '~' + vs2 : '') + '절';
+  const ref = ABBR[book] + ' ' + ch + ':' + vs + (vs2 ? '-' + vs2 : ''), name = book + ' ' + ch + (book === '시편' ? '편 ' : '장 ') + vs + (vs2 ? '~' + vs2 : '') + '절';
   const note = String(b.note || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   const ins = await db.prepare('INSERT OR IGNORE INTO verse_req (ts, dev, ref, name, note) VALUES (?1, ?2, ?3, ?4, ?5)').bind(Date.now(), dev, ref, name, note).run();
   const c = await db.prepare('SELECT COUNT(*) n FROM verse_req WHERE ref = ?1').bind(ref).first();

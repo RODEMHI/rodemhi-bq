@@ -77,7 +77,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
 .rq select{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink);font:500 16px "Noto Sans KR"}
 .rqn{display:flex;align-items:center;gap:4px}.rqn b{font-weight:500;color:var(--mute)}
 .rqn input{width:64px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card);color:var(--ink);font:500 16px "Noto Sans KR";text-align:center}
-#rqVs2{width:84px}
+#rqVs2{width:84px}#rqCh{width:78px}
 .rqnote{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--ink);font:400 15px "Noto Sans KR"}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:99;max-width:90vw}
 .shared{background:var(--wineSoft);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
@@ -138,7 +138,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
       <p class="hint" style="margin:0 0 8px">좋아하는 말씀을 알려 주세요. 추천이 많은 말씀부터 오늘의 암송 말씀에 차례로 더해 드려요.</p>
       <div class="rq">
         <select id="rqBook" aria-label="성경 책"><option value="">성경 책 고르기</option></select>
-        <span class="rqn"><input id="rqCh" type="number" inputmode="numeric" min="1" placeholder="장" aria-label="장"><b>장</b></span>
+        <span class="rqn"><input id="rqCh" type="number" inputmode="numeric" min="1" placeholder="장(편)" aria-label="장(편)"><b id="rqChU">장(편)</b></span>
         <span class="rqn"><input id="rqVs" type="number" inputmode="numeric" min="1" placeholder="절" aria-label="절"><b>절</b></span>
         <span class="rqn"><b>~</b><input id="rqVs2" type="number" inputmode="numeric" min="1" placeholder="(끝 절)" aria-label="끝 절(여러 절일 때)"></span>
       </div>
@@ -297,11 +297,13 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toa
 // ---- 외우고 싶은 말씀 추천 ----
 const BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
 $('rqBook').innerHTML+='<optgroup label="구약">'+BOOKS.slice(0,39).map(b=>'<option>'+b+'</option>').join('')+'</optgroup><optgroup label="신약">'+BOOKS.slice(39).map(b=>'<option>'+b+'</option>').join('')+'</optgroup>';
+/* 시편은 '편', 다른 책은 '장' */
+$('rqBook').onchange=()=>{const b=$('rqBook').value,u=b==='시편'?'편':b?'장':'장(편)';$('rqChU').textContent=u;$('rqCh').placeholder=u;$('rqCh').setAttribute('aria-label',u)};
 let DEV='';try{DEV=localStorage.getItem('bq-dev')||'';if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',DEV)}}catch(_){DEV='d'+Math.random().toString(36).slice(2,12)}
 $('rqGo').onclick=async()=>{
   const book=$('rqBook').value,ch=+$('rqCh').value,vs=+$('rqVs').value,vs2=+$('rqVs2').value||0,m=$('rqMsg');
   if(!book){m.textContent='성경 책을 골라 주세요.';$('rqBook').focus();return}
-  if(!(ch>0)||!(vs>0)){m.textContent='장과 절을 숫자로 넣어 주세요.';return}
+  if(!(ch>0)||!(vs>0)){m.textContent=(book==='시편'?'편':'장')+'과 절을 숫자로 넣어 주세요.';return}
   if(vs2&&!(vs2>vs&&vs2<=vs+10)){m.textContent='끝 절은 시작 절보다 크고, 10절 이내로 넣어 주세요.';return}
   $('rqGo').disabled=true;m.textContent='보내는 중…';
   try{const r=await fetch('/api/verse/req',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEV,book,ch,vs,vs2,note:$('rqNote').value})}),j=await r.json();
