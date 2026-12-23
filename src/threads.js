@@ -32,7 +32,8 @@ function shuffled(opts, seed) {
 export function composePost(d) {
   const it = d.items[0], [y, m, dd] = d.date.split('-').map(Number);
   const opts = shuffled(it.opts, y * 10000 + m * 100 + dd);
-  const text = `📖 오늘의 성경퀴즈 (${m}월 ${dd}일)\n\n${it.q}\n\n` + opts.map((o, i) => `${NUM[i]} ${o}`).join('\n') + '\n\n정답이라고 생각하는 번호를 댓글로 남겨 주세요 👇';
+  const head = d.theme ? `${d.theme.emoji} ${d.theme.name} · 오늘의 성경퀴즈 (${m}월 ${dd}일)` : `📖 오늘의 성경퀴즈 (${m}월 ${dd}일)`;
+  const text = `${head}\n\n${it.q}\n\n` + opts.map((o, i) => `${NUM[i]} ${o}`).join('\n') + '\n\n정답이라고 생각하는 번호를 댓글로 남겨 주세요 👇';
   const reply = `정답과 해설, 그리고 오늘의 나머지 2문제는 여기서 풀어 보세요 🙌\n${SITE}/today?from=threads`;
   return { text: text.slice(0, 500), reply };
 }

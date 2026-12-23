@@ -4,6 +4,7 @@
 import RAW from '../data/questions.json';
 import DEXP from '../data/daily_exp.json';
 import DEXTRA from '../data/daily_extra.json';
+import SEASONS from '../data/seasons.json';
 import { store } from './store.js';
 import { LiveRoom, live } from './live.js';
 import { postDaily, threadsAdmin } from './threads.js';
@@ -134,13 +135,56 @@ const DPOOL = (() => {
   const ord = a => a.slice().sort((x, y) => hash(x.id + 'daily') - hash(y.id + 'daily'));
   return { easy: ord(uniq.filter(b => b.lv === 1)), mid: ord(uniq.filter(b => b.lv === 3)), hard: ord(uniq.filter(b => b.lv >= 4)) };
 })();
+// ---- 절기 특집(data/seasons.json): 절기 기간에는 그 절기 문제 묶음에서 고릅니다 ----
+const D0 = s => Date.parse(s + 'T00:00:00Z'), DAYMS = 86400000, ymd = t => new Date(t).toISOString().slice(0, 10);
+function easter(y) { // 부활절(그레고리력)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(y, mo - 1, da);
+}
+function sundayOf(y, month, n) {
+  if (n > 0) { const f = Date.UTC(y, month - 1, 1), w = new Date(f).getUTCDay(); return f + (((7 - w) % 7) + 7 * (n - 1)) * DAYMS; }
+  const l = Date.UTC(y, month, 0), w = new Date(l).getUTCDay(); return l - w * DAYMS;
+}
+function seasonWin(s, y) { // 그 해의 [시작, 끝] (UTC ms)
+  const w = s.when;
+  if (w.type === 'fixed') { const [fm, fd] = w.from.split('-').map(Number), [tm, td] = w.to.split('-').map(Number); let a = Date.UTC(y, fm - 1, fd), b = Date.UTC(y, tm - 1, td); if (b < a) b = Date.UTC(y + 1, tm - 1, td); return [a, b]; }
+  const base = w.type === 'easter' ? easter(y) : sundayOf(y, w.month, w.n);
+  return [base + w.from * DAYMS, base + w.to * DAYMS];
+}
+const SPOOL = (() => {
+  const extra = (DEXTRA.items || []).map(([lv, dom, q, opts, ref, book]) => ({ id: 'q' + hash(q).toString(36), lv, dom, q, opts: opts.map(String), ref: String(ref), book, triv: false }));
+  const seen = new Set(), all = [...BANK, ...extra].filter(b => !b.triv && b.book !== '암송 말씀' && bibleLink(b.ref) && !seen.has(b.id) && seen.add(b.id));
+  const chap = r => { const m = /(\d+)/.exec(r); return m ? +m[1] : 0; };
+  const out = {};
+  for (const s of SEASONS.seasons) {
+    const rr = s.refs.map(r => { const [bk, cs] = r.split(':'); const [a, c] = cs.split('-').map(Number); return [bk, a, c]; }), kw = new RegExp(s.kw);
+    const no = s.no ? new RegExp(s.no) : null, nob = s.noBooks || [];
+    const pool = all.filter(b => (rr.some(([bk, a, c]) => b.book === bk && chap(b.ref) >= a && chap(b.ref) <= c) || kw.test(b.q + ' ' + b.opts[0])) && !nob.includes(b.book) && !(no && no.test(b.q + ' ' + b.opts[0])));
+    out[s.id] = { easy: pool.filter(b => b.lv <= 2), mid: pool.filter(b => b.lv === 3), hard: pool.filter(b => b.lv >= 4) };
+  }
+  out._all = new Map(all.map(b => [b.q, b]));
+  return out;
+})();
+function seasonFor(date) {
+  if (date < SEASONS.start) return null;
+  const t = D0(date), y = +date.slice(0, 4);
+  for (const s of SEASONS.seasons) for (const yy of [y - 1, y]) { const [a, b] = seasonWin(s, yy); if (t >= a && t <= b) return { s, idx: Math.round((t - a) / DAYMS), key: s.id + ymd(a).slice(0, 4) }; }
+  return null;
+}
+
 function daily(date) {
   const day = Math.round((Date.parse(date) - Date.parse(DAILY_START)) / 86400000);
+  const se = seasonFor(date);
   const items = ['easy', 'mid', 'hard'].map((k, i) => {
-    const pool = DPOOL[k], b = pool[((day % pool.length) + pool.length) % pool.length];
+    let pool = DPOOL[k], at = day;
+    if (se && SPOOL[se.s.id][k].length >= 3) { pool = SPOOL[se.s.id][k].slice().sort((x, y) => hash(x.id + se.key) - hash(y.id + se.key)); at = se.idx; }
+    const pin = date >= SEASONS.start && ((SEASONS.pins || {})[date.slice(5)] || [])[i];
+    const b = (pin && SPOOL._all.get(pin)) || pool[((at % pool.length) + pool.length) % pool.length];
     return { id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: '오늘의 성경퀴즈', exp: (DEXP.exp || {})[b.q] || '', link: bibleLink(b.ref), level: ['쉬움', '중간', '어려움'][i] };
   });
-  return { date, no: day + 1, items };
+  return { date, no: day + 1, items, theme: se ? { id: se.s.id, name: se.s.name, emoji: se.s.emoji } : null };
 }
 
 // ---- 실시간 대회: 출제 범위·난이도에 맞춰 문제를 뽑습니다 ----
