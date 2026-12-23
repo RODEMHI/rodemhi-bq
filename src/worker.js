@@ -226,7 +226,8 @@ async function tts(url, env) {
   const list = ttsVoices(env), r = url.searchParams.get('r') || '', V = VMAP.get(r), voice = list.find(x => x.id === url.searchParams.get('v')) || list[0];
   if (!list.length) return json({ ok: false, error: 'off' }, 404);
   if (!V || !voice) return json({ ok: false, error: 'bad' }, 400);
-  const db = env.DB, key = (voice.el ? 'el:' + voice.el : voice.id) + '|' + r;
+  // 본문이 바뀌면(개역한글→개역개정 등) 열쇠도 바뀌어 새로 만듭니다.
+  const db = env.DB, key = (voice.el ? 'el:' + voice.el : voice.id) + '|' + r + '|' + hash(V.text).toString(36);
   await db.prepare('CREATE TABLE IF NOT EXISTS tts (k TEXT PRIMARY KEY, v TEXT, audio BLOB, ts INTEGER)').run();
   const hit = await db.prepare('SELECT audio FROM tts WHERE k = ?1').bind(key).first();
   const send = buf => new Response(buf, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=2592000, immutable' } });
@@ -282,6 +283,15 @@ async function api(req, url, env) {
   const p = url.pathname;
   if (p === '/api/tts/info') { const l = ttsVoices(env); return json({ ok: true, enabled: l.length > 0, voices: l.map(({ id, label }) => ({ id, label })) }); }
   if (p === '/api/tts') return tts(url, env);
+  if (p === '/api/tts/status') { // 관리자: 목소리별로 몇 구절이 만들어져 있는지
+    const k = (url.searchParams.get('key') || '').trim();
+    if (!env.ADMIN_KEY || k !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
+    const l = ttsVoices(env), out = [];
+    try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS tts (k TEXT PRIMARY KEY, v TEXT, audio BLOB, ts INTEGER)').run(); } catch (_) {}
+    const want = new Set(VERSES.map(x => x.ref + '|' + hash(x.text).toString(36)));
+    for (const v of l) { const pre = (v.el ? 'el:' + v.el : v.id) + '|'; const rs = await env.DB.prepare('SELECT k FROM tts WHERE k LIKE ?1').bind(pre + '%').all(); out.push({ id: v.id, label: v.label, done: rs.results.filter(x => want.has(x.k.slice(pre.length))).length }); }
+    return json({ ok: true, total: VERSES.length, refs: VERSES.map(v => v.ref), voices: out });
+  }
   if (p === '/api/verse') { // ?r=장절(공유 링크) 또는 ?date=오늘 이전 날짜
     const r = url.searchParams.get('r'), d = url.searchParams.get('date'), today = kstDate();
     if (r && VMAP.has(r)) { const v = verseOf(today); const x = VMAP.get(r); return json(x.ref === v.ref ? v : { ok: true, date: today, shared: true, ...x, theme: null }); }
