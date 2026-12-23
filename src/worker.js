@@ -23,6 +23,24 @@ const MODES = {
 
 const BANK = (RAW.items || []).filter(x => Array.isArray(x) && [1, 2, 3, 4, 5].includes(x[0]) && typeof x[2] === 'string' && Array.isArray(x[3]) && x[3].length === 4)
   .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, nod: t === 3, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
+// 암송 말씀 문제(440개)는 data/verses_text.json 의 개역개정 본문으로 바꿔 냅니다.
+// 문제 id·해설·절기 고정 문제는 원래 문장(qk) 기준이라 통계·오늘의 퀴즈 순서는 그대로입니다.
+(() => {
+  const T = Object.assign({}, VERSE_TEXT.texts || {}, VERSE_TEXT.quiz || {}), VER = VERSE_TEXT.version || '개역개정', base = r => String(r).replace(/\s*\(.*\)\s*$/, '').trim();
+  const old = new Map(); // 개역한글 본문 → 장절
+  for (const b of BANK) { if (b.book !== '암송 말씀') continue; const m = /「(.+)」/.exec(b.q); if (m) old.set(m[1], base(b.ref)); }
+  const cut = t => t.length > 40 ? t.slice(0, 40).trimEnd() + '…' : t;
+  const find = o => { if (old.has(o)) return old.get(o); if (!o.endsWith('…')) return null; const p = o.slice(0, -1).trimEnd(); let hit = null; for (const [h, r] of old) if (h.startsWith(p)) { if (hit && hit !== r) return null; hit = r; } return hit; };
+  for (const b of BANK) {
+    if (b.book !== '암송 말씀') continue;
+    const r = base(b.ref), t = T[r]; if (!t) continue;
+    const m = /^(.*「)(.+)(」.*)$/.exec(b.q);
+    if (m) { b.qk = b.q; b.q = m[1] + t + m[3]; }
+    else if (/말씀은\?$/.test(b.q)) { b.opts = b.opts.map(o => { const rr = find(o); return rr && T[rr] ? cut(T[rr]) : o; }); }
+    else continue;
+    b.ref = r + ' (' + VER + ')';
+  }
+})();
 const BYID = new Map(BANK.map(b => [b.id, b]));
 // 같은 암송 구절에서 나온 두 문제(구절→장절, 장절→구절)는 한 시험에 함께 내지 않도록 묶음 키를 둡니다.
 // 말씀(구절) 문제와 암송 문제는 '구절' 단위로 묶습니다: 같은 구절을 다른 방식으로 묻는 문제는 같은 문제로 봅니다.
@@ -165,7 +183,7 @@ const SPOOL = (() => {
     const pool = all.filter(b => (rr.some(([bk, a, c]) => b.book === bk && chap(b.ref) >= a && chap(b.ref) <= c) || kw.test(b.q + ' ' + b.opts[0])) && !nob.includes(b.book) && !(no && no.test(b.q + ' ' + b.opts[0])));
     out[s.id] = { easy: pool.filter(b => b.lv <= 2), mid: pool.filter(b => b.lv === 3), hard: pool.filter(b => b.lv >= 4) };
   }
-  out._all = new Map(all.map(b => [b.q, b]));
+  out._all = new Map(all.map(b => [b.qk || b.q, b]));
   return out;
 })();
 function seasonFor(date) {
@@ -183,7 +201,7 @@ function daily(date) {
     if (se && SPOOL[se.s.id][k].length >= 3) { pool = SPOOL[se.s.id][k].slice().sort((x, y) => hash(x.id + se.key) - hash(y.id + se.key)); at = se.idx; }
     const pin = date >= SEASONS.start && ((SEASONS.pins || {})[date.slice(5)] || [])[i];
     const b = (pin && SPOOL._all.get(pin)) || pool[((at % pool.length) + pool.length) % pool.length];
-    return { id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: '오늘의 성경퀴즈', exp: (DEXP.exp || {})[b.q] || '', link: bibleLink(b.ref), level: ['쉬움', '중간', '어려움'][i] };
+    return { id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: '오늘의 성경퀴즈', exp: (DEXP.exp || {})[b.qk || b.q] || '', link: bibleLink(b.ref), level: ['쉬움', '중간', '어려움'][i] };
   });
   return { date, no: day + 1, items, theme: se ? { id: se.s.id, name: se.s.name, emoji: se.s.emoji } : null };
 }
@@ -193,8 +211,8 @@ const VERSES = (() => {
   const seen = new Set(), out = [];
   for (const b of BANK) {
     if (b.book !== '암송 말씀') continue;
-    const m = /「(.+)」/.exec(b.q); if (!m) continue;
-    const ref = String(b.ref).replace(/\s*\(개역한글\)\s*$/, '').trim();
+    const m = /「(.+)」/.exec(b.qk || b.q); if (!m) continue;
+    const ref = String(b.ref).replace(/\s*\(.*\)\s*$/, '').trim();
     if (seen.has(ref)) continue; seen.add(ref);
     const alt = (VERSE_TEXT.texts || {})[ref]; // 개역개정 본문이 들어 있으면 그것으로(data/verses_text.json)
     out.push({ ref, name: String(b.opts[0]), text: alt || m[1], ver: alt ? (VERSE_TEXT.version || '개역개정') : '개역한글' });
