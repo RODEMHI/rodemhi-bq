@@ -175,6 +175,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">말씀 추천 <span class="note" style="font-size:13px">구독자가 외우고 싶다고 추천한 말씀 · 많은 순</span></h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="vrqSt" style="min-height:38px;padding:4px 14px">추천 목록 보기</button></div>
+  <div id="vrqOut" class="note" style="margin:8px 0 0" hidden></div>
   <h3 style="font-size:16px;margin:18px 0 8px">암송 말씀 음성 <span class="note" style="font-size:13px">220구절을 미리 만들어 두면 듣는 사람이 기다리지 않아요</span></h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ttsSt" style="min-height:38px;padding:4px 14px">만든 현황 보기</button><button type="button" id="ttsGo" style="min-height:38px;padding:4px 14px">미리 만들기</button></div>
   <pre id="ttsOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0" hidden></pre>
@@ -645,6 +648,12 @@ if(location.hash==='#admin'){$('admin').hidden=false;
       else if(a==='preview')o.textContent=j.text+'\n\n[첫 댓글]\n'+j.reply;
       else o.textContent=j.ok?(j.skipped?'오늘 글은 이미 올렸습니다 ('+j.date+').':'✅ 올렸습니다! 스레드 @biblehubro에서 확인해 보세요.'+(j.reply?'':'\n(링크 댓글은 실패했습니다. 상태 확인에서 오류를 보세요.)')):'❌ 올리지 못했습니다: '+j.error;
     }catch(e){o.textContent='연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}};
+  $('vrqSt').onclick=async()=>{const k=$('akey').value,o=$('vrqOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}
+    try{const j=await (await fetch('/api/verse/reqs?key='+encodeURIComponent(k),{cache:'no-store'})).json();
+      if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
+      if(!j.items.length){o.textContent='아직 추천이 없습니다.';return}
+      o.innerHTML='<p style="margin:0 0 6px">모두 '+j.total+'건 · '+j.people+'명</p><div class="scroll"><table><thead><tr><th>말씀</th><th>추천</th><th>암송 목록</th><th>한마디</th></tr></thead><tbody>'+j.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.n+'명</td><td>'+(x.inList?'있음':'<b>추가 후보</b>')+'</td><td>'+esc(x.notes||'')+'</td></tr>').join('')+'</tbody></table></div>'}
+    catch(_){o.textContent='연결하지 못했습니다.'}};
   let ttsRun=false;
   const ttsInfo=async()=>{const k=$('akey').value,o=$('ttsOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return null}
     const j=await (await fetch('/api/tts/status?key='+encodeURIComponent(k),{cache:'no-store'})).json();

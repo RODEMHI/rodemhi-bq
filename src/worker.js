@@ -260,6 +260,33 @@ async function tts(url, env) {
   return json({ ok: false, error: 'tts' }, 502);
 }
 
+// ---- 외우고 싶은 말씀 추천: 구독자가 추천한 말씀을 모아, 많이 추천된 말씀을 정기적으로 암송 말씀에 더합니다 ----
+const CHAPS = { 창세기: 50, 출애굽기: 40, 레위기: 27, 민수기: 36, 신명기: 34, 여호수아: 24, 사사기: 21, 룻기: 4, 사무엘상: 31, 사무엘하: 24, 열왕기상: 22, 열왕기하: 25, 역대상: 29, 역대하: 36, 에스라: 10, 느헤미야: 13, 에스더: 10, 욥기: 42, 시편: 150, 잠언: 31, 전도서: 12, 아가: 8, 이사야: 66, 예레미야: 52, 예레미야애가: 5, 에스겔: 48, 다니엘: 12, 호세아: 14, 요엘: 3, 아모스: 9, 오바댜: 1, 요나: 4, 미가: 7, 나훔: 3, 하박국: 3, 스바냐: 3, 학개: 2, 스가랴: 14, 말라기: 4, 마태복음: 28, 마가복음: 16, 누가복음: 24, 요한복음: 21, 사도행전: 28, 로마서: 16, 고린도전서: 16, 고린도후서: 13, 갈라디아서: 6, 에베소서: 6, 빌립보서: 4, 골로새서: 4, 데살로니가전서: 5, 데살로니가후서: 3, 디모데전서: 6, 디모데후서: 4, 디도서: 3, 빌레몬서: 1, 히브리서: 13, 야고보서: 5, 베드로전서: 5, 베드로후서: 3, 요한일서: 5, 요한이서: 1, 요한삼서: 1, 유다서: 1, 요한계시록: 22 };
+const ABBR = (() => { const o = {}; for (const full of Object.keys(CHAPS)) { const code = BOOKS_CODE[full]; const ab = Object.keys(BOOKS_CODE).filter(k => BOOKS_CODE[k] === code && k !== full).sort((a, b) => a.length - b.length)[0]; o[full] = ab || full; } return o; })();
+async function verseReq(req, url, env) {
+  const db = env.DB;
+  await db.prepare('CREATE TABLE IF NOT EXISTS verse_req (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, dev TEXT, ref TEXT, name TEXT, note TEXT, UNIQUE (dev, ref))').run();
+  if (url.pathname === '/api/verse/reqs') { // 관리자: 추천 많은 순
+    const k = (url.searchParams.get('key') || '').trim();
+    if (!env.ADMIN_KEY || k !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
+    const rows = (await db.prepare("SELECT ref, MAX(name) name, COUNT(*) n, MAX(ts) last, GROUP_CONCAT(CASE WHEN note <> '' THEN note END, ' / ') notes FROM verse_req GROUP BY ref ORDER BY n DESC, last DESC LIMIT 60").all()).results;
+    const tot = await db.prepare('SELECT COUNT(*) n, COUNT(DISTINCT dev) p FROM verse_req').first();
+    return json({ ok: true, total: tot.n, people: tot.p, items: rows.map(r => ({ ...r, notes: String(r.notes || '').slice(0, 300), inList: VMAP.has(r.ref.split('-')[0]) })) });
+  }
+  if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+  let b = {}; try { b = await req.json(); } catch (_) {}
+  const dev = String(b.dev || '').slice(0, 40), book = String(b.book || ''), ch = +b.ch, vs = +b.vs, vs2 = +b.vs2 || 0;
+  if (!/^d[0-9a-z]{6,}$/.test(dev) || !CHAPS[book] || !(ch >= 1 && ch <= CHAPS[book]) || !(vs >= 1 && vs <= 176) || (vs2 && !(vs2 > vs && vs2 <= vs + 10)))
+    return json({ ok: false, error: 'bad' }, 400);
+  const today = await db.prepare('SELECT COUNT(*) n FROM verse_req WHERE dev = ?1 AND ts > ?2').bind(dev, Date.now() - 86400000).first();
+  if (today && today.n >= 10) return json({ ok: false, error: 'many' }, 429);
+  const ref = ABBR[book] + ' ' + ch + ':' + vs + (vs2 ? '-' + vs2 : ''), name = book + ' ' + ch + '장 ' + vs + (vs2 ? '~' + vs2 : '') + '절';
+  const note = String(b.note || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const ins = await db.prepare('INSERT OR IGNORE INTO verse_req (ts, dev, ref, name, note) VALUES (?1, ?2, ?3, ?4, ?5)').bind(Date.now(), dev, ref, name, note).run();
+  const c = await db.prepare('SELECT COUNT(*) n FROM verse_req WHERE ref = ?1').bind(ref).first();
+  return json({ ok: true, ref, name, count: c ? c.n : 1, again: !(ins.meta && ins.meta.changes), inList: VMAP.has(ref) });
+}
+
 // ---- 실시간 대회: 출제 범위·난이도에 맞춰 문제를 뽑습니다 ----
 const OT = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
 const NT = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
@@ -283,6 +310,7 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/verse/req' || p === '/api/verse/reqs') return verseReq(req, url, env);
   if (p === '/api/tts/info') { const l = ttsVoices(env); return json({ ok: true, enabled: l.length > 0, voices: l.map(({ id, label }) => ({ id, label })) }); }
   if (p === '/api/tts') return tts(url, env);
   if (p === '/api/tts/status') { // 관리자: 목소리별로 몇 구절이 만들어져 있는지
