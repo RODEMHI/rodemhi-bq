@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko" data-theme="rose">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바이블허브 · 말씀을 알고, 외우고, 나누는 곳</title>
+<meta name="description" content="오늘의 암송 말씀, 오늘의 성경퀴즈, 나의 BQ 테스트, 교회 성경퀴즈대회까지. 바이블허브에서 매일 말씀 한 걸음.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdf9f8">
+<link rel="manifest" href="/manifest.json">
+<script>
+/* 고른 색상 테마를 화면이 그려지기 전에 적용(깜빡임 방지) */
+(function(){try{var t=localStorage.getItem('bq-theme');if(t&&/^(rose|sky|mint|lavender)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --ink:#1d1416;--mute:#6d6064;--card:#fff;--line:#ece4e0;--soonBg:#f4efea;--soonLine:#d9cdc8;--soonTx:#4d4245;--pill:#e9e0dc;--pillTx:#5c5053;
+  --gospel:#fbf3e2;--gospelLine:#e2cfa6;--gospelLabel:#8a6a1f}
+[data-theme=rose]{--accent:#f2d4d7;--onAccent:#3a1a20;--hi:#8c2f3d;--soft:#6e4f55;--aline:#d9a9b0;--deep:#93364a;--ground:#fdf9f8;--foot:#f6eeee;--dark:#dfe8d3;--darkInk:#23301f;--darkSub:#46553f;--darkHi:#3d5a35}
+[data-theme=sky]{--accent:#d6e4f5;--onAccent:#16263f;--hi:#2f5287;--soft:#50627c;--aline:#a9c0e0;--deep:#2f5287;--ground:#f8fafc;--foot:#eef2f7;--dark:#f5e6c8;--darkInk:#3b2c12;--darkSub:#64502a;--darkHi:#7d5a14}
+[data-theme=mint]{--accent:#d5eadb;--onAccent:#173226;--hi:#2e6a4a;--soft:#4d6659;--aline:#a6ceb2;--deep:#2e6a4a;--ground:#f8fbf8;--foot:#edf4ee;--dark:#f3d9de;--darkInk:#3f1b24;--darkSub:#6a4350;--darkHi:#8c2f45}
+[data-theme=lavender]{--accent:#e3dcf2;--onAccent:#261d3d;--hi:#5b4692;--soft:#625a7a;--aline:#c4b8e3;--deep:#5b4692;--ground:#faf9fc;--foot:#f1eff6;--dark:#fbe0cf;--darkInk:#4a2410;--darkSub:#74462a;--darkHi:#a24b1c}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#f1e9e6;--mute:#b3a5a8;--card:#1c1719;--line:#33292c;--soonBg:#1a1517;--soonLine:#3d3336;--soonTx:#d8cdd0;--pill:#2e2528;--pillTx:#cfc3c6;--gospel:#241f15;--gospelLine:#4a3d22;--gospelLabel:#d9b46a}
+  [data-theme]{--ground:#141012;--foot:#1a1517}
+  [data-theme=rose]{--accent:#3a2328;--onAccent:#fbe9ec;--hi:#f0a9b5;--soft:#d2b6bb;--aline:#6e4650;--deep:#f0a9b5;--dark:#26301f;--darkInk:#eef4e8;--darkSub:#c3cfbb;--darkHi:#b9d3a8}
+  [data-theme=sky]{--accent:#1f2b3d;--onAccent:#e9f1fc;--hi:#9fc0ef;--soft:#b5c3d8;--aline:#3e5677;--deep:#9fc0ef;--dark:#352b18;--darkInk:#fbf2df;--darkSub:#ddc99f;--darkHi:#e8c675}
+  [data-theme=mint]{--accent:#1d3026;--onAccent:#e6f4ea;--hi:#9ad3b0;--soft:#b2cbbd;--aline:#3d5e4b;--deep:#9ad3b0;--dark:#3a2229;--darkInk:#fbe9ee;--darkSub:#dcb7c2;--darkHi:#f0a3b6}
+  [data-theme=lavender]{--accent:#2a2440;--onAccent:#efeafb;--hi:#c3b2f0;--soft:#c2bad8;--aline:#4d4470;--deep:#c3b2f0;--dark:#3a2619;--darkInk:#fdeee3;--darkSub:#e3c0a6;--darkHi:#f3a777}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%;transition:background .3s}
+a{color:inherit}
+.serif{font-family:'Gowun Batang',serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--ground);position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:12px 28px;padding:10px 20px;max-width:1160px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:20px}
+.logo svg{stroke:var(--deep)}
+nav.main{display:none;gap:24px;flex:1;font-size:15px}
+nav.main a{text-decoration:none;padding:10px 0}
+nav.main a:hover{color:var(--deep)}
+.themes{display:flex;align-items:center;gap:2px;margin-left:auto}
+.themes .lb{font-size:12px;color:var(--mute);margin-right:4px}
+.themes button{width:36px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.themes button i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid transparent;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset;transition:transform .15s}
+.themes button[aria-checked=true] i{border-color:var(--ink);transform:scale(1.12)}
+.themes button:focus-visible{outline:2px solid var(--deep);outline-offset:-4px;border-radius:10px}
+.cta{display:none;min-height:44px;padding:0 18px;border-radius:12px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;font-size:15px;align-items:center}
+@media (prefers-color-scheme:dark){.cta{color:#141012}}
+.hero{display:flex;flex-direction:column;gap:16px;padding-top:26px}
+.greet{display:flex;flex-direction:column;gap:6px}
+.date{margin:0;font-size:13px;font-weight:500;color:var(--hi);letter-spacing:.5px}
+h1{margin:0;font-size:30px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
+.lead{margin:0;font-size:15px;line-height:1.6;color:var(--mute)}
+.verse{background:var(--accent);color:var(--onAccent);border-radius:22px;padding:24px 22px 20px;display:flex;flex-direction:column;gap:14px;transition:background .3s}
+.verse .top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.verse .top b{color:var(--hi);font-weight:500}.verse .top span{color:var(--soft)}
+.verse .tx{margin:0;font-size:21px;line-height:1.6;min-height:3.2em}
+.verse .ref{margin:0;font-size:14px;font-weight:700;color:var(--hi)}
+.vbtns{display:flex;gap:10px;flex-wrap:wrap}
+.vbtns a,.vbtns button{min-height:46px;border-radius:12px;font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer}
+.vbtns .play{flex:1;background:var(--onAccent);color:var(--accent);font-weight:700;border:0}
+.vbtns .share{padding:0 16px;background:transparent;border:1px solid var(--aline);color:var(--onAccent)}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+a.card:hover{border-color:var(--aline);transform:translateY(-1px)}
+.card .k{font-size:12px;font-weight:500;color:var(--hi)}
+.card b{font-size:18px;line-height:1.35}
+.card .s{font-size:13px;color:var(--mute);line-height:1.5}
+.cols{display:flex;flex-direction:column;gap:34px;padding-top:34px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec .hd2{display:flex;align-items:baseline;justify-content:space-between}
+h2{margin:0;font-size:22px}
+.sec .hd2 span{font-size:13px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.list a{display:flex;align-items:center;gap:14px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+.list a:last-child{border-bottom:0}
+.list a:hover{background:var(--ground)}
+.lv{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.lv.b{background:#eef1e4;color:#56622c}.lv.m{background:#f5ecd9;color:#7a5d18}.lv.a{background:#f6ecee;color:#8c2f3d}.lv.s{background:var(--pill);color:var(--soonTx)}
+.list .t{flex:1;display:flex;flex-direction:column;gap:2px}.list .t b{font-size:16px}.list .t small{font-size:13px;color:var(--mute)}
+.list .go{color:var(--mute);font-size:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.soon{background:var(--soonBg);border:1px dashed var(--soonLine);border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--soonTx);cursor:default}
+.soon b{font-size:16px}.soon span{font-size:13px;line-height:1.5;color:var(--mute)}
+.pill{align-self:flex-start;margin-top:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--pill);color:var(--pillTx)}
+.live{background:var(--dark);color:var(--darkInk);border-radius:20px;padding:22px 20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:background .3s}
+.live .k{font-size:12px;font-weight:500;color:var(--darkHi)}
+.live b{font-size:21px}.live .s{font-size:14px;line-height:1.6;color:var(--darkSub)}
+.live .btn{align-self:flex-start;margin-top:4px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--darkHi);color:var(--dark);font-weight:700;font-size:15px;display:flex;align-items:center}
+.gospel{margin-top:34px;border:1px solid var(--gospelLine);background:var(--gospel);border-radius:20px;padding:22px 20px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center}
+.gospel .l{flex:1 1 300px;display:flex;flex-direction:column;gap:8px}
+.gospel .k{font-size:12px;font-weight:500;color:var(--gospelLabel)}
+.gospel b{font-size:20px;line-height:1.4}
+.gospel p{flex:1 1 300px;margin:0;font-size:14px;line-height:1.7;color:var(--mute)}
+footer{margin-top:44px;background:var(--foot);transition:background .3s}
+.ft{max-width:1160px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.ft .n{display:flex;flex-direction:column;gap:4px}.ft .n b{font-size:18px}.ft .n span{font-size:13px;color:var(--mute)}
+.sns{display:flex;flex-wrap:wrap;gap:8px}
+.sns a{font-size:13px;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--soonTx)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1416;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (min-width:900px){
+  .wrap{padding:0 32px}.hd{padding:12px 32px}
+  nav.main{display:flex}.cta{display:flex}.themes{margin-left:0}.themes .lb{display:inline}
+  .hero{flex-direction:row;gap:40px;padding-top:56px;align-items:stretch}
+  .hero .left{flex:1 1 420px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+  .verse{flex:1 1 440px;border-radius:28px;padding:42px 40px 34px;justify-content:space-between;gap:22px}
+  .verse .tx{font-size:29px;line-height:1.55}
+  h1{font-size:52px;line-height:1.25;letter-spacing:-1px}
+  .lead{font-size:18px;line-height:1.7;max-width:460px}
+  .quick{max-width:520px;margin-top:8px}
+  .card b{font-size:20px}
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-top:68px;align-items:start}
+  h2{font-size:26px}
+  .gospel{margin-top:60px;padding:34px 40px;border-radius:24px}.gospel b{font-size:26px}.gospel p{font-size:15px}
+  footer{margin-top:80px}.ft{padding:40px 32px}
+}
+@media (max-width:899px){.themes .lb{display:none}.hero .left{display:contents}.greet{order:0}.verse{order:1}.quick{order:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="hd">
+  <a class="logo serif" href="/new" aria-label="바이블허브 처음으로">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0z"/><path d="M22 6.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0z"/></svg>바이블허브</a>
+  <nav class="main" aria-label="주 메뉴">
+    <a href="#quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="#word">말씀묵상</a><a href="#church">교회와 함께</a>
+  </nav>
+  <div class="themes" role="radiogroup" aria-label="화면 색상 고르기">
+    <span class="lb">색상</span>
+    <button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button>
+    <button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button>
+    <button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button>
+    <button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button>
+  </div>
+  <a class="cta" href="/#go-all">나의 BQ 테스트</a>
+</div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="left">
+      <div class="greet">
+        <p class="date" id="date">오늘</p>
+        <h1 class="serif">오늘도 말씀 한 걸음</h1>
+        <p class="lead">퀴즈로 알고, 소리로 외우고, 교회와 함께 나눠요.</p>
+      </div>
+      <div class="quick" id="quickD">
+        <a class="card" href="/today"><span class="k" id="dKey">매일 3문제</span><b class="serif">오늘의 성경퀴즈</b><span class="s">하루 한 번 도전</span></a>
+        <a class="card" href="/#go-all"><span class="k" id="bqKey">30문항</span><b class="serif">나의 BQ 테스트</b><span class="s">나의 성경 지수는?</span></a>
+      </div>
+    </div>
+    <article class="verse" aria-labelledby="vLbl">
+      <div class="top"><b id="vLbl">오늘의 암송 말씀</b><span id="vVer">개역개정</span></div>
+      <p class="tx serif" id="vText">&nbsp;</p>
+      <p class="ref" id="vName">&nbsp;</p>
+      <div class="vbtns">
+        <a class="play" href="/verse"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v4h3l4 3V4L6 7z"/><path d="M13 6.5a3.5 3.5 0 0 1 0 5"/></svg>듣고 외우기</a>
+        <button type="button" class="share" id="share">나누기</button>
+      </div>
+    </article>
+  </section>
+
+  <div class="cols">
+    <section class="sec" id="quiz" aria-labelledby="h-quiz">
+      <div class="hd2"><h2 class="serif" id="h-quiz">성경퀴즈</h2><span>6,000여 문제 · 66권</span></div>
+      <div class="list">
+        <a href="/#go-beg"><span class="lv b">초</span><span class="t"><b>초급</b><small>처음 시작하는 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/#go-mid"><span class="lv m">중</span><span class="t"><b>중급</b><small>교회 생활에 익숙한 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/#go-adv"><span class="lv a">고</span><span class="t"><b>고급</b><small>성경을 깊이 읽은 분께</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a href="/#go-study"><span class="lv s"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3.5h9a3 3 0 0 1 3 3v10H7a3 3 0 0 1-3-3z"/><path d="M4 13.5a3 3 0 0 1 3-3h9"/></svg></span><span class="t"><b>말씀 학습</b><small>성경 책을 골라 차례로 공부</small></span><span class="go" aria-hidden="true">›</span></a>
+      </div>
+    </section>
+
+    <section class="sec" id="word" aria-labelledby="h-word">
+      <div class="hd2"><h2 class="serif" id="h-word">말씀</h2></div>
+      <div class="two">
+        <a class="card" href="/verse"><b style="font-size:16px">말씀 암송</b><span class="s">반복 듣기 · 단계별 외우기 · 암송 퀴즈</span></a>
+        <div class="soon"><b>말씀묵상</b><span>오늘의 말씀을 읽고 마음에 새겨요</span><span class="pill">준비중</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="church" aria-labelledby="h-church">
+      <div class="hd2"><h2 class="serif" id="h-church">교회와 함께</h2></div>
+      <a class="live" href="/live"><span class="k">실시간 · 무료</span><b class="serif">성경퀴즈대회</b><span class="s">앞 화면에 문제, 성도는 휴대폰으로 답해요. 구역·청년부 대항도 됩니다.</span><span class="btn">방 만들기 · 참가</span></a>
+      <div class="two">
+        <div class="soon"><b>성경퀴즈 골든벨</b><span>끝까지 남는 한 사람에게 골든벨</span><span class="pill">준비중</span></div>
+        <div class="soon"><b>교회학교 퀴즈</b><span>어린이·청소년 눈높이 문제</span><span class="pill">준비중</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="gospel" aria-labelledby="h-gospel">
+    <div class="l"><span class="k">처음 만나는 성경 · 준비중</span><b class="serif" id="h-gospel">성경이 처음인 친구에게 건네는 퀴즈</b></div>
+    <p>교회에 다니지 않아도 재미있게 풀 수 있는 복음 퀴즈를 준비하고 있어요. 친구에게 링크 하나로 건넬 수 있게 만듭니다.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="ft">
+    <div class="n"><b class="serif">바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
+    <div class="sns">
+      <a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a>
+      <a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a>
+      <a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id), root=document.documentElement;
+  const META={rose:'#fdf9f8',sky:'#f8fafc',mint:'#f8fbf8',lavender:'#faf9fc'};
+  const btns=[...document.querySelectorAll('.themes button')];
+  function setTheme(t,save){root.dataset.theme=t;btns.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    const m=document.querySelector('meta[name=theme-color]');if(m&&!matchMedia('(prefers-color-scheme: dark)').matches)m.content=META[t];
+    if(save){try{localStorage.setItem('bq-theme',t)}catch(e){}}}
+  setTheme(root.dataset.theme||'rose',false);
+  btns.forEach((b,i)=>{b.onclick=()=>setTheme(b.dataset.t,true);
+    b.onkeydown=e=>{const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();const n=btns[(i+d+btns.length)%btns.length];n.focus();setTheme(n.dataset.t,true)}});
+
+  const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+  const now=new Date(Date.now()+9*3600e3), W='일월화수목금토';
+  $('date').textContent=(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일 '+W[now.getUTCDay()]+'요일';
+
+  try{const v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))$('bqKey').textContent='나의 BQ '+Math.round(+v.score)}catch(e){}
+
+  let V=null;
+  fetch('/api/verse').then(r=>r.json()).then(v=>{V=v;
+    $('vText').textContent=v.text;$('vName').textContent=v.name;$('vVer').textContent=v.ver||'개역개정';
+    if(v.theme&&v.theme.name)$('vLbl').textContent=v.theme.name+' · 오늘의 암송 말씀';
+  }).catch(()=>{$('vText').textContent='오늘의 말씀을 불러오지 못했어요.';});
+  fetch('/api/daily').then(r=>r.json()).then(d=>{if(d.theme&&d.theme.name)$('dKey').textContent=d.theme.name+' · 매일 3문제'}).catch(()=>{});
+
+  $('share').onclick=async()=>{
+    const url=location.origin+'/verse'+(V?'?r='+encodeURIComponent(V.ref)+'&from=share':'');
+    const text=V?'「'+V.text+'」 '+V.name:'오늘의 암송 말씀';
+    try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀 · 바이블허브',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text+'\n'+url);toast('말씀과 링크를 복사했어요')}catch(e){toast('링크: '+url)}
+  };
+  document.querySelectorAll('.soon').forEach(s=>s.setAttribute('aria-disabled','true'));
+})();
+</script>
+</body>
+</html>

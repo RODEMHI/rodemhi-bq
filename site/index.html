@@ -373,6 +373,8 @@ function modeScreen(){
     if(!isOpen(k)){alertNote('🔒 '+MODES[k].label+'은(는) '+MODES[GATE[k]].label+'을 3번 이상 풀고 최근 3번 평균이 70% 이상이면 열려요.');return}
     if(k==='study'){const o=$('bookOpt');o.hidden=!o.hidden;if(!o.hidden)o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
     cfg.mode=k;begin()};
+  // 새 메인(/new)에서 넘어온 바로가기: /#go-beg 처럼 오면 그 메뉴를 눌러 준 것처럼 시작
+  {const g=/^#go-(all|beg|mid|adv|study)$/.exec(location.hash);if(g&&!modeScreen.go){modeScreen.go=true;history.replaceState(null,'',location.pathname+location.search);const b=$('modeSel').querySelector('[data-k="'+g[1]+'"]');if(b)setTimeout(()=>b.click(),60)}}
   $('bookSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.book=b.dataset.b;cfg.mode='study';press($('bookSel'),'b',cfg.book);begin()};
   $('back').onclick=renameScreen;
   if($('addHome'))$('addHome').onclick=installApp;
