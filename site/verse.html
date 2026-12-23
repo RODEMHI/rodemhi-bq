@@ -55,6 +55,13 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .row .lb{color:var(--mute);font-size:13px;width:44px}
 .vsel{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR";max-width:100%}
+.hrow{display:flex;align-items:center;gap:8px}
+.qbtn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--wine);background:var(--card);color:var(--wine);font:700 16px/1 "Noto Sans KR";cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.qbtn[aria-expanded=true]{background:var(--wine);color:#fff}
+.vhelp{background:var(--wineSoft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;margin:0 0 6px}
+.vhelp b{color:var(--wine)}.vhelp ol{margin:6px 0 4px;padding-left:20px}.vhelp p{margin:4px 0}.vhelp .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.vhelp .tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:500 13px "Noto Sans KR";cursor:pointer}
+.vhelp .tabs button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
 .play{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--wine);color:#fff;font:700 18px "Noto Sans KR";cursor:pointer;margin-top:12px}
 .play.on{background:#3a2a2e}
 .done{width:100%;min-height:52px;border:1.5px solid var(--gold);border-radius:14px;background:#fdf3dc;color:#6b4a12;font:700 17px "Noto Sans KR";cursor:pointer}
@@ -93,7 +100,8 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
     <p class="hint" id="stHint">소리 내어 읽으며 외워 보세요. 가려진 말은 누르면 보여요.</p>
 
     <section class="box" aria-labelledby="lsT">
-      <h2 id="lsT">🔊 반복해서 듣기</h2>
+      <h2 id="lsT" class="hrow">🔊 반복해서 듣기 <button type="button" class="qbtn" id="vHelpBtn" aria-expanded="false" aria-controls="vHelp" title="목소리 바꾸는 방법">?</button></h2>
+      <div class="vhelp" id="vHelp" hidden></div>
       <div class="row"><span class="lb">횟수</span><span id="rep"></span></div>
       <div class="row"><span class="lb">속도</span><span id="spd"></span></div>
       <div class="row" id="vRow" hidden><span class="lb">목소리</span><select id="vSel" class="vsel" aria-label="목소리 고르기"></select></div>
@@ -190,6 +198,17 @@ function ttsHelp(){
   $('noTts').innerHTML='이 화면에서는 소리 듣기가 지원되지 않아요.'+(k?' 휴대폰 기본 브라우저로 열면 들을 수 있어요.<br><button type="button" id="ext">기본 브라우저로 열기</button>':' 크롬이나 사파리에서 열어 주세요.');
   if(k)$('ext').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
 }
+
+// ---- 목소리 바꾸는 방법(기기별 안내) ----
+const HELP={
+  galaxy:['갤럭시·안드로이드','<p>브라우저는 <b>휴대폰에 설정된 목소리</b>로 읽어 줘요. 휴대폰 설정에서 바꾸면 여기서도 바뀝니다.</p><ol><li><b>설정 → 일반 → 텍스트 음성 변환</b>(또는 글자를 음성으로 변환)</li><li><b>기본 엔진</b>을 고르세요: 삼성 TTS 엔진 또는 Google 음성 인식 및 합성</li><li>엔진 옆 <b>⚙️ → 언어/음성 데이터 설치 → 한국어</b>에서 목소리를 고르고 <b>듣기</b>로 미리 들어 보세요</li><li>이 화면을 <b>새로고침</b>하고 듣기를 누르면 바뀐 목소리로 읽어요</li></ol><p>메뉴 이름은 기종에 따라 조금 다를 수 있어요.</p>'],
+  iphone:['아이폰·아이패드','<ol><li><b>설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어</b></li><li>원하는 목소리(유나, 수아 등)를 눌러 <b>내려받기</b> 하세요. ‘향상된’ 목소리가 더 자연스러워요</li><li>사파리에서 이 화면을 <b>새로고침</b>하면 위 <b>목소리</b> 칸에서 고를 수 있어요</li></ol>'],
+  pc:['PC(엣지·크롬)','<ol><li><b>엣지</b>로 열면 자연스러운 한국어 온라인 목소리가 여러 개 나와요</li><li>위 <b>목소리</b> 칸에서 골라 보세요(고르면 바로 미리 들려줘요)</li><li>윈도우 <b>설정 → 시간 및 언어 → 음성</b>에서 한국어 음성을 추가하면 목록이 늘어나요</li></ol>'],
+  kakao:['카카오톡 안에서','<p>카카오톡 안에서는 소리 듣기가 안 될 수 있어요. 아래 <b>기본 브라우저로 열기</b>나 카톡 오른쪽 위 <b>⋮ → 다른 브라우저로 열기</b>를 누른 뒤, 기기에 맞는 방법을 따라 해 주세요.</p>']};
+const ua=navigator.userAgent,devKey=/KAKAOTALK/i.test(ua)?'kakao':/iPhone|iPad|iPod|Macintosh.*Mobile/i.test(ua)?'iphone':/Android/i.test(ua)?'galaxy':'pc';
+function showHelp(k){$('vHelp').innerHTML='<div class="tabs">'+Object.keys(HELP).map(x=>'<button type="button" data-h="'+x+'" aria-pressed="'+(x===k)+'">'+HELP[x][0]+'</button>').join('')+'</div>'+HELP[k][1]}
+$('vHelpBtn').onclick=()=>{const o=$('vHelp'),open=o.hidden;if(open)showHelp(devKey);o.hidden=!open;$('vHelpBtn').setAttribute('aria-expanded',open)};
+$('vHelp').onclick=e=>{const b=e.target.closest('[data-h]');if(b)showHelp(b.dataset.h)};
 
 // ---- 외웠어요 · 연속 일수 ----
 function stat(){
