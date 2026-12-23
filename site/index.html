@@ -242,7 +242,10 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
   const now=new Date(Date.now()+9*3600e3), W='일월화수목금토';
   $('date').textContent=(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일 '+W[now.getUTCDay()]+'요일';
 
-  try{const v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))$('bqKey').textContent='나의 BQ '+Math.round(+v.score)}catch(e){}
+  /* 나의 BQ: 퀴즈 화면과 같은 방식(공식 기록 평균, 없으면 마지막 점수) */
+  try{const a=JSON.parse(localStorage.getItem('bq-official')||'[]'),ok=Array.isArray(a)?a.filter(x=>x&&isFinite(+x.score)):[];let q=null;
+    if(ok.length)q=Math.round(ok.reduce((t,x)=>t+(+x.score),0)/ok.length);else{const v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))q=Math.round(+v.score)}
+    if(q!=null){$('bqKey').textContent='나의 BQ '+q}}catch(e){}
 
   let V=null;
   fetch('/api/verse').then(r=>r.json()).then(v=>{V=v;
