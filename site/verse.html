@@ -145,15 +145,18 @@ const chips=(box,list,cur,set)=>{$(box).innerHTML=list.map(([v,l])=>'<button typ
 chips('rep',[[1,'1번'],[3,'3번'],[5,'5번'],[10,'10번']],reps,v=>reps=v);
 chips('spd',[[0.7,'천천히'],[0.9,'보통'],[1.1,'빠르게']],rate,v=>rate=v);
 let playing=false,count=0;
+// 숫자를 한자어로 읽게 바꿉니다(3장 → 삼장, 14절 → 십사절, 119 → 백십구)
+const sino=n=>{const d=['','일','이','삼','사','오','육','칠','팔','구'];n=+n;if(!n)return '영';let o='';const u=[[1000,'천'],[100,'백'],[10,'십']];for(const [v,w] of u){const q=Math.floor(n/v);if(q){o+=(q>1?d[q]:'')+w;n%=v}}return o+d[n]};
+const spoken=t=>String(t).replace(/\d+/g,sino);
 const voice=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));return vs.find(v=>/google|yuna|heami|sunhi|female/i.test(v.name))||vs[0]||null};
 function stop(){playing=false;try{speechSynthesis.cancel()}catch(_){}$('play').textContent='🔊 듣기 시작';$('play').classList.remove('on');for(const w of document.querySelectorAll('.w.say'))w.classList.remove('say')}
 function speakOnce(){
   if(!playing)return;
   if(count>=reps){stop();toast('🙏 '+reps+'번 들었어요. 이제 소리 내어 따라 해 보세요!');return}
   count++;$('play').textContent='⏹ 멈추기 · '+count+'/'+reps;
-  const u=new SpeechSynthesisUtterance(V.name+'. '+V.text);
+  const sn=spoken(V.name),u=new SpeechSynthesisUtterance(sn+'. '+V.text);
   u.lang='ko-KR';u.rate=rate;const vc=voice();if(vc)u.voice=vc;
-  const ws=[...document.querySelectorAll('#text .w')],off=V.name.length+2;
+  const ws=[...document.querySelectorAll('#text .w')],off=sn.length+2;
   let starts=[],p=0;for(const w of words()){const k=V.text.indexOf(w,p);starts.push(k);p=k+w.length}
   u.onboundary=e=>{const c=e.charIndex-off;if(c<0)return;let i=0;while(i+1<starts.length&&starts[i+1]<=c)i++;ws.forEach((w,j)=>w.classList.toggle('say',j===i))};
   u.onend=()=>{for(const w of ws)w.classList.remove('say');if(playing)setTimeout(speakOnce,900)};
