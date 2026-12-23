@@ -60,7 +60,7 @@ const FIXED = [1, 2, 3, 4, 5].flatMap(lv => {
 const BOOKS = (() => { const m = new Map(); for (const b of BANK) if (b.book) m.set(b.book, (m.get(b.book) || 0) + 1); return [...m]; })();
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const pub = b => ({ id: b.id, lv: b.lv, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: b.book });
+const pub = b => ({ id: b.id, lv: b.lv, b: Math.round(bOf(b) * 100) / 100, dom: b.dom, q: b.q, opts: b.opts, ref: b.ref, book: b.book });
 const ids = (v, max) => new Set((Array.isArray(v) ? v : []).slice(0, max).map(x => String(x).slice(0, 16)));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -75,6 +75,19 @@ async function loadHard(env) {
     HARD = new Set(Object.entries(st).filter(([, [n, k]]) => n >= 5 && k / n < 0.45).map(([id]) => id));
   } catch (_) { HARD_AT = 0; }
 }
+// ---- 문제 난이도 보정: 관리자 화면에서 실제 정답률로 계산한 난이도(kv 'calib')를 씁니다. 없으면 ★ 기준(lv-3) ----
+let CAL = new Map(), CAL_AT = 0;
+async function loadCal(env) {
+  if (!env.DB || Date.now() - CAL_AT < 10 * 60000) return;
+  CAL_AT = Date.now();
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run();
+    const row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'calib'").first();
+    const o = row ? JSON.parse(row.v) : null;
+    CAL = new Map(o && o.b ? Object.entries(o.b).filter(([id, v]) => BYID.has(id) && Number.isFinite(v)) : []);
+  } catch (_) { CAL_AT = 0; }
+}
+const bOf = b => CAL.has(b.id) ? CAL.get(b.id) : b.lv - 3;
 const begOk = b => !HARD.has(b.id) && !/성경 어디에|몇 장 몇 절/.test(b.q);
 
 // 단계·학습·암송·함께 풀기 문제지
@@ -126,7 +139,7 @@ function pickNext(used, seen, target, dom) {
   if (fd.length) pool = fd; else if (fresh.length) pool = fresh; else if (inDom.length) pool = inDom;
   let best = null, bd = Infinity;
   for (const b of pool) {
-    const d = Math.abs(b.lv - 3 - target) + Math.random() * 0.4 + (seen.has(b.id) ? 3 : 0) + (b.triv ? 1.2 : 0) - (isCore(b) && !seen.has(b.id) ? 0.4 : 0);
+    const d = Math.abs(bOf(b) - target) + Math.random() * 0.4 + (seen.has(b.id) ? 3 : 0) + (b.triv ? 1.2 : 0) - (isCore(b) && !seen.has(b.id) ? 0.4 : 0);
     if (d < bd) { bd = d; best = b; }
   }
   return best;
@@ -328,6 +341,26 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/calib') { // 관리자: 난이도 보정 — GET 자료(풀이 기록), POST 저장
+    const k = (url.searchParams.get('key') || '').trim();
+    if (!env.ADMIN_KEY || k !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run();
+    if (req.method === 'POST') {
+      let o = {}; try { o = await req.json(); } catch (_) {}
+      const b = {}; for (const [id, v] of Object.entries(o.b || {})) if (BYID.has(id) && Number.isFinite(+v)) b[id] = Math.max(-4, Math.min(4, Math.round(+v * 100) / 100));
+      const meta = { at: Date.now(), runs: +o.runs || 0, resp: +o.resp || 0, items: Object.keys(b).length };
+      await env.DB.prepare("INSERT INTO kv (k, v) VALUES ('calib', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify({ ...meta, b })).run();
+      CAL_AT = 0;
+      return json({ ok: true, ...meta });
+    }
+    const rows = (await env.DB.prepare('SELECT mode, official, score, r FROM runs ORDER BY ts DESC LIMIT 20000').all()).results;
+    const lv = {}, runs = [];
+    for (const x of rows) { let r = []; try { r = JSON.parse(x.r); } catch (_) {} r = r.filter(a => Array.isArray(a) && BYID.has(a[0])); if (!r.length) continue;
+      for (const [id] of r) lv[id] = BYID.get(id).lv; runs.push([x.mode, x.official ? 1 : 0, x.score, r.map(a => [a[0], a[1] ? 1 : 0])]); }
+    const cur = await env.DB.prepare("SELECT v FROM kv WHERE k = 'calib'").first();
+    let meta = null; try { const o = cur && JSON.parse(cur.v); if (o) meta = { at: o.at, runs: o.runs, resp: o.resp, items: o.items }; } catch (_) {}
+    return json({ ok: true, runs, lv, current: meta });
+  }
   if (p === '/api/verse/req' || p === '/api/verse/reqs') return verseReq(req, url, env);
   if (p === '/api/tts/info') { const l = ttsVoices(env); return json({ ok: true, enabled: l.length > 0, voices: l.map(({ id, label }) => ({ id, label })) }); }
   if (p === '/api/tts') return tts(url, env);
@@ -354,10 +387,12 @@ async function api(req, url, env) {
   let b; try { b = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
   if (p === '/api/set') {
     if (b.mode === 'beg') await loadHard(env);
+    await loadCal(env);
     const items = drawSet(String(b.mode || ''), String(b.book || '').slice(0, 30), seenOf(ids(b.seen, 3000)), Array.isArray(b.domOrder) ? b.domOrder.map(String) : []);
     return items ? json({ ok: true, items: items.map(pub) }) : json({ ok: false, error: 'mode' }, 400);
   }
   if (p === '/api/next') {
+    await loadCal(env);
     const t = Math.max(-4, Math.min(4, Number(b.target) || 0));
     const it = pickNext(ids(b.used, 60), seenOf(ids(b.seen, 3000)), t, DOMS.includes(b.dom) ? b.dom : DOMS[0]);
     return json({ ok: true, item: it ? pub(it) : null });

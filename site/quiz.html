@@ -185,6 +185,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">문제 난이도 보정 <span class="note" style="font-size:13px">실제 정답률로 문제 난이도를 다시 계산 · 이미 받은 점수는 그대로</span></h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="calRun" style="min-height:38px;padding:4px 14px">계산해 보기</button><button type="button" id="calSave" style="min-height:38px;padding:4px 14px" disabled>이 결과로 적용</button></div>
+  <div id="calOut" class="note" style="margin:8px 0 0" hidden></div>
   <h3 style="font-size:16px;margin:18px 0 8px">말씀 추천 <span class="note" style="font-size:13px">구독자가 외우고 싶다고 추천한 말씀 · 많은 순</span></h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="vrqSt" style="min-height:38px;padding:4px 14px">추천 목록 보기</button></div>
   <div id="vrqOut" class="note" style="margin:8px 0 0" hidden></div>
@@ -266,7 +269,7 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
 const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const GRID=[];for(let t=-4;t<=4.0001;t+=0.1)GRID.push(+t.toFixed(2));
 const P=(th,b)=>0.25+0.75/(1+Math.exp(-1.7*(th-b)));
-const eap=resp=>{let num=0,den=0,sq=0;for(const t of GRID){let w=Math.exp(-(t**2)/2);for(const r of resp){const p=P(t,r.lv-3);w*=r.ok?p:1-p}num+=w*t;den+=w;sq+=w*t*t}const m=num/den;return{m,se:Math.sqrt(Math.max(sq/den-m*m,0))}};
+const eap=resp=>{let num=0,den=0,sq=0;for(const t of GRID){let w=Math.exp(-(t**2)/2);for(const r of resp){const p=P(t,r.b!=null?r.b:r.lv-3);w*=r.ok?p:1-p}num+=w*t;den+=w;sq+=w*t*t}const m=num/den;return{m,se:Math.sqrt(Math.max(sq/den-m*m,0))}};
 const toBQ=t=>Math.round(Math.min(160,Math.max(40,100+15*t)));
 const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
 const topPct=t=>Math.max(0.1,(1-0.5*(1+erf(t/Math.SQRT2)))*100);
@@ -455,7 +458,7 @@ function answer(k){
   for(const b of dock.querySelectorAll('button'))b.disabled=true;
   const timeout=k<0,choice=timeout?'시간 초과':c.opts[k],ans=c.it.opts[0],ok=!timeout&&choice===ans;
   say(timeout?'⏱ 시간 초과':esc(choice),'me');
-  S.resp.push({id:c.it.id,lv:c.it.lv,dom:c.it.dom,ok,choice});
+  S.resp.push({id:c.it.id,lv:c.it.lv,b:c.it.b,dom:c.it.dom,ok,choice});
   {const sn=LS.get('bq-seen',[]);const arr=Array.isArray(sn)?sn:[];if(!arr.includes(c.it.id)){arr.push(c.it.id);LS.set('bq-seen',arr.slice(-3000))}}
   if(S.mode==='study'){say((ok?'정답입니다. <span class="ref">'+esc(c.it.ref)+'</span>':'아쉽네요. 정답은 <b>'+esc(ans)+'</b>입니다. <span class="ref">'+esc(c.it.ref)+'</span>')+flagBtn(c.it.id,choice),ok?'host ok':'host no');update();const run=S;setTimeout(()=>{if(S!==run)return;if(REP.open)REP.pending=true;else next()},1400);return}
   update();setTimeout(next,450);
@@ -666,6 +669,52 @@ if(location.hash==='#admin'){$('admin').hidden=false;
       if(!j.items.length){o.textContent='아직 추천이 없습니다.';return}
       o.innerHTML='<p style="margin:0 0 6px">모두 '+j.total+'건 · '+j.people+'명</p><div class="scroll"><table><thead><tr><th>말씀</th><th>추천</th><th>암송 목록</th><th>한마디</th></tr></thead><tbody>'+j.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.n+'명</td><td>'+(x.inList?'있음':'<b>추가 후보</b>')+'</td><td>'+esc(x.notes||'')+'</td></tr>').join('')+'</tbody></table></div>'}
     catch(_){o.textContent='연결하지 못했습니다.'}};
+  // ---- 문제 난이도 보정: 풀이 기록으로 사람 실력과 문제 난이도를 함께 추정(★ 기준에서 너무 멀어지지 않게 묶음) ----
+  let CALR=null;
+  $('calRun').onclick=async()=>{const k=$('akey').value,o=$('calOut');o.hidden=false;$('calSave').disabled=true;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}
+    o.textContent='풀이 기록을 불러오는 중…';
+    let d;try{d=await (await fetch('/api/calib?key='+encodeURIComponent(k),{cache:'no-store'})).json()}catch(_){o.textContent='연결하지 못했습니다.';return}
+    if(d.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
+    o.textContent='계산 중… (풀이 '+d.runs.length+'회)';await new Promise(r=>setTimeout(r,30));
+    const runs=d.runs,lv=d.lv,ids=Object.keys(lv),G=[];for(let t=-4;t<=4.0001;t+=0.1)G.push(t);
+    const B={};for(const id of ids)B[id]=lv[id]-3;
+    const byItem={};runs.forEach((x,ri)=>{for(const [id,ok] of x[3])(byItem[id]||(byItem[id]=[])).push([ri,ok])});
+    const th=new Array(runs.length).fill(0);
+    const P2=(t,b)=>0.25+0.75/(1+Math.exp(-1.7*(t-b)));
+    const estTh=(r,BB)=>{let num=0,den=0;for(const t of G){let w=Math.exp(-t*t/2);for(const [id,ok] of r){const p=P2(t,BB[id]);w*=ok?p:1-p}num+=w*t;den+=w}return num/den};
+    // 문제 난이도 = 단계(★) 평균 + 문제별 차이. 단계 평균은 실제 기록으로 자유롭게 정하고(사람 실력은 평균 0 기준),
+    // 문제별 차이는 기록이 적으면 0 쪽으로 묶어 둠(표준편차 0.7)
+    const MG=[];for(let b=-4;b<=4.0001;b+=0.05)MG.push(b);const DG=[];for(let b=-2.5;b<=2.5001;b+=0.1)DG.push(b);
+    const mu={1:-2,2:-1,3:0,4:1,5:2},dl={};for(const id of ids)dl[id]=0;
+    const setB=()=>{for(const id of ids)B[id]=mu[lv[id]]+dl[id]};
+    for(let it=0;it<8;it++){
+      runs.forEach((x,ri)=>{th[ri]=estTh(x[3],B)});
+      for(const L of [1,2,3,4,5]){const xs=ids.filter(id=>lv[id]===L);if(!xs.length||xs.reduce((p,id)=>p+(byItem[id]||[]).length,0)<200)continue;let best=mu[L],bl=-Infinity;
+        for(const m of MG){let l=-((m-(L-3))**2)/2;for(const id of xs)for(const [ri,ok] of (byItem[id]||[])){const p=P2(th[ri],m+dl[id]);l+=Math.log(ok?p:1-p)}if(l>bl){bl=l;best=m}}mu[L]=best}
+      for(const id of ids){const rs=byItem[id]||[];let best=0,bl=-Infinity;
+        for(const d0 of DG){let l=-(d0*d0)/(2*0.49);for(const [ri,ok] of rs){const p=P2(th[ri],mu[lv[id]]+d0);l+=Math.log(ok?p:1-p)}if(l>bl){bl=l;best=d0}}dl[id]=best}
+      setB();
+    }
+    for(const id of ids)B[id]=Math.round(B[id]*100)/100;
+    // 미리보기: 공식 종합 응시를 새 난이도로 다시 계산했을 때
+    const off=runs.filter(x=>x[0]==='all'&&x[1]);const bq=t=>Math.round(Math.min(160,Math.max(40,100+15*t)));
+    const oldS=off.map(x=>x[2]),newS=off.map(x=>bq(estTh(x[3],B)));
+    const st=a=>a.length?{avg:Math.round(a.reduce((p,c)=>p+c,0)/a.length),max:Math.max(...a),min:Math.min(...a)}:{avg:'-',max:'-',min:'-'};
+    const so=st(oldS),sn=st(newS);
+    const lvRow=[1,2,3,4,5].map(L=>{const xs=ids.filter(id=>lv[id]===L);if(!xs.length)return '';const n=xs.reduce((p,id)=>p+(byItem[id]||[]).length,0),acc=xs.reduce((p,id)=>p+(byItem[id]||[]).filter(r=>r[1]).length,0);
+      return '<tr><td>★'+L+'</td><td>'+xs.length+'</td><td>'+(n?Math.round(acc/n*100)+'%':'-')+'</td><td>'+(L-3)+'</td><td>'+(xs.reduce((p,id)=>p+B[id],0)/xs.length).toFixed(2)+'</td></tr>'}).join('');
+    const moved=ids.filter(id=>Math.abs(B[id]-(lv[id]-3))>=0.5).length,resp=runs.reduce((p,x)=>p+x[3].length,0);
+    CALR={b:B,runs:runs.length,resp};
+    o.innerHTML='<p style="margin:0 0 6px">풀이 '+runs.length+'회 · 응답 '+resp+'개 · 기록이 있는 문제 '+ids.length+'개 · 난이도가 0.5 이상 바뀐 문제 '+moved+'개'+(d.current?'<br>지금 적용된 보정: '+new Date(d.current.at).toLocaleString('ko-KR')+' ('+d.current.items+'문제)':'<br>아직 적용된 보정이 없습니다.')+'</p>'
+      +'<div class="scroll"><table><thead><tr><th>공식 종합 BQ</th><th>평균</th><th>최고</th><th>최저</th></tr></thead><tbody><tr><td>지금</td><td>'+so.avg+'</td><td>'+so.max+'</td><td>'+so.min+'</td></tr><tr><td><b>보정 후 (같은 답안으로)</b></td><td><b>'+sn.avg+'</b></td><td>'+sn.max+'</td><td>'+sn.min+'</td></tr></tbody></table></div>'
+      +'<div class="scroll" style="margin-top:8px"><table><thead><tr><th>표시</th><th>문제 수</th><th>실제 정답률</th><th>지금 난이도</th><th>보정 난이도(평균)</th></tr></thead><tbody>'+lvRow+'</tbody></table></div>'
+      +'<p style="margin:6px 0 0">이미 받은 점수는 바뀌지 않고, 적용한 뒤 새로 푸는 문제부터 보정 난이도로 계산됩니다.</p>';
+    $('calSave').disabled=false};
+  $('calSave').onclick=async()=>{const k=$('akey').value,o=$('calOut');if(!CALR)return;
+    if(!confirm('이 결과로 문제 난이도를 보정할까요? 이미 받은 점수는 바뀌지 않습니다.'))return;
+    $('calSave').disabled=true;
+    try{const r=await (await fetch('/api/calib?key='+encodeURIComponent(k),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(CALR)})).json();
+      o.insertAdjacentHTML('beforeend','<p style="margin:6px 0 0"><b>'+(r.ok?'적용했습니다: '+r.items+'문제 · 10분 안에 모든 응시에 반영됩니다.':'적용하지 못했습니다.')+'</b></p>')}catch(_){o.insertAdjacentHTML('beforeend','<p>연결하지 못했습니다.</p>');$('calSave').disabled=false}};
   let ttsRun=false;
   const ttsInfo=async()=>{const k=$('akey').value,o=$('ttsOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return null}
     const j=await (await fetch('/api/tts/status?key='+encodeURIComponent(k),{cache:'no-store'})).json();
