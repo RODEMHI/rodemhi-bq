@@ -25,7 +25,9 @@ const BANK = (RAW.items || []).filter(x => Array.isArray(x) && [1, 2, 3, 4, 5].i
   .map(([lv, dom, q, opts, ref, book, t]) => ({ id: 'q' + hash(q).toString(36), lv, dom: dom === '지리·역사' ? '구약' : dom, triv: t === 1, ess: t === 2, nod: t === 3, q, opts: opts.map(String), ref: String(ref || ''), book: String(book || '') }));
 // 암송 말씀 문제(440개)는 data/verses_text.json 의 개역개정 본문으로 바꿔 냅니다.
 // 문제 id·해설·절기 고정 문제는 원래 문장(qk) 기준이라 통계·오늘의 퀴즈 순서는 그대로입니다.
+// quizUse:false 이면 퀴즈는 개역한글(저작권 만료본) 그대로, 암송 화면만 개역개정
 (() => {
+  if (VERSE_TEXT.quizUse === false) return;
   const T = Object.assign({}, VERSE_TEXT.texts || {}, VERSE_TEXT.quiz || {}), VER = VERSE_TEXT.version || '개역개정', base = r => String(r).replace(/\s*\(.*\)\s*$/, '').trim();
   const old = new Map(); // 개역한글 본문 → 장절
   for (const b of BANK) { if (b.book !== '암송 말씀') continue; const m = /「(.+)」/.exec(b.q); if (m) old.set(m[1], base(b.ref)); }
