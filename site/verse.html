@@ -162,7 +162,13 @@ const koVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test
 const voice=()=>{const vs=koVoices(),pick=(load().voice||'');return vs.find(v=>v.voiceURI===pick)||vs.find(v=>/google|yuna|heami|sunhi|female/i.test(v.name))||vs[0]||null};
 // 목소리 고르기: 이 기기에 한국어 목소리가 2개 이상일 때만 보여 줍니다.
 const vLabel=(v,i)=>{const n=v.name.replace(/Microsoft|Google|\(.*?\)|Korean|Korea|한국어|Online|Natural|-|_/gi,' ').replace(/\s+/g,' ').trim();return '목소리 '+(i+1)+(n?' · '+n:'')+(v.localService===false?' (인터넷)':'')};
+function cloudVoices(list){
+  $('vRow').innerHTML='<span class="lb">목소리</span><span id="cvs"></span>';$('vRow').hidden=false;
+  chips('cvs',list.map((v,i)=>[i,v.label]),list.findIndex(v=>v.id===cloudVoice()),i=>{const s=load();s.cloudVoice=list[i].id;save(s);if(playing)stop();
+    if(!audio)audio=new Audio();const src='/api/tts?r='+encodeURIComponent(V.ref)+'&v='+list[i].id;audio.src=src;audio.dataset.src=src;audio.playbackRate=RATE[rate]||1;audio.onended=null;audio.ontimeupdate=null;audio.play().catch(()=>{})});
+}
 function fillVoices(){
+  if(CLOUD)return;
   const vs=koVoices();if(vs.length<2){$('vRow').hidden=true;return}
   const cur=voice();
   $('vSel').innerHTML=vs.map((v,i)=>'<option value="'+esc(v.voiceURI)+'"'+(cur&&cur.voiceURI===v.voiceURI?' selected':'')+'>'+esc(vLabel(v,i))+'</option>').join('');
@@ -170,7 +176,7 @@ function fillVoices(){
 }
 $('vSel').onchange=()=>{const s=load();s.voice=$('vSel').value;save(s);if(playing)stop();
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('말씀을 이 목소리로 읽어 드릴게요');u.lang='ko-KR';u.rate=rate;const vc=voice();if(vc)u.voice=vc;speechSynthesis.speak(u)}catch(_){}};
-function stop(){playing=false;try{speechSynthesis.cancel()}catch(_){}$('play').textContent='🔊 듣기 시작';$('play').classList.remove('on');for(const w of document.querySelectorAll('.w.say'))w.classList.remove('say')}
+function stop(){playing=false;try{speechSynthesis.cancel()}catch(_){}try{if(audio){audio.pause();audio.ontimeupdate=null}}catch(_){}$('play').textContent='🔊 듣기 시작';$('play').classList.remove('on');for(const w of document.querySelectorAll('.w.say'))w.classList.remove('say')}
 function speakOnce(){
   if(!playing)return;
   if(count>=reps){stop();toast('🙏 '+reps+'번 들었어요. 이제 소리 내어 따라 해 보세요!');return}
@@ -184,9 +190,32 @@ function speakOnce(){
   u.onerror=e=>{if(!playing)return;stop();if(e&&e.error!=='interrupted'&&e.error!=='canceled')toast('이 기기에서는 음성을 재생할 수 없어요. 크롬이나 사파리에서 열어 보세요.')};
   speechSynthesis.speak(u);
 }
+// ---- AI 음성(서버에서 만든 MP3): 켜져 있으면 이것으로 듣고, 카톡 안에서도 소리가 나요 ----
+let CLOUD=null,audio=null;
+const cloudVoice=()=>load().cloudVoice||'f1';
+const RATE={0.7:0.8,0.9:1,1.1:1.2};
+function cloudOnce(){
+  if(!playing)return;
+  if(count>=reps){stop();toast('🙏 '+reps+'번 들었어요. 이제 소리 내어 따라 해 보세요!');return}
+  count++;$('play').textContent='⏹ 멈추기 · '+count+'/'+reps;
+  const ws=[...document.querySelectorAll('#text .w')],sn=spoken(V.name),total=sn.length+2+V.text.length;
+  let starts=[],p=0;for(const w of words()){const k=V.text.indexOf(w,p);starts.push(k);p=k+w.length}
+  audio.playbackRate=RATE[rate]||1;audio.currentTime=0;
+  audio.ontimeupdate=()=>{if(!audio.duration)return;const c=audio.currentTime/audio.duration*total-(sn.length+2);if(c<0)return;let i=0;while(i+1<starts.length&&starts[i+1]<=c)i++;ws.forEach((w,j)=>w.classList.toggle('say',j===i))};
+  audio.onended=()=>{for(const w of ws)w.classList.remove('say');if(playing)setTimeout(cloudOnce,900)};
+  audio.play().catch(()=>{stop();toast('소리를 재생하지 못했어요. 무음 모드인지 확인해 주세요.')});
+}
+function cloudStart(){
+  const src='/api/tts?r='+encodeURIComponent(V.ref)+'&v='+cloudVoice();
+  if(!audio)audio=new Audio();
+  if(audio.dataset.src!==src){audio.src=src;audio.dataset.src=src;audio.preload='auto'}
+  audio.onerror=()=>{if(!playing)return;stop();if(TTS){CLOUD=false;toast('AI 음성을 불러오지 못해 휴대폰 목소리로 읽을게요.');$('play').click()}else toast('음성을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')};
+  playing=true;count=0;$('play').classList.add('on');$('play').textContent='⏳ 불러오는 중…';cloudOnce();
+}
 $('play').onclick=()=>{
-  if(!TTS){$('noTts').hidden=false;return}
   if(playing){stop();return}
+  if(CLOUD){cloudStart();return}
+  if(!TTS){$('noTts').hidden=false;return}
   playing=true;count=0;$('play').classList.add('on');
   try{speechSynthesis.cancel()}catch(_){}
   setTimeout(speakOnce,150);
@@ -246,7 +275,8 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toa
     $('sub').textContent=V.shared?'친구가 함께 외우자고 보낸 말씀이에요':kDate(V.date)+' · 매일 한 구절, 듣고 따라 하며 외워요';
     $('shared').hidden=!V.shared;
     $('ref').textContent=V.name;render();stat();
-    if(!TTS){ttsHelp();$('noTts').hidden=false}
+    try{const ti=await (await fetch('/api/tts/info',{cache:'no-store'})).json();if(ti.enabled&&ti.voices&&ti.voices.length){CLOUD=true;cloudVoices(ti.voices);$('vHelpBtn').hidden=true}}catch(_){}
+    if(!TTS&&!CLOUD){ttsHelp();$('noTts').hidden=false}
     $('load').hidden=true;$('app').hidden=false;
   }catch(_){$('load').textContent='말씀을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
 })();

@@ -210,6 +210,39 @@ function verseOf(date) {
   return { ok: true, date, no: day + 1, ...v, theme: se ? { id: se.s.id, name: se.s.name, emoji: se.s.emoji } : null };
 }
 
+// ---- 암송 말씀 AI 음성(구글 클라우드 음성): 구절·목소리마다 한 번 만들어 D1에 저장해 두고 계속 씁니다 ----
+// 비밀값 GOOGLE_TTS_KEY 가 없으면 꺼져 있고, 화면은 휴대폰 목소리로 읽습니다.
+const TTS_VOICES = [
+  { id: 'f1', label: '여성 1', names: ['ko-KR-Chirp3-HD-Kore', 'ko-KR-Neural2-A'] },
+  { id: 'f2', label: '여성 2', names: ['ko-KR-Chirp3-HD-Aoede', 'ko-KR-Neural2-B'] },
+  { id: 'm1', label: '남성 1', names: ['ko-KR-Chirp3-HD-Charon', 'ko-KR-Neural2-C'] },
+  { id: 'm2', label: '남성 2', names: ['ko-KR-Chirp3-HD-Fenrir', 'ko-KR-Wavenet-D'] },
+];
+const SINO = n => { const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구']; n = +n; if (!n) return '영'; let o = ''; for (const [v, w] of [[1000, '천'], [100, '백'], [10, '십']]) { const q = Math.floor(n / v); if (q) { o += (q > 1 ? d[q] : '') + w; n %= v; } } return o + d[n]; };
+async function tts(url, env) {
+  const r = url.searchParams.get('r') || '', vid = url.searchParams.get('v') || 'f1', V = VMAP.get(r), voice = TTS_VOICES.find(x => x.id === vid);
+  if (!env.GOOGLE_TTS_KEY) return json({ ok: false, error: 'off' }, 404);
+  if (!V || !voice) return json({ ok: false, error: 'bad' }, 400);
+  const db = env.DB, key = vid + '|' + r;
+  await db.prepare('CREATE TABLE IF NOT EXISTS tts (k TEXT PRIMARY KEY, v TEXT, audio BLOB, ts INTEGER)').run();
+  const hit = await db.prepare('SELECT audio FROM tts WHERE k = ?1').bind(key).first();
+  const send = buf => new Response(buf, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=2592000, immutable' } });
+  if (hit && hit.audio) return send(new Uint8Array(hit.audio));
+  const text = V.name.replace(/\d+/g, SINO) + '. ' + V.text;
+  for (const name of voice.names) {
+    const res = await fetch((env.TTS_TEST_URL || 'https://texttospeech.googleapis.com/v1/text:synthesize') + '?key=' + encodeURIComponent(env.GOOGLE_TTS_KEY), {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ input: { text }, voice: { languageCode: 'ko-KR', name }, audioConfig: { audioEncoding: 'MP3' } }),
+    });
+    if (!res.ok) continue;
+    const j = await res.json(); if (!j.audioContent) continue;
+    const bin = Uint8Array.from(atob(j.audioContent), c => c.charCodeAt(0));
+    await db.prepare('INSERT OR REPLACE INTO tts (k, v, audio, ts) VALUES (?1, ?2, ?3, ?4)').bind(key, name, bin, Date.now()).run();
+    return send(bin);
+  }
+  return json({ ok: false, error: 'tts' }, 502);
+}
+
 // ---- 실시간 대회: 출제 범위·난이도에 맞춰 문제를 뽑습니다 ----
 const OT = ['창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하', '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언', '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스', '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기'];
 const NT = ['마태복음', '마가복음', '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서', '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서', '베드로후서', '요한일서', '요한이서', '요한삼서', '유다서', '요한계시록'];
@@ -233,6 +266,8 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/tts/info') return json({ ok: true, enabled: !!env.GOOGLE_TTS_KEY, voices: TTS_VOICES.map(({ id, label }) => ({ id, label })) });
+  if (p === '/api/tts') return tts(url, env);
   if (p === '/api/verse') { // ?r=장절(공유 링크) 또는 ?date=오늘 이전 날짜
     const r = url.searchParams.get('r'), d = url.searchParams.get('date'), today = kstDate();
     if (r && VMAP.has(r)) { const v = verseOf(today); const x = VMAP.get(r); return json(x.ref === v.ref ? v : { ok: true, date: today, shared: true, ...x, theme: null }); }
