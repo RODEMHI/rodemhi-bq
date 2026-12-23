@@ -1,0 +1,16 @@
+/* 바이블허브 색상 테마 — 사용자가 /new(메인)에서 고른 색(localStorage bq-theme)을 html[data-color]로 받아 모든 화면에 적용 */
+:root[data-color=rose]{--wine:light-dark(#93364a,#7a3442);--wineSoft:light-dark(#f8e6e9,#3a2328);--hi:light-dark(#93364a,#f0a9b5);--gold:light-dark(#d39aa5,#b86f7d);--hdA:light-dark(#fbeef0,#3a2328);--hdB:light-dark(#f2d4d7,#2c1b1f);--hdInk:light-dark(#3a1a20,#fbe9ec);--hdBrand:light-dark(#93364a,#f0a9b5);--heroA:#b2566a;--heroB:#93364a;--heroC:#7a2a3b}
+:root.vp[data-color=rose]{--wine:light-dark(#93364a,#f0a9b5)}
+:root[data-color=sky]{--wine:light-dark(#2f5287,#2c4a75);--wineSoft:light-dark(#e8f0fa,#1f2b3d);--hi:light-dark(#2f5287,#9fc0ef);--gold:light-dark(#8fb0dd,#5a7aa8);--hdA:light-dark(#eef4fb,#1f2b3d);--hdB:light-dark(#d6e4f5,#172131);--hdInk:light-dark(#16263f,#e9f1fc);--hdBrand:light-dark(#2f5287,#9fc0ef);--heroA:#4a6fa5;--heroB:#2f5287;--heroC:#23406c}
+:root.vp[data-color=sky]{--wine:light-dark(#2f5287,#9fc0ef)}
+:root[data-color=mint]{--wine:light-dark(#2e6a4a,#2a5a40);--wineSoft:light-dark(#e6f3ea,#1d3026);--hi:light-dark(#2e6a4a,#9ad3b0);--gold:light-dark(#8fc2a0,#4f8a66);--hdA:light-dark(#eef7f1,#1d3026);--hdB:light-dark(#d5eadb,#152219);--hdInk:light-dark(#173226,#e6f4ea);--hdBrand:light-dark(#2e6a4a,#9ad3b0);--heroA:#4a8a66;--heroB:#2e6a4a;--heroC:#21523a}
+:root.vp[data-color=mint]{--wine:light-dark(#2e6a4a,#9ad3b0)}
+:root[data-color=lavender]{--wine:light-dark(#5b4692,#4d3c80);--wineSoft:light-dark(#efebf8,#2a2440);--hi:light-dark(#5b4692,#c3b2f0);--gold:light-dark(#b3a3dc,#7a68b0);--hdA:light-dark(#f4f1fb,#2a2440);--hdB:light-dark(#e3dcf2,#1f1a31);--hdInk:light-dark(#261d3d,#efeafb);--hdBrand:light-dark(#5b4692,#c3b2f0);--heroA:#7a64b0;--heroB:#5b4692;--heroC:#47377a}
+:root.vp[data-color=lavender]{--wine:light-dark(#5b4692,#c3b2f0)}
+:root[data-color] header{background:radial-gradient(ellipse at 50% 45%,var(--hdA) 0%,var(--hdB) 100%);color:var(--hdInk)}
+:root[data-color] header::before{opacity:.16;filter:invert(1) grayscale(1)}
+@media (prefers-color-scheme:dark){:root[data-color] header::before{filter:none;opacity:.22}}
+:root[data-color] header .brand{color:var(--hdBrand);border-color:var(--hdBrand)}
+:root[data-color] header .brand:hover{background:var(--wineSoft)}
+:root[data-color] header p{opacity:.85}
+:root[data-color] .modes button.hero,:root[data-color] .modes button.hero[aria-pressed=true]{background:radial-gradient(ellipse at 18% 25%,var(--heroA) 0%,var(--heroB) 50%,var(--heroC) 100%);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.12)}
