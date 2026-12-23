@@ -8,7 +8,7 @@
 .bh-top{position:sticky;top:0;z-index:50;background:var(--bh-bg);border-bottom:1px solid var(--bh-line);font:400 15px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--bh-ink);text-align:left;word-break:keep-all}
 .bh-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px 28px}
 .bh-logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--bh-ink);font:700 20px/1.2 "Gowun Batang",serif;white-space:nowrap}
-.bh-logo svg{stroke:var(--bh-deep)}
+.bh-mark{display:block;width:62px;height:31px;background:var(--bh-deep);-webkit-mask:url(/img/bh-mark.svg) center/contain no-repeat;mask:url(/img/bh-mark.svg) center/contain no-repeat;flex:none}
 .bh-nav{display:none;gap:24px;flex:1}
 .bh-nav a{color:var(--bh-ink);text-decoration:none;padding:10px 0;white-space:nowrap;border-bottom:2px solid transparent}
 .bh-nav a:hover{color:var(--bh-deep)}
