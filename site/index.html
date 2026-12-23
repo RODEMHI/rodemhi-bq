@@ -91,7 +91,14 @@ h1{margin:0;font-size:30px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
 .vbtns{display:flex;gap:10px;flex-wrap:wrap}
 .vbtns a,.vbtns button{min-height:46px;border-radius:8px;font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer}
 .vbtns .play{flex:1;background:var(--onAccent);color:var(--accent);font-weight:700;border:0}
-.vbtns .share{padding:0 16px;background:transparent;border:1px solid var(--aline);color:var(--onAccent)}
+.vbtns .share{width:46px;padding:0;background:transparent;border:1px solid var(--aline);color:var(--onAccent)}
+.vbtns .share:hover,.vbtns .share[aria-expanded=true]{background:var(--card);color:var(--ink)}
+.shwrap{position:relative}
+.shmenu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:6;min-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}
+.shmenu[hidden]{display:none}
+.shmenu button{justify-content:flex-start;width:100%;min-height:46px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:6px;cursor:pointer;text-align:left}
+.shmenu button:hover,.shmenu button:focus-visible{background:var(--ground);outline:none}
+.shmenu .kk{width:20px;height:20px;border-radius:5px;background:#fee500;color:#191919;font-weight:700;font-size:12px;display:grid;place-items:center}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
 a.card:hover{border-color:var(--aline);transform:translateY(-1px)}
@@ -190,7 +197,14 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
       <p class="ref" id="vName">&nbsp;</p>
       <div class="vbtns">
         <a class="play" href="/verse"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v4h3l4 3V4L6 7z"/><path d="M13 6.5a3.5 3.5 0 0 1 0 5"/></svg>듣고 외우기</a>
-        <button type="button" class="share" id="share">나누기</button>
+        <div class="shwrap">
+          <button type="button" class="share" id="share" aria-label="공유하기" aria-haspopup="true" aria-expanded="false" aria-controls="shmenu" title="공유하기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg></button>
+          <div class="shmenu" id="shmenu" role="menu" hidden>
+            <button type="button" role="menuitem" id="shKakao"><span class="kk" aria-hidden="true">K</span>카카오톡으로 보내기</button>
+            <button type="button" role="menuitem" id="shNative" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4"/><path d="M4 11v5h12v-5"/></svg>다른 앱으로 공유</button>
+            <button type="button" role="menuitem" id="shCopy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg>말씀과 링크 복사</button>
+          </div>
+        </div>
       </div>
     </article>
   </section>
@@ -269,12 +283,27 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
   }).catch(()=>{$('vText').textContent='오늘의 말씀을 불러오지 못했어요.';});
   fetch('/api/daily').then(r=>r.json()).then(d=>{if(d.theme&&d.theme.name)$('dKey').textContent=d.theme.name+' · 매일 3문제'}).catch(()=>{});
 
-  $('share').onclick=async()=>{
-    const url=location.origin+'/verse'+(V?'?r='+encodeURIComponent(V.ref)+'&from=share':'');
-    const text=V?'「'+V.text+'」 '+V.name:'오늘의 암송 말씀';
-    try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀 · 바이블허브',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
-    try{await navigator.clipboard.writeText(text+'\n'+url);toast('말씀과 링크를 복사했어요')}catch(e){toast('링크: '+url)}
-  };
+  // ---- 공유하기: 카카오톡 / 다른 앱 / 복사 ----
+  const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';let kakaoReady=null;
+  const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
+  const link=src=>location.origin+'/verse'+(V?'?r='+encodeURIComponent(V.ref)+'&from='+src:'?from='+src);
+  const plain=src=>V?'📜 오늘의 암송 말씀 · '+V.name+'\n「'+V.text+'」\n\n함께 듣고 외워요 👉 '+link(src):'📜 오늘의 암송 말씀\n👉 '+link(src);
+  const sb=$('share'),menu=$('shmenu');
+  if(navigator.share)$('shNative').hidden=false;
+  const close=()=>{menu.hidden=true;sb.setAttribute('aria-expanded','false')};
+  const open=()=>{menu.hidden=false;sb.setAttribute('aria-expanded','true');menu.querySelector('button:not([hidden])').focus()};
+  sb.onclick=e=>{e.stopPropagation();menu.hidden?open():close()};
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))close()});
+  menu.addEventListener('keydown',e=>{const items=[...menu.querySelectorAll('button:not([hidden])')],k=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){close();sb.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(k+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus()}});
+  const copy=async src=>{try{await navigator.clipboard.writeText(plain(src));toast('말씀과 링크를 복사했어요')}catch(e){prompt('아래 문구를 복사하세요',plain(src))}};
+  $('shCopy').onclick=()=>{close();copy('copy')};
+  $('shNative').onclick=async()=>{close();try{await navigator.share({title:'오늘의 암송 말씀 · 바이블허브',text:plain('share')})}catch(e){}};
+  $('shKakao').onclick=async()=>{close();
+    try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);const u=link('kakao'),t=V?V.text:'';
+      K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀'+(V?' · '+V.name:''),description:t.length>60?t.slice(0,58)+'…':t,imageUrl:'https://bq.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:u,webUrl:u}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:u,webUrl:u}}]});
+    }catch(e){if(navigator.share){try{await navigator.share({title:'오늘의 암송 말씀',text:plain('kakao')});return}catch(_){return}}copy('kakao');toast('카카오톡을 열 수 없어 말씀과 링크를 복사했어요. 카톡에 붙여 넣어 주세요.')}};
+
   document.querySelectorAll('.soon').forEach(s=>s.setAttribute('aria-disabled','true'));
 })();
 </script>
