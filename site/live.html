@@ -29,22 +29,22 @@ header .brand{position:absolute;right:16px;font-size:12px;opacity:.8}
 main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
 body.host main{max-width:1280px}
 h2{font:700 22px/1.4 "Gowun Batang",serif;margin:6px 0 12px}
-.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--card);margin-bottom:14px}
 .note{color:var(--mute);font-size:14px}
 label.f{display:block;font-weight:700;margin:14px 0 6px}
-input[type=text],input[type=tel],select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=tel],select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 textarea{min-height:70px}
-button{font:inherit;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;padding:8px 16px;text-align:center}
+button{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;padding:8px 16px;text-align:center}
 button.primary{background:var(--wine);color:#fff;border-color:var(--wine);font-weight:700}
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 0;min-height:42px;padding:6px 10px}
-.tree{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+.tree{border:1px solid var(--line,#ddd);border-radius:8px;padding:10px 12px;display:grid;gap:10px}
 .tree .tt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05em}
 .tree .tt small{font-weight:400;color:#888}
 .tree .gs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0 4px}
 @media(max-width:520px){.tree .gs{grid-template-columns:1fr}}
-.tree .g{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:6px 8px}
+.tree .g{border:1px solid var(--line,#e5e5e5);border-radius:8px;padding:6px 8px}
 .tree .gh{display:flex;align-items:center;gap:6px}
 .tree .gh label{flex:1;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:34px}
 .tree .gh button{border:0;background:none;color:var(--wine,#7a1f2b);font-size:.85em;padding:4px 6px;min-height:0;cursor:pointer}
@@ -56,7 +56,7 @@ button:disabled{opacity:.45;cursor:default}
 .bar{position:sticky;top:0;z-index:5;background:#fff3cd;color:#6b4e00;text-align:center;font-size:14px;padding:6px}
 /* 선택지 4색 */
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;color:#fff;font-weight:700;padding:14px 16px;text-align:left;min-height:64px;position:relative;overflow:hidden}
+.opt{display:flex;align-items:center;gap:12px;border:0;border-radius:8px;color:#fff;font-weight:700;padding:14px 16px;text-align:left;min-height:64px;position:relative;overflow:hidden}
 .opt .k{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);font-size:18px}
 .opt.o0{background:var(--c0)}.opt.o1{background:var(--c1)}.opt.o2{background:var(--c2)}.opt.o3{background:var(--c3)}
 .opt.dim{opacity:.28}.opt.pick{outline:4px solid var(--ink);outline-offset:2px}
@@ -69,10 +69,10 @@ button:disabled{opacity:.45;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--wineSoft);border-radius:999px;padding:4px 12px;font-size:15px}.chip.off{opacity:.45}
 table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td.n,th.n{text-align:right}
 .big{font:700 clamp(36px,6vw,96px)/1.1 "Gowun Batang",serif;color:var(--wine);letter-spacing:.06em}
-.result{border-radius:14px;padding:18px;text-align:center;color:#fff;font-weight:700;font-size:22px}
+.result{border-radius:8px;padding:18px;text-align:center;color:#fff;font-weight:700;font-size:22px}
 .result.ok{background:var(--good)}.result.no{background:var(--bad)}.result.none{background:#777}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;text-align:center;margin:10px 0 18px}
-.podium div{background:var(--wineSoft);border-radius:14px 14px 4px 4px;padding:14px 8px}
+.podium div{background:var(--wineSoft);border-radius:8px 14px 4px 4px;padding:14px 8px}
 .podium .p1{background:#f3e2b8;min-height:170px}.podium .p2{min-height:140px}.podium .p3{min-height:115px}
 .podium b{display:block;font-size:clamp(18px,2vw,28px)}.podium small{color:var(--mute)}
 .split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
@@ -83,7 +83,7 @@ body.host .opt{font-size:clamp(18px,1.8vw,30px);min-height:clamp(70px,9vh,120px)
 .qr img{width:min(260px,60vw);height:auto;image-rendering:pixelated;border:8px solid #fff;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
 .rq{border-top:1px solid var(--line);padding:10px 0}.rq:first-child{border-top:0}
 .rq .a{font-size:14px}.okc{color:var(--good)}.noc{color:var(--bad)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
 @media(max-width:600px){header{justify-content:space-between}header .brand{position:static}}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:16px}
 </style>
