@@ -129,6 +129,8 @@ h2{margin:0;font-size:22px}
 .gospel .k{font-size:12px;font-weight:500;color:var(--gospelLabel)}
 .gospel b{font-size:20px;line-height:1.4}
 .gospel p{flex:1 1 300px;margin:0;font-size:14px;line-height:1.7;color:var(--mute)}
+a.gospel{text-decoration:none;color:inherit;transition:transform .15s}a.gospel:hover{transform:translateY(-1px)}
+.gospel .gbtn{min-height:44px;padding:0 18px;border-radius:8px;background:var(--gospelLabel);color:var(--gospel);font-weight:700;font-size:15px;display:inline-flex;align-items:center}
 footer{margin-top:44px;background:var(--foot);transition:background .3s}
 .ft{max-width:1160px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
 .ft .n{display:flex;flex-direction:column;gap:4px}.ft .n b{font-size:18px}.ft .n span{font-size:13px;color:var(--mute)}
@@ -226,10 +228,11 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
     </section>
   </div>
 
-  <section class="gospel" aria-labelledby="h-gospel">
-    <div class="l"><span class="k">처음 만나는 성경 · 준비중</span><b class="serif" id="h-gospel">성경이 처음인 친구에게 건네는 퀴즈</b></div>
-    <p>교회에 다니지 않아도 재미있게 풀 수 있는 복음 퀴즈를 준비하고 있어요. 친구에게 링크 하나로 건넬 수 있게 만듭니다.</p>
-  </section>
+  <a class="gospel" href="/basics" aria-labelledby="h-gospel">
+    <div class="l"><span class="k">비신자·초신자 누구나 · 90문제</span><b class="serif" id="h-gospel">재미로 풀어보는 성경상식</b></div>
+    <p>교회에 다니지 않아도 재미있게 풀 수 있는 10문제씩 9부. 친구에게 링크 하나로 건네 보세요.</p>
+    <span class="gbtn">풀어 보기 ›</span>
+  </a>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

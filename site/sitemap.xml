@@ -5,4 +5,5 @@
   <url><loc>https://bq.biblehub.co.kr/today</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://bq.biblehub.co.kr/live</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bq.biblehub.co.kr/verse</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://bq.biblehub.co.kr/basics</loc><changefreq>monthly</changefreq></url>
 </urlset>
