@@ -420,6 +420,12 @@ export default {
     if (url.pathname.startsWith('/api/')) return api(req, url, env);
     // 오늘의 암송 말씀: verse.html에 그 구절의 카톡 미리보기(og)를 넣어 줍니다.
     // 시험용 주소였던 /new 는 새 첫 화면으로
+    // 관리자 화면: 퀴즈 화면 파일을 그대로 쓰되 관리자 부분만 보임(검색 제외)
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/quiz', req));
+      const h = new Headers(r.headers); h.set('X-Robots-Tag', 'noindex'); h.set('Cache-Control', 'no-store');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (url.pathname === '/new' || url.pathname === '/new/') return Response.redirect(url.origin + '/' + url.search, 301);
     if (url.pathname === '/verse' || url.pathname === '/verse/') {
       const page = await env.ASSETS.fetch(new Request(url.origin + '/verse', req));

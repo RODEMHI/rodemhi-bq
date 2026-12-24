@@ -136,6 +136,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}.gauge:first-child{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;align-items:center}.gauge:first-child .big{grid-row:span 3;font-size:52px}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button.hero,.modes button.hero[aria-pressed=true]{grid-column:1/-1}.msg{max-width:96%}.log{max-height:none}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}.band.show{animation:none}}
+body.admin-only>header,body.admin-only>main,body.admin-only #boardBand,body.admin-only .about,body.admin-only footer.copy{display:none!important}
+body.admin-only #admin{margin-top:24px}
 </style>
 <link rel="stylesheet" href="/color.css">
 <script src="/js/color.js"></script>
@@ -180,7 +182,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </section>
 <section class="wrap" id="admin" hidden data-nosnippet>
   <h2>관리자 통계</h2>
-  <p class="note">주소 끝에 #admin을 붙여 들어온 관리자용 화면입니다. Cloudflare에 넣어 둔 관리자 키(ADMIN_KEY)를 넣으면 참여 현황과 문항별 정답률을 불러옵니다. 이 기기에서는 키를 기억해 두었다가 다음부터 바로 보여 줍니다.</p>
+  <p class="note">관리자용 화면(bq.biblehub.co.kr/admin)입니다. Cloudflare에 넣어 둔 관리자 키(ADMIN_KEY)를 넣으면 참여 현황과 문항별 정답률을 불러옵니다. 이 기기에서는 키를 기억해 두었다가 다음부터 바로 보여 줍니다.</p>
   <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
@@ -648,7 +650,12 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div c
   +'<h3>날짜별 (최근 30일)</h3>'+tb(['날짜','참여자','신규','재방문','응시','정답률'],(j.daily||[]).map(x=>tr([x.d.slice(5).replace('-','/'),nf(x.people),nf(x.new),nf(x.people-x.new),nf(x.runs),pc(x.acc)])))
   +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 수 · 참여자: 그 경로로 한 번이라도 푼 사람 수</p>'+tb(['경로','처음 유입','참여자','응시','정답률'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.first),nf(x.people),nf(x.runs),pc(x.acc)])))
   +'<h3>단계별</h3><p class="note" style="margin:0 0 6px">종합은 하루 1회 공식 BQ, 나머지는 한 번 풀 때마다의 정답률로 평균·최고·최저를 보여 줍니다.</p>'+tb(['단계','참여자','응시','평균','최고','최저'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%';return tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc),bq?f(x.bqmax):f(x.accmax),bq?f(x.bqmin):f(x.accmin)])}))};
-if(location.hash==='#admin'){$('admin').hidden=false;
+/* 관리자 화면: bq.biblehub.co.kr/admin (예전 /quiz#admin 도 여기로) — 퀴즈 화면은 숨기고 관리자 화면만 */
+const ADMIN=location.pathname.replace(/\/$/,'')==='/admin'||location.hash==='#admin';
+if(ADMIN){if(location.pathname!=='/admin')history.replaceState(null,'','/admin');
+  document.title='관리자 · 바이블허브';document.body.classList.add('admin-only');
+  try{document.activeElement&&document.activeElement.blur()}catch(e){}scrollTo(0,0);}
+if(ADMIN){$('admin').hidden=false;
   $('aload').onclick=async()=>{if(!API_URL){$('impMsg').textContent='API_URL이 설정되지 않았습니다.';return}$('aload').disabled=true;$('impMsg').textContent='불러오는 중…';
     try{const res=await timeout(fetch(API_URL+'?action=items&key='+encodeURIComponent($('akey').value)),20000);const j=await res.json();if(!j.ok)throw new Error(j.error==='key'?'관리자 키가 맞지 않습니다.':j.error==='nokey'?'서버에 관리자 키(ADMIN_KEY)가 아직 설정되지 않았습니다.':'불러오지 못했습니다.');try{localStorage.setItem('bq-akey',$('akey').value)}catch(_){}
       try{const sr=await timeout(fetch(API_URL+'?action=stats&key='+encodeURIComponent($('akey').value)),20000);const sj=await sr.json();if(sj.ok)renderStats(sj)}catch(_){}

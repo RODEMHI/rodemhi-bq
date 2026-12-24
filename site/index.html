@@ -26,7 +26,8 @@
 <script>
 /* 예전 첫 화면(퀴즈) 주소의 #표시는 퀴즈 화면(/quiz)으로 넘겨 줍니다: #admin, #memo, #함께, #오늘, #go-… */
 (function(){var h=location.hash;try{h=decodeURIComponent(h)}catch(e){}
-if(/^#(admin|memo|함께|group|오늘|today|go-[a-z]+)$/.test(h)){location.replace('/quiz'+location.search+location.hash);return}
+if(h==='#admin'){location.replace('/admin');return}
+if(/^#(memo|함께|group|오늘|today|go-[a-z]+)$/.test(h)){location.replace('/quiz'+location.search+location.hash);return}
 /* 유입 경로(?from=… 또는 앱·사이트 출처)를 퀴즈 화면과 같은 곳에 기록 */
 try{var u=new URL(location.href),f=(u.searchParams.get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
 if(u.searchParams.has('from')&&f!=='app'){u.searchParams.delete('from');history.replaceState(null,'',u.pathname+u.search+u.hash)}
