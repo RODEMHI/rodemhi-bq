@@ -8,7 +8,7 @@
   set(root.getAttribute('data-color')||'rose',false);
   btns.forEach(function(b,i){b.onclick=function(){set(b.getAttribute('data-t'),true)};
     b.onkeydown=function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();var n=btns[(i+d+btns.length)%btns.length];n.focus();set(n.getAttribute('data-t'),true)}});
-  var p=location.pathname.replace(/\/$/,'')||'/',map={'/quiz':'/quiz','/today':'/quiz','/verse':'/verse','/live':'/live','/school':'/live'};
+  var p=location.pathname.replace(/\/$/,'')||'/',map={'/quiz':'/quiz','/today':'/quiz','/verse':'/verse','/live':'/#church','/school':'/#church'};
   [].forEach.call(document.querySelectorAll('.bh-nav a'),function(a){if(map[p]&&a.getAttribute('href')===map[p])a.setAttribute('aria-current','page')});
   /* 상단 버튼에 나의 BQ 표시(공식 기록 평균, 없으면 마지막 점수) */
   try{var a=JSON.parse(localStorage.getItem('bq-official')||'[]'),q=null,ok=(Array.isArray(a)?a:[]).filter(function(x){return x&&isFinite(+x.score)});
