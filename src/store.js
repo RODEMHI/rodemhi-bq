@@ -22,6 +22,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS counters (k TEXT PRIMARY KEY, v REAL)`,
   `CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, dev TEXT, qid TEXT, q TEXT, ans TEXT, ref TEXT, choice TEXT, why TEXT, memo TEXT, nick TEXT, done INTEGER DEFAULT 0, UNIQUE (dev, qid))`,
   `CREATE INDEX IF NOT EXISTS reports_dev ON reports(dev, ts)`,
+  // 메뉴별 이용: 기기·날짜·메뉴·활동마다 한 줄(cnt = 그날 횟수)
+  `CREATE TABLE IF NOT EXISTS ev (kday TEXT, p TEXT, a TEXT, x TEXT, dev TEXT, src TEXT, cnt INTEGER, PRIMARY KEY (kday, p, a, x, dev))`,
+  `CREATE INDEX IF NOT EXISTS ev_p ON ev(p, a, kday)`,
 ];
 let ready = null;
 const init = db => ready || (ready = db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
@@ -66,6 +69,19 @@ async function saveRun(db, b) {
   }
   await db.batch(st);
   return { ok: true, official };
+}
+
+const EV_P = ['main', 'quiz', 'today', 'verse', 'live', 'basics'];
+const EV_A = ['view', 'done', 'share', 'listen', 'host', 'join'];
+async function ev(db, b) {
+  const p = String(b.p), a = String(b.a);
+  if (!EV_P.includes(p) || !EV_A.includes(a)) return { ok: false, error: 'ev' };
+  const x = String(b.x == null ? '' : b.x).replace(/[^a-z0-9]/gi, '').slice(0, 8);
+  const dev = text(b.dev, 40, ''); if (!dev) return { ok: false, error: 'dev' };
+  const src = text(b.src, 20, '').replace(/[^a-z0-9_-]/gi, '') || 'direct';
+  await db.prepare('INSERT INTO ev (kday, p, a, x, dev, src, cnt) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1) ON CONFLICT(kday, p, a, x, dev) DO UPDATE SET cnt = MIN(cnt + 1, 500)')
+    .bind(kday(Date.now()), p, a, x, dev, src).run();
+  return { ok: true };
 }
 
 async function rename(db, b) {
@@ -116,7 +132,8 @@ const KD = "date((first_ts / 1000) + 32400, 'unixepoch')";
 async function stats(db) {
   const today = kday(Date.now()), since = Date.now() - 30 * 86400000;
   const q = (sql, ...a) => db.prepare(sql).bind(...a);
-  const [tot, rep, td, daily, src, first, mode] = await db.batch([
+  const d7 = kday(Date.now() - 6 * 86400000), d30 = kday(Date.now() - 29 * 86400000);
+  const [tot, rep, td, daily, src, first, mode, pg, pgRet, pgSrc, bsPart] = await db.batch([
     q('SELECT COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs'),
     q('SELECT COUNT(*) n FROM (SELECT dev FROM runs GROUP BY dev HAVING COUNT(DISTINCT kday) >= 2)'),
     q(`SELECT COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = ?1 THEN r.dev END) new FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.kday = ?1`, today),
@@ -124,12 +141,17 @@ async function stats(db) {
     q('SELECT src s, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs GROUP BY src ORDER BY people DESC, runs DESC'),
     q('SELECT s, COUNT(*) people FROM (SELECT src s, ROW_NUMBER() OVER (PARTITION BY dev ORDER BY ts) rn FROM runs) WHERE rn = 1 GROUP BY s ORDER BY people DESC'),
     q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq, MAX(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmax, MIN(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmin, ROUND(MAX(right_n * 100.0 / n)) accmax, ROUND(MIN(right_n * 100.0 / n)) accmin FROM runs GROUP BY mode ORDER BY runs DESC"),
+    q('SELECT p, a, COUNT(DISTINCT CASE WHEN kday = ?1 THEN dev END) td, COUNT(DISTINCT CASE WHEN kday >= ?2 THEN dev END) w, COUNT(DISTINCT CASE WHEN kday >= ?3 THEN dev END) m, COUNT(DISTINCT dev) people, SUM(cnt) n FROM ev GROUP BY p, a', today, d7, d30),
+    q("SELECT p, COUNT(*) n FROM (SELECT p, dev FROM ev WHERE a = 'view' GROUP BY p, dev HAVING COUNT(DISTINCT kday) >= 2) GROUP BY p"),
+    q("SELECT p, src s, COUNT(DISTINCT dev) people FROM ev WHERE a = 'view' AND kday >= ?1 GROUP BY p, src ORDER BY people DESC", d30),
+    q("SELECT x, COUNT(DISTINCT dev) people, SUM(cnt) n FROM ev WHERE p = 'basics' AND a = 'done' GROUP BY x ORDER BY CAST(x AS INTEGER)"),
   ]);
   const one = r => r.results[0] || {};
   const firstBy = Object.fromEntries(first.results.map(x => [x.s, x.people]));
   return {
     ok: true, today, total: { ...one(tot), returning: one(rep).n || 0 }, todayStat: one(td),
     daily: daily.results, src: src.results.map(x => ({ ...x, first: firstBy[x.s] || 0 })), mode: mode.results,
+    pages: pg.results, pageRet: Object.fromEntries(pgRet.results.map(x => [x.p, x.n])), pageSrc: pgSrc.results, basicsParts: bsPart.results,
   };
 }
 
@@ -157,6 +179,7 @@ export async function store(req, url, env, ctx) {
     let b; try { b = JSON.parse(await req.text()); } catch (_) { return json({ ok: false, error: 'bad_request' }, 400); }
     try {
       if (b.action === 'rename') return json(await rename(db, b));
+      if (b.action === 'ev') return json(await ev(db, b));
       if (b.action === 'report') return json(await report(db, b));
       return json(await saveRun(db, b));
     } catch (e) { return json({ ok: false, error: 'db' }, 500); }

@@ -222,7 +222,7 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
   let lastPick=null,mode='invite';
 
   function done(){
-    rec[P.n]={s:score,n:scored};store.set('bs-rec',rec);
+    rec[P.n]={s:score,n:scored};store.set('bs-rec',rec);window.bhEv&&bhEv('done',P.n);
     show('done');
     $('rPart').textContent='성경상식 '+P.n+'부 · '+P.t;
     $('rScore').innerHTML=score+'<small> / '+scored+' 맞혔어요</small>';
@@ -254,11 +254,11 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
   if(navigator.share)$('shNative').hidden=false;
   $('shareBtn').onclick=()=>{const m=$('shmenu');m.hidden=!m.hidden;$('shareBtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)(mode==='invite'?$('myName'):$('shKakao')).focus()};
   const copy=async src=>{const t=text(src);try{await navigator.clipboard.writeText(t);toast('문구와 링크를 복사했어요. 카톡이나 문자에 붙여 넣어 주세요')}catch(e){prompt('아래 문구를 복사하세요',t)}};
-  $('shCopy').onclick=()=>copy('copy');
-  $('shNative').onclick=async()=>{try{await navigator.share({title:'재미로 풀어보는 성경상식',text:text('share')})}catch(e){}};
+  $('shCopy').onclick=()=>{window.bhEv&&bhEv('share');copy('copy')};
+  $('shNative').onclick=async()=>{window.bhEv&&bhEv('share');try{await navigator.share({title:'재미로 풀어보는 성경상식',text:text('share')})}catch(e){}};
   const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';let kakaoReady=null;
   const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
-  $('shKakao').onclick=async()=>{
+  $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');
     try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);const l=link('kakao');
       if(mode==='reply')K.Share.sendDefault({objectType:'text',text:text('kakao').replace(/\n[^\n]*$/,''),link:{mobileWebUrl:l,webUrl:l},buttonTitle:'나도 풀어 보기'});
       else{const n=clean($('myName').value);K.Share.sendDefault({objectType:'feed',content:{title:'✨ 재미로 풀어보는 성경상식',description:(n?n+'님이 보낸 퀴즈 · ':'')+'교회에 다니지 않아도 풀 수 있는 10문제, 몇 개나 맞힐까요?',imageUrl:'https://bq.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'풀어 보기',link:{mobileWebUrl:l,webUrl:l}}]})}

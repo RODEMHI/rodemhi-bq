@@ -649,7 +649,17 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb=(h,rows)=>'<div c
   $('astats').innerHTML='<div class="tiles">'+[[nf(t.people),'전체 참여자(기기)'],[nf(t.runs),'전체 응시'],[nf(t.returning),'다시 온 사람(2일 이상)'],[nf(d.people),'오늘 참여자'],[nf(d.new),'오늘 신규'],[pc(t.acc),'전체 정답률']].map(x=>'<div class="tile"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'
   +'<h3>날짜별 (최근 30일)</h3>'+tb(['날짜','참여자','신규','재방문','응시','정답률'],(j.daily||[]).map(x=>tr([x.d.slice(5).replace('-','/'),nf(x.people),nf(x.new),nf(x.people-x.new),nf(x.runs),pc(x.acc)])))
   +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 수 · 참여자: 그 경로로 한 번이라도 푼 사람 수</p>'+tb(['경로','처음 유입','참여자','응시','정답률'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.first),nf(x.people),nf(x.runs),pc(x.acc)])))
-  +'<h3>단계별</h3><p class="note" style="margin:0 0 6px">종합은 하루 1회 공식 BQ, 나머지는 한 번 풀 때마다의 정답률로 평균·최고·최저를 보여 줍니다.</p>'+tb(['단계','참여자','응시','평균','최고','최저'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%';return tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc),bq?f(x.bqmax):f(x.accmax),bq?f(x.bqmin):f(x.accmin)])}))};
+  +'<h3>단계별</h3><p class="note" style="margin:0 0 6px">종합은 하루 1회 공식 BQ, 나머지는 한 번 풀 때마다의 정답률로 평균·최고·최저를 보여 줍니다.</p>'+tb(['단계','참여자','응시','평균','최고','최저'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%';return tr([MODEN[x.m]||x.m,nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc),bq?f(x.bqmax):f(x.accmax),bq?f(x.bqmin):f(x.accmin)])}))+pageStats(j,tb,tr)};
+/* 메뉴별 이용(성경상식·말씀 암송·성경퀴즈대회 등): 같은 사람이 하루에 여러 번 와도 1명 */
+const PGN={main:'메인',quiz:'성경퀴즈',today:'오늘의 퀴즈',verse:'말씀 암송',live:'성경퀴즈대회',basics:'성경상식'},PGO=['main','quiz','today','basics','verse','live'];
+const ACN={done:'완료',share:'보내기',listen:'듣기',host:'방 만들기',join:'참가'},ACD={basics:{done:'한 부 끝까지 풀기'},verse:{done:'암송 완료'}};
+const pageStats=(j,tb,tr)=>{const P=j.pages||[],by=(pg,a)=>P.find(x=>x.p===pg&&x.a===a),srcOf=pg=>(j.pageSrc||[]).filter(x=>x.p===pg).slice(0,3).map(x=>(SRCN[x.s]||x.s)+' '+x.people).join(' · ')||'–';
+  const views=PGO.filter(pg=>by(pg,'view')).map(pg=>{const v=by(pg,'view');return tr([PGN[pg],nf(v.td),nf(v.w),nf(v.m),nf(v.people),nf((j.pageRet||{})[pg]||0),srcOf(pg)])});
+  const acts=P.filter(x=>x.a!=='view').sort((a,b)=>PGO.indexOf(a.p)-PGO.indexOf(b.p)).map(x=>tr([PGN[x.p]+' · '+((ACD[x.p]||{})[x.a]||ACN[x.a]||x.a),nf(x.td),nf(x.w),nf(x.m),nf(x.people),nf(x.n)]));
+  const parts=(j.basicsParts||[]).map(x=>tr([x.x+'부',nf(x.people),nf(x.n)]));
+  return '<h3>메뉴별 방문</h3><p class="note" style="margin:0 0 6px">2026년 12월 25일부터 기록합니다. 같은 사람이 하루에 여러 번 와도 1명으로 셉니다. 주요 유입은 최근 30일 기준입니다.</p>'+tb(['메뉴','오늘','7일','30일','전체','다시 온 사람','주요 유입'],views)
+   +'<h3>메뉴별 활동</h3>'+tb(['메뉴 · 활동','오늘','7일','30일','전체(명)','횟수'],acts)
+   +'<h3>성경상식 부별 완료</h3>'+tb(['부','완료한 사람','완료 횟수'],parts)};
 /* 관리자 화면: bq.biblehub.co.kr/admin (예전 /quiz#admin 도 여기로) — 퀴즈 화면은 숨기고 관리자 화면만 */
 const ADMIN=location.pathname.replace(/\/$/,'')==='/admin'||location.hash==='#admin';
 if(ADMIN){if(location.pathname!=='/admin')history.replaceState(null,'','/admin');

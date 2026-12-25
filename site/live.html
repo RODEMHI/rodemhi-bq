@@ -184,7 +184,7 @@ async function setup(){
     $('create').disabled=true;$('msg').textContent='방을 만드는 중…';
     try{const r=await fetch('/api/live/new',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:$('title').value,scope:C.scope,books:book,level:C.level,n:+C.n,mode:C.mode,sec:+C.sec,min:+C.min,team,teams,scopeLabel,levelLabel:LVN[C.level]})});
       const j=await r.json();if(!j.ok)throw new Error(j.error);
-      ls.set('bq-live-host-'+j.code,j.token);location.href='/live?host='+j.code}
+      ls.set('bq-live-host-'+j.code,j.token);window.bhEv&&bhEv('host');location.href='/live?host='+j.code}
     catch(e){$('msg').textContent='방을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.';$('create').disabled=false}};
 }
 
@@ -269,7 +269,7 @@ function drawPlayer(){
      +'<div class="row" style="margin-top:14px"><button class="primary" id="join">참가하기</button></div>'+(v.phase!=='lobby'?'<p class="note">대회가 이미 진행 중이에요. 지금 들어가면 다음 문제부터 풀 수 있어요.</p>':'')+'</div>';
     $('nick').value=ls.get('bq-nick')||'';
     if(v.team)$('tm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickTeam=b.dataset.v;$('tm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
-    const j=()=>{const n=$('nick').value.trim();if(!n){toast('이름을 넣어 주세요');return}ls.set('bq-nick',n);$('join').disabled=true;send({t:'join',pid:myPid(),nick:n,team:pickTeam})};
+    const j=()=>{const n=$('nick').value.trim();if(!n){toast('이름을 넣어 주세요');return}ls.set('bq-nick',n);$('join').disabled=true;window.bhEv&&bhEv('join');send({t:'join',pid:myPid(),nick:n,team:pickTeam})};
     $('join').onclick=j;$('nick').onkeydown=e=>{if(e.key==='Enter')j()};return;
   }
   const me=v.me,who='<span>'+esc(me.nick)+(me.team?' · '+esc(me.team):'')+'</span>';

@@ -14,6 +14,16 @@
   try{var a=JSON.parse(localStorage.getItem('bq-official')||'[]'),q=null,ok=(Array.isArray(a)?a:[]).filter(function(x){return x&&isFinite(+x.score)});
     if(ok.length)q=Math.round(ok.reduce(function(t,x){return t+(+x.score)},0)/ok.length);else{var v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))q=Math.round(+v.score)}
     var c0=document.querySelector('.bh-cta');if(c0&&q!=null){c0.textContent='나의 BQ '+q;c0.setAttribute('aria-label','나의 BQ '+q+' · 다시 테스트하기')}}catch(e){}
+  /* 메뉴별 이용 기록(관리자 통계용): 개인정보 없이 이 휴대폰의 무작위 번호만 보냅니다. 같은 날 같은 메뉴 방문은 한 번만 */
+  var EVP={'/':'main','/quiz':'quiz','/today':'today','/verse':'verse','/live':'live','/basics':'basics'};
+  window.bhEv=function(a,x){try{var pg=EVP[p];if(!pg||document.body.classList.contains('admin-only'))return;
+    var d=new Date(Date.now()+324e5).toISOString().slice(0,10),k='bq-ev:'+pg+':'+a+':'+(x==null?'':x);
+    if(a==='view'){if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}
+    var dev=localStorage.getItem('bq-dev');if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',dev)}
+    var src=(new URL(location.href).searchParams.get('from')||'').toLowerCase();if(!src){try{src=JSON.parse(localStorage.getItem('bq-from')||'""')||''}catch(e){src=''}}
+    var body=JSON.stringify({action:'ev',p:pg,a:a,x:x==null?'':String(x),dev:dev,src:String(src).slice(0,20)});
+    if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/store',new Blob([body],{type:'text/plain'}))))fetch('/api/store',{method:'POST',body:body,keepalive:true}).catch(function(){})}catch(e){}};
+  bhEv('view');
   /* 퀴즈 화면에서 'BQ 테스트'를 누르면 바로 시작되도록 새로 불러오기 */
   var cta=document.querySelector('.bh-cta');if(cta&&p==='/quiz')cta.onclick=function(e){e.preventDefault();location.href='/quiz#go-all';location.reload()};
 })();

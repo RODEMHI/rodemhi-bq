@@ -240,7 +240,7 @@ function cloudStart(){
   playing=true;count=0;$('play').classList.add('on');$('play').textContent='⏳ 불러오는 중…';cloudOnce();
 }
 $('play').onclick=()=>{
-  if(playing){stop();return}
+  if(playing){stop();return}window.bhEv&&bhEv('listen');
   if(CLOUD){cloudStart();return}
   if(!TTS){$('noTts').hidden=false;return}
   playing=true;count=0;$('play').classList.add('on');
@@ -273,7 +273,7 @@ function stat(){
   const st=(s.last===V.date||s.last===prevDay(V.date))?(s.streak||0):0;
   $('stat').textContent=(st?'🔥 '+st+'일 연속 · ':'')+'외운 말씀 '+n+'구절'+(n?'':' · 오늘 첫 구절을 외워 보세요');
 }
-$('done').onclick=()=>{
+$('done').onclick=()=>{window.bhEv&&bhEv('done');
   const s=load();s.done=s.done||{};
   if(s.done[V.ref]){toast('이미 외운 말씀이에요. 내일 말씀도 기다릴게요!');return}
   s.done[V.ref]=V.date;
@@ -287,12 +287,12 @@ let kakaoReady=null;
 const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
 const link=()=>'https://bq.biblehub.co.kr/verse?r='+encodeURIComponent(V.ref)+'&from=kakao';
 const plain=()=>'📜 오늘의 암송 말씀 · '+V.name+'\n「'+V.text+'」\n\n함께 듣고 외워요 👉 '+link();
-$('kakao').onclick=async()=>{
+$('kakao').onclick=async()=>{window.bhEv&&bhEv('share');
   try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
     K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀 · '+V.name,description:V.text.length>60?V.text.slice(0,58)+'…':V.text,imageUrl:'https://bq.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link(),webUrl:link()}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:link(),webUrl:link()}}]});
   }catch(_){try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀',text:plain()});return}await navigator.clipboard.writeText(plain());toast('카카오톡을 열 수 없어 말씀과 링크를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',plain())}}
 };
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};
+$('copy').onclick=async()=>{window.bhEv&&bhEv('share');try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};
 
 // ---- 외우고 싶은 말씀 추천 ----
 const BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
