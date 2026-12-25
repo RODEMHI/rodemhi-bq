@@ -9,7 +9,14 @@
   btns.forEach(function(b,i){b.onclick=function(){set(b.getAttribute('data-t'),true)};
     b.onkeydown=function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();var n=btns[(i+d+btns.length)%btns.length];n.focus();set(n.getAttribute('data-t'),true)}});
   var p=location.pathname.replace(/\/$/,'')||'/',map={'/quiz':'/quiz','/today':'/quiz','/verse':'/verse','/live':'/#church','/school':'/#church'};
-  [].forEach.call(document.querySelectorAll('.bh-nav a'),function(a){if(map[p]&&a.getAttribute('href')===map[p])a.setAttribute('aria-current','page')});
+  [].forEach.call(document.querySelectorAll('.bh-nav a'),function(a){if(map[p]&&a.getAttribute('href')===map[p]){a.setAttribute('aria-current','page');var d=a.closest('.bh-dd');if(d)d.querySelector('.bh-ddb').classList.add('cur')}});
+  /* 하위 메뉴(성경말씀): 누르면 열고 닫기, 바깥을 누르거나 Esc로 닫기 */
+  [].forEach.call(document.querySelectorAll('.bh-dd'),function(d){var b=d.querySelector('.bh-ddb');
+    function set(o){d.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
+    b.onclick=function(e){e.stopPropagation();set(!d.classList.contains('open'))};
+    d.addEventListener('keydown',function(e){if(e.key==='Escape'){set(false);b.focus()}});
+    d.addEventListener('focusout',function(e){if(!d.contains(e.relatedTarget))set(false)});
+    document.addEventListener('click',function(e){if(!d.contains(e.target))set(false)})});
   /* 상단 버튼에 나의 BQ 표시(공식 기록 평균, 없으면 마지막 점수) */
   try{var a=JSON.parse(localStorage.getItem('bq-official')||'[]'),q=null,ok=(Array.isArray(a)?a:[]).filter(function(x){return x&&isFinite(+x.score)});
     if(ok.length)q=Math.round(ok.reduce(function(t,x){return t+(+x.score)},0)/ok.length);else{var v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))q=Math.round(+v.score)}
