@@ -91,6 +91,7 @@ main.solo{grid-template-columns:minmax(0,760px);justify-content:center}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 button{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:8px 12px;text-align:left}
 @media(hover:hover){button:hover{border-color:var(--wine)}}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ready{background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;line-height:1.7;font-size:15px}.ready .rt{display:block;margin-bottom:4px}.ready ul{margin:0;padding-left:20px}.ready li+li{margin-top:2px}
 button.primary{background:var(--wine);color:#fff;border-color:var(--wine);text-align:center;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wineSoft);font-size:13px;font-weight:700;margin-right:8px}
@@ -425,8 +426,14 @@ async function begin(){
   S.introEl=say(esc(S.nick)+' · '+esc(desc),'me');
   if(mode==='daily')say((S.dailyTheme?S.dailyTheme.emoji+' <b>'+S.dailyTheme.name+'</b>! ':'')+kDate(S.dailyDate)+' 오늘의 성경퀴즈예요. 쉬움·중간·어려움 <b>3문제</b>, 모두에게 똑같은 문제예요. <b>하루에 한 번만</b> 도전할 수 있고, 다 풀면 해설을 보며 공부할 수 있어요.');
   else say(mode==='all'?(S.official?'오늘의 <b>공식</b> 종합 테스트예요. ':'오늘은 이미 공식 테스트를 치러서 이번은 <b>연습</b>이에요. 공식 기록에는 들어가지 않아요. ')+'보통 난이도에서 시작합니다. 맞히면 더 어려운 문제, 틀리면 조금 쉬운 문제가 나옵니다.':mode==='grp'?'모두에게 똑같은 문제가 쉬운 것부터 차례로 나옵니다.':mode==='study'?esc(S.book||'성경 전체')+'에서 '+S.len+'문제를 냅니다. 풀 때마다 바로 정답을 알려 드려요.':M.label+' 문제 '+S.len+'개를 쉬운 것부터 차례로 냅니다.');
-  say('한 문제에 '+LIMIT[mode]+'초가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어갑니다.');
-  update();next();
+  // 바로 시작하지 않고, 요령을 읽은 뒤 본인이 '도전 시작'을 누르면 첫 문제와 시간이 시작됩니다
+  const tips=['문제는 모두 <b>'+S.len+'문항</b>이에요.','한 문제에 <b>'+LIMIT[mode]+'초</b>가 주어져요. 시간이 지나면 오답으로 처리되고 다음 문제로 넘어가요.',
+    mode==='study'?'답을 고르면 바로 정답과 성경 구절을 알려 드려요.':'보기를 고르면 바로 다음 문제로 넘어가요. 점수와 정답은 <b>다 풀고 나서</b> 한꺼번에 알려 드려요.',
+    '준비가 되면 아래 <b>도전 시작</b>을 눌러 주세요. 그때부터 시간이 흘러요.'];
+  update();
+  dock.innerHTML='<div class="ready"><b class="rt">시작하기 전에</b><ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><button type="button" class="primary" id="goQ">도전 시작</button><button type="button" id="backM" style="margin-top:8px">다른 메뉴 고르기</button>';
+  $('goQ').onclick=()=>{if(S!==run)return;dock.innerHTML='';next()};$('backM').onclick=startScreen;
+  try{$('goQ').focus({preventScroll:true});$('goQ').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}
 }
 async function pickAdaptive(){
   const target=(S.resp.length?eap(S.resp).m:0)-0.3,dom=S.domOrder[S.resp.length%5];
