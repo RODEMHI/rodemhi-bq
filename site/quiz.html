@@ -40,11 +40,12 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-header{background:radial-gradient(ellipse at 50% 45%,#a5525f 0%,#8e3a48 55%,#7a2d3a 100%);color:#fbf3ee;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 26px;border-bottom:3px solid var(--gold);text-align:center}
-header{position:relative;overflow:hidden;isolation:isolate}
 body:not(.bqmode)>header{display:none}
-header::before{content:'';position:absolute;inset:10px 0 6px;background:url(img/bh-mark.svg) center/auto 100% no-repeat;opacity:.42;z-index:-1;pointer-events:none}
-@media (max-width:600px){header::before{background-size:auto 70%;background-position:center 58%}}
+/* BQ 테스트 머리말: 다른 화면(성경상식·교회학교 퀴즈)과 같은 모양 */
+header{max-width:1120px;margin:0 auto;padding:28px max(4vw,14px) 0;text-align:left;background:none;color:var(--ink);word-break:keep-all}
+header .hk{font-size:13px;font-weight:500;color:var(--wine)}
+header h1{font:700 clamp(26px,3.4vw,34px)/1.35 "Gowun Batang",serif;margin:6px 0 6px;color:var(--ink)}
+header p{margin:0;font-size:15px;line-height:1.7;color:var(--mute,#6d6064)}
 .notice{background:var(--wineSoft);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;line-height:1.6;margin:10px 0}.notice .warnTxt{color:var(--bad);font-weight:700}
 .vcard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--wineSoft);color:var(--ink);text-decoration:none;font-size:14px}.vcard b{color:var(--wine)}.vcard .vgo{flex:none;color:var(--wine);font-weight:700;font-size:13px}
 .daily{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#fff7e6,#fbeedd);border:2px solid var(--gold);border-radius:8px;padding:12px 14px;margin:6px 0 14px}
@@ -54,10 +55,6 @@ button.kakao{background:#FEE500;color:#191919;border-color:#FEE500;font-weight:7
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:99;max-width:90vw}
 .about{max-width:760px;margin:24px auto 0;padding:0 16px;color:var(--mute);font-size:13px;line-height:1.7}.about h2{font-size:15px;color:var(--ink);margin:0 0 6px}.about ul{margin:6px 0 0;padding-left:18px}.about b{color:var(--ink);font-weight:600}
 .copy{text-align:center;font-size:12px;color:var(--mute);padding:28px 16px 36px;line-height:1.7}
-header .brand{display:inline-flex;align-items:center;gap:6px;color:#f3d99f;font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;border:1px solid rgba(233,196,120,.6);border-radius:999px;padding:3px 12px;margin-bottom:10px}
-header .home{position:absolute;left:max(2vw,8px);top:8px;font-size:13px;color:inherit;opacity:.85;text-decoration:none;padding:10px 8px;z-index:1}header .home:hover{opacity:1;text-decoration:underline}@media (max-width:700px){header .home{position:static;display:block;text-align:left;padding:0 0 10px;margin-top:-8px}}
-header .brand:hover{background:rgba(233,196,120,.15)}
-header h1{font:700 clamp(30px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 8px;text-wrap:balance}
 button.flag{min-height:30px;padding:2px 10px;font-size:13px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;margin-left:6px;vertical-align:middle;text-align:center}
 button.flag:disabled{opacity:.7}
 #rep{border:2px solid var(--gold);border-radius:8px;padding:0;max-width:min(460px,94vw);width:100%;color:var(--ink);background:var(--card)}
@@ -71,7 +68,6 @@ button.flag:disabled{opacity:.7}
 #rep .row{display:flex;gap:8px;justify-content:flex-end}#rep .row button{text-align:center;min-width:90px}
 /* 순위표 닉네임 공개 체크는 당분간 숨김(값은 그대로 유지, 기본은 공개) */
 label.chk:has(#pub){display:none}
-header p{margin:0 auto;max-width:62ch;opacity:.88;word-break:keep-all}
 h2{font:700 clamp(22px,3vw,28px)/1.2 "Gowun Batang",serif;margin:0 0 6px}
 main,.wrap{max-width:1120px;margin:0 auto;padding:24px max(4vw,14px)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
@@ -153,9 +149,9 @@ body.admin-only #admin{margin-top:24px}
   <a class="bh-cta" href="/quiz#go-all">나의 BQ 테스트</a>
 </div></div><!--/bh-top-->
 <header>
-  <a class="brand" href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">BibleHub · 바이블허브</a>
+  <span class="hk">나의 BQ 테스트 · 30문항</span>
   <h1>성경 퀴즈, 나의 BQ는?</h1>
-  <p>성경 이야기를 나누듯 한 문제씩 가볍게 풀어 보세요. 점수와 정답은 다 풀고 나서 한꺼번에 알려 드려요. 초급부터 차례로 올라가고, 종합에서는 언제든 나의 BQ(성경지수)를 알아볼 수 있어요.</p>
+  <p>맞히면 더 어렵게, 틀리면 조금 쉽게. 평균 100 기준의 나의 성경지수를 알려 드려요.</p>
 </header>
 <main>
   <section class="chat" aria-label="문답">

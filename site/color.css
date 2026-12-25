@@ -7,12 +7,6 @@
 :root.vp[data-color=mint]{--wine:light-dark(#2e6a4a,#9ad3b0)}
 :root[data-color=lavender]{--wine:light-dark(#5b4692,#4d3c80);--wineSoft:light-dark(#efebf8,#2a2440);--hi:light-dark(#5b4692,#c3b2f0);--gold:light-dark(#b3a3dc,#7a68b0);--hdA:light-dark(#f4f1fb,#2a2440);--hdB:light-dark(#e3dcf2,#1f1a31);--hdInk:light-dark(#261d3d,#efeafb);--hdBrand:light-dark(#5b4692,#c3b2f0);--heroA:#7a64b0;--heroB:#5b4692;--heroC:#47377a}
 :root.vp[data-color=lavender]{--wine:light-dark(#5b4692,#c3b2f0)}
-:root[data-color] header{background:radial-gradient(ellipse at 50% 45%,var(--hdA) 0%,var(--hdB) 100%);color:var(--hdInk)}
-:root[data-color] header::before{opacity:.16;filter:invert(1) grayscale(1)}
-@media (prefers-color-scheme:dark){:root[data-color] header::before{filter:none;opacity:.22}}
-:root[data-color] header .brand{color:var(--hdBrand);border-color:var(--hdBrand)}
-:root[data-color] header .brand:hover{background:var(--wineSoft)}
-:root[data-color] header p{opacity:.85}
 :root[data-color] .modes button.hero,:root[data-color] .modes button.hero[aria-pressed=true]{background:radial-gradient(ellipse at 18% 25%,var(--heroA) 0%,var(--heroB) 50%,var(--heroC) 100%);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 /* 암송 말씀 화면(.vp): 새 메인과 같은 파스텔 색 — 버튼은 파스텔 바탕에 진한 글씨 */
 /* 퀴즈·대회 화면도 새 메인과 같은 파스텔: 짙은 바탕 버튼·말풍선 → 파스텔 바탕 + 진한 글씨 */
