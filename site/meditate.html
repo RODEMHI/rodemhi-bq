@@ -79,6 +79,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
 .ico{display:inline-flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .ico b{font-size:15px;font-weight:700}.ico .ai{font-size:22px;line-height:1}.ico svg{width:22px;height:22px}
 .ico[aria-pressed=true]{border-color:var(--aline);background:var(--accent);color:var(--onAccent)}
+#shareBtn{padding:0;width:48px;justify-content:center}
 .ico:focus-visible{outline:2px solid var(--deep);outline-offset:2px}.ico:active{transform:scale(.96)}
 .acts.row .shmenu{position:absolute;right:0;min-width:220px;z-index:20}.acts.row .shwrap{position:relative}
 .done{margin-top:14px;text-align:center;font-size:15px;color:var(--hi);font-weight:700}
@@ -131,7 +132,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
     <div class="acts row">
       <button type="button" class="ico amen" id="amen" aria-pressed="false" aria-label="아멘"><span class="ai" aria-hidden="true">🙏</span><b id="amenN">0</b></button>
       <div class="shwrap">
-        <button type="button" class="ico" id="shareBtn" aria-expanded="false" aria-controls="shmenu" aria-label="묵상 가이드 공유하기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg><b id="shareN">0</b></button>
+        <button type="button" class="ico" id="shareBtn" aria-expanded="false" aria-controls="shmenu" aria-label="묵상 가이드 공유하기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg></button>
         <div class="shmenu" id="shmenu" hidden>
           <button type="button" id="shKakao"><span class="kk" aria-hidden="true">K</span>카카오톡으로 보내기</button>
           <button type="button" id="shNative" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4"/><path d="M4 11v5h12v-5"/></svg>다른 앱으로 보내기</button>
@@ -188,7 +189,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
   function streak(){const s=new Set(store.get('md-done',[]));let n=0;const t=new Date(today+'T00:00:00Z');if(!s.has(today))t.setUTCDate(t.getUTCDate()-1);for(;;){if(t.getUTCDay()===0){t.setUTCDate(t.getUTCDate()-1);continue}if(!s.has(t.toISOString().slice(0,10)))break;n++;t.setUTCDate(t.getUTCDate()-1)}return n}
   // ---- 아멘: 함께 묵상한 사람 수(이 휴대폰의 무작위 번호로 한 번만 셈, 다시 누르면 취소) ----
   let DEV='';try{DEV=localStorage.getItem('bq-dev')||'';if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',DEV)}}catch(_){DEV=''}
-  const amenShow=j=>{$('amen').setAttribute('aria-pressed',String(!!j.me));$('amenN').textContent=(+j.n||0).toLocaleString('ko-KR');$('shareN').textContent=(+j.share||0).toLocaleString('ko-KR');$('amen').setAttribute('aria-label','아멘 '+(+j.n||0)+'명');$('shareBtn').setAttribute('aria-label','묵상 가이드 공유하기 · 공유 '+(+j.share||0)+'회')};
+  const amenShow=j=>{$('amen').setAttribute('aria-pressed',String(!!j.me));$('amenN').textContent=(+j.n||0).toLocaleString('ko-KR');$('amen').setAttribute('aria-label','아멘 '+(+j.n||0)+'명');};
   async function amenLoad(d){const mine=store.get('md-done',[]).includes(d);amenShow({me:mine,n:0,share:0});
     try{const j=await bhReact.get('med:'+d);if(j.ok&&cur===d)amenShow({n:j.amen,me:j.me.amen||mine,share:j.share})}catch(_){}}
   $('amen').onclick=async()=>{const d=cur,done=store.get('md-done',[]),on=!done.includes(d);
