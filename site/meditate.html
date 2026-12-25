@@ -76,10 +76,12 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
 .btn.wide{width:100%}
 .acts{margin-top:20px;display:flex;flex-direction:column;gap:10px}
 .acts.row{flex-direction:row;align-items:center;justify-content:center;gap:14px}
-.ico{display:inline-flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.ico{display:inline-flex;align-items:center;gap:8px;min-height:48px;min-width:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.ico .ai{filter:grayscale(1);opacity:.6;transition:.2s}.ico:hover{color:var(--hi)}
 .ico b{font-size:15px;font-weight:700}.ico .ai{font-size:22px;line-height:1}.ico svg{width:22px;height:22px}
-.ico[aria-pressed=true]{border-color:var(--aline);background:var(--accent);color:var(--onAccent)}
-#shareBtn{padding:0;width:48px;justify-content:center;border-width:1px}
+.ico[aria-pressed=true]{color:var(--hi)}.ico[aria-pressed=true] .ai{filter:none;opacity:1}
+#shareBtn{padding:0;width:48px;justify-content:center}
+#shareBtn[aria-expanded=true]{color:var(--hi)}
 #shareBtn svg{width:20px;height:20px}
 .ico:focus-visible{outline:2px solid var(--deep);outline-offset:2px}.ico:active{transform:scale(.96)}
 .acts.row .shmenu{position:absolute;right:0;min-width:220px;z-index:20}.acts.row .shwrap{position:relative}

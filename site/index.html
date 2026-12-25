@@ -88,12 +88,13 @@ h1{margin:0;font-size:30px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
 .verse .ref{margin:0;font-size:14px;font-weight:700;color:var(--hi)}
 .vbtns{display:flex;gap:10px;flex-wrap:wrap}
 .vbtns a,.vbtns button{min-height:46px;border-radius:8px;font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer}
-.vbtns .play{flex:1;background:var(--onAccent);color:var(--accent);font-weight:700;border:0}
-.vbtns .amen{padding:0 14px;background:transparent;border:1px solid var(--aline);color:var(--onAccent);font-weight:700}.vbtns .amen b{font-weight:500;opacity:.85}
-.vbtns .amen[aria-pressed=true]{background:var(--onAccent);color:var(--accent)}
+.vbtns .play{flex:1;background:transparent;color:var(--onAccent);font-weight:700;border:1px solid var(--aline)}
+.vbtns .play:hover{color:var(--deep);border-color:var(--deep)}
+.vbtns .amen{padding:0 14px;background:transparent;border:1px solid var(--aline);color:var(--onAccent);font-weight:700}.vbtns .amen b{font-weight:500;opacity:.85}.vbtns .amen span{filter:grayscale(1);opacity:.6;transition:.2s}
+.vbtns .amen[aria-pressed=true]{color:var(--deep)}.vbtns .amen[aria-pressed=true] span{filter:none;opacity:1}.vbtns .amen[aria-pressed=true] b{opacity:1;font-weight:700}
 .vrx{margin:10px 0 0;font-size:13px;opacity:.8}
 .vbtns .share{width:46px;padding:0;background:transparent;border:1px solid var(--aline);color:var(--onAccent)}
-.vbtns .share:hover,.vbtns .share[aria-expanded=true]{background:var(--card);color:var(--ink)}
+.vbtns .share:hover,.vbtns .share[aria-expanded=true]{color:var(--deep);border-color:var(--deep)}
 .shwrap{position:relative}
 .shmenu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:6;min-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}
 .shmenu[hidden]{display:none}
