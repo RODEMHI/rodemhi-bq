@@ -66,6 +66,7 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
 .play.on{background:#3a2a2e}
 .done{width:100%;min-height:52px;border:1.5px solid var(--gold);border-radius:8px;background:#fdf3dc;color:#6b4a12;font:700 17px "Noto Sans KR";cursor:pointer}
 .done.ok{background:var(--gold);color:#fff}
+.rxrow{display:flex;gap:8px}.rxrow .done{flex:1}.amenb{min-height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 17px "Noto Sans KR";cursor:pointer;white-space:nowrap}.amenb b{font-weight:500;margin-left:4px;opacity:.8}.amenb[aria-pressed=true]{background:var(--wineSoft);border-color:var(--wine);color:var(--wine)}
 .stat{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 0}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .btns button,.btns a{min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans KR";cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
@@ -124,8 +125,9 @@ h1{font:700 22px/1.3 "Noto Sans KR";margin:6px 0 2px;color:var(--wine)}
     </section>
 
     <section class="box">
-      <button type="button" class="done" id="done">✋ 외웠어요</button>
+      <div class="rxrow"><button type="button" class="amenb" id="vAmen" aria-pressed="false">🙏 아멘<b id="vAmenN"></b></button><button type="button" class="done" id="done">✋ 외웠어요</button></div>
       <p class="stat" id="stat"></p>
+      <p class="stat" id="vRx" aria-live="polite"></p>
     </section>
 
     <div class="btns">
@@ -273,7 +275,13 @@ function stat(){
   const st=(s.last===V.date||s.last===prevDay(V.date))?(s.streak||0):0;
   $('stat').textContent=(st?'🔥 '+st+'일 연속 · ':'')+'외운 말씀 '+n+'구절'+(n?'':' · 오늘 첫 구절을 외워 보세요');
 }
-$('done').onclick=()=>{window.bhEv&&bhEv('done');
+// ---- 🙏 아멘 · ✋ 외웠어요 · 공유 횟수 (메인 '오늘의 말씀'과 같은 숫자) ----
+const rxShow=j=>{if(!j||!j.ok)return;$('vAmen').setAttribute('aria-pressed',String(!!j.me.amen));$('vAmenN').textContent=j.amen?bhReact.n(j.amen):'';
+  const a=[];if(j.amen)a.push('🙏 '+bhReact.n(j.amen)+'명 아멘');if(j.learn)a.push('✋ '+bhReact.n(j.learn)+'명 외웠어요');if(j.share)a.push('공유 '+bhReact.n(j.share)+'회');$('vRx').textContent=a.join(' · ')};
+const rxLoad=()=>{if(V&&window.bhReact)bhReact.get('v:'+V.ref).then(rxShow).catch(()=>{})};
+$('vAmen').onclick=()=>{if(!V||!window.bhReact)return;const on=$('vAmen').getAttribute('aria-pressed')!=='true';$('vAmen').setAttribute('aria-pressed',String(on));if(on)toast('아멘! 말씀을 마음에 새겨요');bhReact.set('v:'+V.ref,'amen',on).then(rxShow).catch(()=>{})};
+const rxShare=()=>{if(V&&window.bhReact)bhReact.share('v:'+V.ref).then(rxShow)};
+$('done').onclick=()=>{window.bhEv&&bhEv('done');if(V&&window.bhReact)bhReact.set('v:'+V.ref,'learn',true).then(rxShow).catch(()=>{});
   const s=load();s.done=s.done||{};
   if(s.done[V.ref]){toast('이미 외운 말씀이에요. 내일 말씀도 기다릴게요!');return}
   s.done[V.ref]=V.date;
@@ -287,12 +295,12 @@ let kakaoReady=null;
 const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
 const link=()=>'https://bq.biblehub.co.kr/verse?r='+encodeURIComponent(V.ref)+'&from=kakao';
 const plain=()=>'📜 오늘의 암송 말씀 · '+V.name+'\n「'+V.text+'」\n\n함께 듣고 외워요 👉 '+link();
-$('kakao').onclick=async()=>{window.bhEv&&bhEv('share');
+$('kakao').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();
   try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
     K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀 · '+V.name,description:V.text.length>60?V.text.slice(0,58)+'…':V.text,imageUrl:'https://bq.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link(),webUrl:link()}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:link(),webUrl:link()}}]});
   }catch(_){try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀',text:plain()});return}await navigator.clipboard.writeText(plain());toast('카카오톡을 열 수 없어 말씀과 링크를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',plain())}}
 };
-$('copy').onclick=async()=>{window.bhEv&&bhEv('share');try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};
+$('copy').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};
 
 // ---- 외우고 싶은 말씀 추천 ----
 const BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기 마태복음 마가복음 누가복음 요한복음 사도행전 로마서 고린도전서 고린도후서 갈라디아서 에베소서 빌립보서 골로새서 데살로니가전서 데살로니가후서 디모데전서 디모데후서 디도서 빌레몬서 히브리서 야고보서 베드로전서 베드로후서 요한일서 요한이서 요한삼서 유다서 요한계시록'.split(' ');
@@ -319,7 +327,7 @@ $('rqGo').onclick=async()=>{
     $('h1').innerHTML=V.shared?'📜 함께 외워요':'📜 오늘의 암송 말씀'+(V.theme?'<span class="badge">'+V.theme.emoji+' '+esc(V.theme.name.replace(' 특집',''))+'</span>':'');
     $('sub').textContent=V.shared?'친구가 함께 외우자고 보낸 말씀이에요':kDate(V.date)+' · 매일 한 구절, 듣고 따라 하며 외워요';
     $('shared').hidden=!V.shared;
-    $('ref').textContent=V.name;$('ver').textContent=V.ver||'개역한글';render();stat();
+    $('ref').textContent=V.name;$('ver').textContent=V.ver||'개역한글';render();stat();rxLoad();
     try{const ti=await (await fetch('/api/tts/info',{cache:'no-store'})).json();if(ti.enabled&&ti.voices&&ti.voices.length){CLOUD=true;CV=ti.voices;cloudVoices(ti.voices);$('vHelpBtn').hidden=true}}catch(_){}
     if(!TTS&&!CLOUD){ttsHelp();$('noTts').hidden=false}
     $('load').hidden=true;$('app').hidden=false;

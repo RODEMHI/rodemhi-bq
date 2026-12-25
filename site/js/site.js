@@ -31,6 +31,15 @@
     var body=JSON.stringify({action:'ev',p:pg,a:a,x:x==null?'':String(x),dev:dev,src:String(src).slice(0,20)});
     if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/store',new Blob([body],{type:'text/plain'}))))fetch('/api/store',{method:'POST',body:body,keepalive:true}).catch(function(){})}catch(e){}};
   bhEv('view');
+  /* 반응(🙏 아멘·❤️ 하트·외웠어요)과 공유 횟수: bhReact.get(k) / bhReact.set(k, kind, on) / bhReact.share(k) */
+  var rdev=function(){var d='';try{d=localStorage.getItem('bq-dev')||'';if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',d)}}catch(e){}return d};
+  var rj=function(r){return r.json()};
+  window.bhReact={
+    get:function(k){return fetch('/api/react?k='+encodeURIComponent(k)+'&dev='+encodeURIComponent(rdev()),{cache:'no-store'}).then(rj)},
+    set:function(k,kind,on){return fetch('/api/react',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:k,kind:kind,on:!!on,dev:rdev()})}).then(rj)},
+    share:function(k){return fetch('/api/react',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:k,kind:'share',dev:rdev()}),keepalive:true}).then(rj).catch(function(){})},
+    n:function(x){return (+x||0).toLocaleString('ko-KR')}
+  };
   /* 퀴즈 화면에서 'BQ 테스트'를 누르면 바로 시작되도록 새로 불러오기 */
   var cta=document.querySelector('.bh-cta');if(cta&&p==='/quiz')cta.onclick=function(e){e.preventDefault();location.href='/quiz#go-all';location.reload()};
 })();

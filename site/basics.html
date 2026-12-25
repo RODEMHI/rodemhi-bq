@@ -90,6 +90,12 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
 .res .big{font-size:52px;font-weight:700;line-height:1.1;margin:8px 0;color:var(--hi)}
 .res .big small{font-size:18px;font-weight:500;color:var(--mute);margin-left:4px}
 .res p{margin:0;font-size:16px;line-height:1.7}
+.heart{margin-top:16px;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.heart b{font-weight:500;color:var(--mute)}.heart .hi{filter:grayscale(1);opacity:.55;transition:.2s}
+.heart[aria-pressed=true]{border-color:#e06b7d;background:#fdeef0;color:#8a2333}.heart[aria-pressed=true] .hi{filter:none;opacity:1;transform:scale(1.12)}
+.heart:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.rxs{margin:8px 0 0!important;font-size:13px!important;color:var(--mute)}
+@media (prefers-color-scheme:dark){.heart[aria-pressed=true]{background:#3a2328;color:#fbe9ec}}
 .box{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
 .box h2{margin:0 0 10px;font-size:18px}
 .box ol{margin:0;padding-left:20px;font-size:15px;line-height:1.75}
@@ -141,6 +147,8 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
       <span class="k" id="rPart"></span>
       <div class="big" id="rScore" tabindex="-1"></div>
       <p id="rMsg"></p>
+      <button type="button" class="heart" id="heart" aria-pressed="false"><span class="hi" aria-hidden="true">❤️</span><span>도움이 됐어요</span><b id="heartN"></b></button>
+      <p class="rxs" id="rxs" aria-live="polite"></p>
     </div>
     <div class="box" id="church" hidden><h2>처음 교회에 가 보고 싶다면</h2><ol id="churchList"></ol></div>
     <div class="acts">
@@ -239,7 +247,13 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
     $('nameRow').hidden=mode==='reply';
     $('shmenu').hidden=true;$('shareBtn').setAttribute('aria-expanded','false');
     $('rScore').focus({preventScroll:true});
+    rxLoad();
   }
+  // ---- ❤️ 도움이 됐어요 · 공유 횟수 (부마다 따로 셈) ----
+  const rxShow=j=>{if(!j||!j.ok)return;$('heart').setAttribute('aria-pressed',String(!!j.me.heart));$('heartN').textContent=j.heart?bhReact.n(j.heart):'';$('rxs').textContent=(j.heart?bhReact.n(j.heart)+'명에게 도움이 됐어요':'')+(j.share?(j.heart?' · ':'')+'공유 '+bhReact.n(j.share)+'회':'')};
+  const rxLoad=()=>{$('heart').setAttribute('aria-pressed','false');$('heartN').textContent='';$('rxs').textContent='';if(window.bhReact)bhReact.get('basics:'+P.n).then(rxShow).catch(()=>{})};
+  $('heart').onclick=()=>{const on=$('heart').getAttribute('aria-pressed')!=='true';$('heart').setAttribute('aria-pressed',String(on));if(on)toast('고마워요! 다음 부도 기대해 주세요');bhReact.set('basics:'+P.n,'heart',on).then(rxShow).catch(()=>{})};
+  const rxShare=()=>{if(P&&window.bhReact)bhReact.share('basics:'+P.n).then(rxShow)};
   $('quit').onclick=home;$('rHome').onclick=home;
 
   // ---- 보내기 ----
@@ -254,11 +268,11 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
   if(navigator.share)$('shNative').hidden=false;
   $('shareBtn').onclick=()=>{const m=$('shmenu');m.hidden=!m.hidden;$('shareBtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)(mode==='invite'?$('myName'):$('shKakao')).focus()};
   const copy=async src=>{const t=text(src);try{await navigator.clipboard.writeText(t);toast('문구와 링크를 복사했어요. 카톡이나 문자에 붙여 넣어 주세요')}catch(e){prompt('아래 문구를 복사하세요',t)}};
-  $('shCopy').onclick=()=>{window.bhEv&&bhEv('share');copy('copy')};
-  $('shNative').onclick=async()=>{window.bhEv&&bhEv('share');try{await navigator.share({title:'재미로 풀어보는 성경상식',text:text('share')})}catch(e){}};
+  $('shCopy').onclick=()=>{window.bhEv&&bhEv('share');rxShare();copy('copy')};
+  $('shNative').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();try{await navigator.share({title:'재미로 풀어보는 성경상식',text:text('share')})}catch(e){}};
   const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';let kakaoReady=null;
   const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
-  $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');
+  $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();
     try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);const l=link('kakao');
       if(mode==='reply')K.Share.sendDefault({objectType:'text',text:text('kakao').replace(/\n[^\n]*$/,''),link:{mobileWebUrl:l,webUrl:l},buttonTitle:'나도 풀어 보기'});
       else{const n=clean($('myName').value);K.Share.sendDefault({objectType:'feed',content:{title:'✨ 재미로 풀어보는 성경상식',description:(n?n+'님이 보낸 퀴즈 · ':'')+'교회에 다니지 않아도 풀 수 있는 10문제, 몇 개나 맞힐까요?',imageUrl:'https://bq.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'풀어 보기',link:{mobileWebUrl:l,webUrl:l}}]})}

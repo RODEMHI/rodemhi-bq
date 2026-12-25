@@ -343,6 +343,32 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/react') { // 반응 수: 🙏 아멘·❤️ 하트·외웠어요(기기당 1번, 다시 누르면 취소) + 공유 횟수
+    // k 예: v:<말씀코드>(오늘의 말씀·암송), med:<날짜>(말씀묵상), basics:<부>(성경상식)
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS react (k TEXT, kind TEXT, dev TEXT, ts INTEGER, PRIMARY KEY (k, kind, dev))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS shares (k TEXT PRIMARY KEY, n INTEGER)'),
+    ]);
+    let k = url.searchParams.get('k') || '', dev = url.searchParams.get('dev') || '', b = null;
+    if (req.method === 'POST') { try { b = await req.json(); } catch (_) { b = {}; } k = String(b.k || ''); dev = String(b.dev || ''); }
+    if (!/^(v|med|basics):[가-힣A-Za-z0-9_.: -]{1,40}$/.test(k)) return json({ ok: false, error: 'k' }, 400);
+    dev = dev.replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    if (b) {
+      const kind = String(b.kind || '');
+      if (kind === 'share') await env.DB.prepare('INSERT INTO shares (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = MIN(n + 1, 100000000)').bind(k).run();
+      else if (['amen', 'heart', 'learn'].includes(kind) && dev) {
+        if (b.on) await env.DB.prepare('INSERT OR IGNORE INTO react (k, kind, dev, ts) VALUES (?1, ?2, ?3, ?4)').bind(k, kind, dev, Date.now()).run();
+        else await env.DB.prepare('DELETE FROM react WHERE k = ?1 AND kind = ?2 AND dev = ?3').bind(k, kind, dev).run();
+      } else return json({ ok: false, error: 'kind' }, 400);
+    }
+    const [r, sh] = await env.DB.batch([
+      env.DB.prepare('SELECT kind, COUNT(*) n, MAX(CASE WHEN dev = ?2 THEN 1 ELSE 0 END) me FROM react WHERE k = ?1 GROUP BY kind').bind(k, dev),
+      env.DB.prepare('SELECT n FROM shares WHERE k = ?1').bind(k),
+    ]);
+    const out = { ok: true, k, amen: 0, heart: 0, learn: 0, share: (sh.results[0] || {}).n || 0, me: {} };
+    for (const x of r.results) { out[x.kind] = x.n; out.me[x.kind] = !!x.me; }
+    return json(out);
+  }
   if (p === '/api/meditate/amen') { // 말씀묵상 참여(아멘) 수: GET ?d=&dev=, POST {d, dev} 누르기/취소
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS amen (d TEXT, dev TEXT, ts INTEGER, PRIMARY KEY (d, dev))').run();
     let d = url.searchParams.get('d') || '', dev = url.searchParams.get('dev') || '', on = null;
