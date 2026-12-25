@@ -71,7 +71,7 @@ async function saveRun(db, b) {
   return { ok: true, official };
 }
 
-const EV_P = ['main', 'quiz', 'today', 'verse', 'live', 'basics', 'school'];
+const EV_P = ['main', 'quiz', 'today', 'verse', 'live', 'basics', 'school', 'meditate'];
 const EV_A = ['view', 'done', 'share', 'listen', 'host', 'join', 'study'];
 async function ev(db, b) {
   const p = String(b.p), a = String(b.a);

@@ -8,7 +8,7 @@
   set(root.getAttribute('data-color')||'rose',false);
   btns.forEach(function(b,i){b.onclick=function(){set(b.getAttribute('data-t'),true)};
     b.onkeydown=function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();var n=btns[(i+d+btns.length)%btns.length];n.focus();set(n.getAttribute('data-t'),true)}});
-  var p=location.pathname.replace(/\/$/,'')||'/',map={'/quiz':'/quiz','/today':'/quiz','/verse':'/#word','/live':'/#church','/school':'/#church'};
+  var p=location.pathname.replace(/\/$/,'')||'/',map={'/quiz':'/quiz','/today':'/quiz','/verse':'/#word','/live':'/#church','/school':'/#church','/meditate':'/#word'};
   [].forEach.call(document.querySelectorAll('.bh-nav a'),function(a){if(map[p]&&a.getAttribute('href')===map[p]){a.setAttribute('aria-current','page');var d=a.closest('.bh-dd');if(d)d.querySelector('.bh-ddb').classList.add('cur')}});
   /* 하위 메뉴(성경말씀): 누르면 열고 닫기, 바깥을 누르거나 Esc로 닫기 */
   [].forEach.call(document.querySelectorAll('.bh-dd'),function(d){var b=d.querySelector('.bh-ddb');
@@ -22,7 +22,7 @@
     if(ok.length)q=Math.round(ok.reduce(function(t,x){return t+(+x.score)},0)/ok.length);else{var v=JSON.parse(localStorage.getItem('bq-my')||'null');if(v&&isFinite(+v.score))q=Math.round(+v.score)}
     var c0=document.querySelector('.bh-cta');if(c0&&q!=null){c0.textContent='나의 BQ '+q;c0.setAttribute('aria-label','나의 BQ '+q+' · 다시 테스트하기')}}catch(e){}
   /* 메뉴별 이용 기록(관리자 통계용): 개인정보 없이 이 휴대폰의 무작위 번호만 보냅니다. 같은 날 같은 메뉴 방문은 한 번만 */
-  var EVP={'/':'main','/quiz':'quiz','/today':'today','/verse':'verse','/live':'live','/basics':'basics','/school':'school'};
+  var EVP={'/':'main','/quiz':'quiz','/today':'today','/verse':'verse','/live':'live','/basics':'basics','/school':'school','/meditate':'meditate'};
   window.bhEv=function(a,x){try{var pg=EVP[p];if(!pg||document.body.classList.contains('admin-only'))return;
     var d=new Date(Date.now()+324e5).toISOString().slice(0,10),k='bq-ev:'+pg+':'+a+':'+(x==null?'':x);
     if(a==='view'){if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}

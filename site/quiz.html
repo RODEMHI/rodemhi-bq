@@ -191,6 +191,10 @@ body.admin-only #admin{margin-top:24px}
   <h3 style="font-size:16px;margin:18px 0 8px">말씀 추천 <span class="note" style="font-size:13px">구독자가 외우고 싶다고 추천한 말씀 · 많은 순</span></h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="vrqSt" style="min-height:38px;padding:4px 14px">추천 목록 보기</button></div>
   <div id="vrqOut" class="note" style="margin:8px 0 0" hidden></div>
+  <h3 style="font-size:16px;margin:18px 0 8px">말씀묵상 본문 일정 <span class="note" style="font-size:13px">날마다 솟는 샘물 본문 장절만 · 한 줄에 하루 · 지우려면 장절 자리에 "-"</span></h3>
+  <textarea id="medIn" rows="6" style="width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" placeholder="12/26 마태복음 2:1-12&#10;12/27 마태복음 2:13-23"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="medSave" style="min-height:38px;padding:4px 14px">일정 저장</button><button type="button" id="medList" style="min-height:38px;padding:4px 14px">저장된 일정 보기</button></div>
+  <pre id="medOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0" hidden></pre>
   <h3 style="font-size:16px;margin:18px 0 8px">암송 말씀 음성 <span class="note" style="font-size:13px">220구절을 미리 만들어 두면 듣는 사람이 기다리지 않아요</span></h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="ttsSt" style="min-height:38px;padding:4px 14px">만든 현황 보기</button><button type="button" id="ttsGo" style="min-height:38px;padding:4px 14px">미리 만들기</button></div>
   <pre id="ttsOut" class="note" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0" hidden></pre>
@@ -655,8 +659,8 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb2=(g,h,rows)=>'<di
   +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 · 참여자: 그 경로로 한 번이라도 푼 사람</p>'+tb2([['오늘',3],['누계',3]],['경로','처음 유입','참여자','응시','처음 유입','참여자','응시'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.tfirst),nf(x.tpeople),nf(x.truns),nf(x.first),nf(x.people),nf(x.runs)])))
   +'<h3>메뉴별</h3><p class="note" style="margin:0 0 6px">BQ 테스트는 하루 1회 공식 BQ 평균, 나머지는 정답률 평균입니다.</p>'+tb2([['오늘',3],['누계',3]],['메뉴','참여자','응시','평균','참여자','응시','평균'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%',g=v=>v==null?'–':Math.round(v);return tr([MODEN[x.m]||x.m,nf(x.tpeople),nf(x.truns),x.tpeople?(bq?f(x.tbq):pc(x.tacc)):'–',nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc)])}))+pageStats(j,tb,tr)};
 /* 메뉴별 이용(성경상식·말씀 암송·성경퀴즈대회 등): 같은 사람이 하루에 여러 번 와도 1명 */
-const PGN={main:'메인',quiz:'성경퀴즈',today:'오늘의 퀴즈',verse:'말씀 암송',live:'성경퀴즈대회',basics:'성경상식',school:'교회학교 퀴즈'},PGO=['main','quiz','today','basics','verse','live','school'];
-const ACN={study:'말씀 학습 완료',done:'완료',share:'보내기',listen:'듣기',host:'방 만들기',join:'참가'},ACD={basics:{done:'한 부 끝까지 풀기'},verse:{done:'암송 완료'},school:{done:'끝까지 진행'}};
+const PGN={main:'메인',quiz:'성경퀴즈',today:'오늘의 퀴즈',verse:'말씀 암송',live:'성경퀴즈대회',basics:'성경상식',school:'교회학교 퀴즈',meditate:'말씀묵상'},PGO=['main','quiz','today','basics','verse','meditate','live','school'];
+const ACN={study:'말씀 학습 완료',done:'완료',share:'보내기',listen:'듣기',host:'방 만들기',join:'참가'},ACD={basics:{done:'한 부 끝까지 풀기'},verse:{done:'암송 완료'},school:{done:'끝까지 진행'},meditate:{done:'묵상 마침'}};
 const pageStats=(j,tb,tr)=>{const P=j.pages||[],by=(pg,a)=>P.find(x=>x.p===pg&&x.a===a),srcOf=pg=>(j.pageSrc||[]).filter(x=>x.p===pg).slice(0,3).map(x=>(SRCN[x.s]||x.s)+' '+x.people).join(' · ')||'–';
   const views=PGO.filter(pg=>by(pg,'view')).map(pg=>{const v=by(pg,'view');return tr([PGN[pg],nf(v.td),nf(v.w),nf(v.m),nf(v.people),nf((j.pageRet||{})[pg]||0),srcOf(pg)])});
   const acts=P.filter(x=>x.a!=='view').sort((a,b)=>PGO.indexOf(a.p)-PGO.indexOf(b.p)).map(x=>tr([PGN[x.p]+' · '+((ACD[x.p]||{})[x.a]||ACN[x.a]||x.a),nf(x.td),nf(x.w),nf(x.m),nf(x.people),nf(x.n)]));
@@ -677,6 +681,13 @@ if(ADMIN){$('admin').hidden=false;
     catch(e){$('impMsg').textContent=e.message==='timeout'?'응답이 없습니다. 잠시 뒤 다시 시도해 주세요.':e.message}finally{$('aload').disabled=false}};
   const xdl=w=>{const k=$('akey').value;if(!k){$('impMsg').textContent='관리자 키를 먼저 넣어 주세요.';return}location.href=API_URL+'?action=export&what='+w+'&key='+encodeURIComponent(k)};
   $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
+  // ---- 말씀묵상 본문 일정: 장로님이 장절을 넣으면, 묵상 가이드가 준비된 날짜를 함께 보여 줌 ----
+  const medShow=async plan=>{const o=$('medOut');o.hidden=false;let ready={};try{ready=(await (await fetch('/meditate.json',{cache:'no-store'})).json()).days||{}}catch(_){}
+    const ds=Object.keys(plan).sort();o.textContent=ds.length?ds.map(d=>d+'  '+plan[d]+(ready[d]?'  ✅ 가이드 있음':'  ⏳ 가이드 준비 전')).join('\n'):'아직 저장된 일정이 없습니다.'};
+  $('medList').onclick=async()=>{try{const j=await (await fetch('/api/meditate/plan',{cache:'no-store'})).json();await medShow(j.plan||{})}catch(_){$('medOut').hidden=false;$('medOut').textContent='불러오지 못했습니다.'}};
+  $('medSave').onclick=async()=>{const k=$('akey').value,o=$('medOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}
+    try{const r=await fetch('/api/meditate/plan?key='+encodeURIComponent(k),{method:'POST',body:$('medIn').value}),j=await r.json();if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}
+      if(!j.saved){o.textContent='저장할 줄이 없습니다. "12/26 마태복음 2:1-12"처럼 날짜와 장절을 한 줄에 하나씩 넣어 주세요.';return}$('medIn').value='';await medShow(j.plan||{});o.textContent=j.saved+'줄을 저장했습니다.\n\n'+o.textContent}catch(_){o.textContent='저장하지 못했습니다.'}};
   const thCall=async a=>{const k=$('akey').value,o=$('thOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}o.textContent='확인하는 중…';
     try{const r=await timeout(fetch('/api/threads?action='+a+'&key='+encodeURIComponent(k)),40000),j=await r.json();
       if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}

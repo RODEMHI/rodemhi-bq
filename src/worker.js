@@ -343,6 +343,25 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/meditate/plan') { // 말씀묵상 본문 일정(장절만): GET 누구나, POST 관리자
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run();
+    const row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'medplan'").first();
+    let plan = {}; try { plan = JSON.parse(row ? row.v : '{}') || {}; } catch (_) {}
+    if (req.method === 'POST') {
+      const k = (url.searchParams.get('key') || '').trim();
+      if (!env.ADMIN_KEY || k !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
+      const txt = (await req.text()).slice(0, 20000), y0 = +kstDate().slice(0, 4); let n = 0;
+      for (const ln of txt.split(/\r?\n/)) {
+        const m = ln.trim().match(/^(?:(\d{4})[-./])?(\d{1,2})[-./](\d{1,2})\.?\s+(.{2,60})$/); if (!m) continue;
+        const y = m[1] ? +m[1] : (+m[2] < +kstDate().slice(5, 7) - 6 ? y0 + 1 : y0);
+        const d = y + '-' + String(+m[2]).padStart(2, '0') + '-' + String(+m[3]).padStart(2, '0');
+        const ref = m[4].trim(); if (ref === '-' || ref === '삭제') delete plan[d]; else plan[d] = ref; n++;
+      }
+      await env.DB.prepare("INSERT INTO kv (k, v) VALUES ('medplan', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(plan)).run();
+      return json({ ok: true, saved: n, plan });
+    }
+    return json({ ok: true, plan });
+  }
   if (p === '/api/calib') { // 관리자: 난이도 보정 — GET 자료(풀이 기록), POST 저장
     const k = (url.searchParams.get('key') || '').trim();
     if (!env.ADMIN_KEY || k !== String(env.ADMIN_KEY).trim()) return json({ ok: false, error: 'key' }, 403);
