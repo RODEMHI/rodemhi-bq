@@ -75,6 +75,13 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
 .btn.wide{width:100%}
 .acts{margin-top:20px;display:flex;flex-direction:column;gap:10px}
 .done{margin-top:14px;text-align:center;font-size:15px;color:var(--hi);font-weight:700}
+.shwrap{position:relative}
+.shmenu{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:12px;display:flex;flex-direction:column;gap:4px}
+.shmenu label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.shmenu input{min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--ground);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.shmenu button{justify-content:flex-start;width:100%;min-height:46px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:6px;cursor:pointer;text-align:left}
+.shmenu button:hover,.shmenu button:focus-visible{background:var(--ground);outline:none}
+.kk{width:20px;height:20px;border-radius:5px;background:#fee500;color:#191919;font-weight:700;font-size:12px;display:grid;place-items:center}
 .src{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.7}
 .src a{color:var(--hi)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--ground);padding:12px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);z-index:60}
@@ -116,7 +123,14 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
 
     <div class="acts">
       <button type="button" class="btn wide" id="finish">오늘 묵상 마침</button>
-      <button type="button" class="btn ghost wide" id="share">이 묵상을 친구에게 보내기</button>
+      <div class="shwrap">
+        <button type="button" class="btn ghost wide" id="shareBtn" aria-expanded="false" aria-controls="shmenu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg>공유하기</button>
+        <div class="shmenu" id="shmenu" hidden>
+          <button type="button" id="shKakao"><span class="kk" aria-hidden="true">K</span>카카오톡으로 보내기</button>
+          <button type="button" id="shNative" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4"/><path d="M4 11v5h12v-5"/></svg>다른 앱으로 보내기</button>
+          <button type="button" id="shCopy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg>문구와 링크 복사</button>
+        </div>
+      </div>
     </div>
     <p class="done" id="doneMsg" hidden></p>
     <p class="src" id="src"></p>
@@ -167,17 +181,30 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
   $('finish').onclick=()=>{const done=store.get('md-done',[]);if(!done.includes(cur)){done.push(cur);store.set('md-done',done.slice(-400));window.bhEv&&bhEv('done');toast('수고하셨어요. 오늘도 말씀과 함께!')}render(cur)};
   $('prev').onclick=()=>{const i=dates.indexOf(cur);if(i>0)render(dates[i-1])};
   $('next').onclick=()=>{const i=dates.indexOf(cur);if(i<dates.length-1)render(dates[i+1])};
-  $('share').onclick=async()=>{window.bhEv&&bhEv('share');const it=D.days[cur],u=location.origin+'/meditate?from=share',t='🙏 오늘의 말씀묵상 · '+it.ref+'\n세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로 함께해요.\n👉 '+u;
-    if(navigator.share){try{await navigator.share({title:'오늘의 말씀묵상',text:t});return}catch(e){return}}
-    try{await navigator.clipboard.writeText(t);toast('문구와 링크를 복사했어요')}catch(e){prompt('아래 문구를 복사하세요',t)}};
+  // ---- 공유하기: 카카오톡 / 다른 앱 / 복사 (나의 묵상 내용은 보내지 않고, 본문과 링크만) ----
+  const shLink=src=>location.origin+'/meditate?d='+cur+'&from='+src;
+  const shText=src=>{const it=D.days[cur];return '🙏 오늘의 말씀묵상 · '+it.ref+(it.title?'\n"'+it.title+'"':'')+'\n세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로 함께해요.\n👉 '+shLink(src)};
+  if(navigator.share)$('shNative').hidden=false;
+  $('shareBtn').onclick=()=>{const m=$('shmenu');m.hidden=!m.hidden;$('shareBtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)$('shKakao').focus()};
+  document.addEventListener('click',e=>{if(!e.target.closest('.shwrap')){$('shmenu').hidden=true;$('shareBtn').setAttribute('aria-expanded','false')}});
+  const shCopy=async src=>{const t=shText(src);try{await navigator.clipboard.writeText(t);toast('문구와 링크를 복사했어요. 카톡이나 문자에 붙여 넣어 주세요')}catch(e){prompt('아래 문구를 복사하세요',t)}};
+  $('shCopy').onclick=()=>{window.bhEv&&bhEv('share');shCopy('copy')};
+  $('shNative').onclick=async()=>{window.bhEv&&bhEv('share');try{await navigator.share({title:'오늘의 말씀묵상',text:shText('share')})}catch(e){}};
+  const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';let kakaoReady=null;
+  const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
+  $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');const it=D.days[cur],l=shLink('kakao');
+    try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
+      K.Share.sendDefault({objectType:'feed',content:{title:'🙏 오늘의 말씀묵상 · '+it.ref,description:(it.title?it.title+' · ':'')+'세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로',imageUrl:'https://bq.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'함께 묵상하기',link:{mobileWebUrl:l,webUrl:l}}]})}
+    catch(e){if(navigator.share){try{await navigator.share({title:'오늘의 말씀묵상',text:shText('kakao')})}catch(_){}return}shCopy('kakao')}};
 
   fetch('/meditate.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;dates=Object.keys(d.days).filter(x=>x<=today).sort();
     if(!dates.length){$('notice').hidden=false;$('notice').textContent='첫 묵상을 준비하고 있어요. 곧 만나요!';$('prev').hidden=$('next').hidden=true;$('dLabel').textContent=kd(today);return}
-    const want=dates.includes(today)?today:dates[dates.length-1];
+    const qd=new URLSearchParams(location.search).get('d');
+    const want=qd&&dates.includes(qd)?qd:dates.includes(today)?today:dates[dates.length-1];
     // 주일(일요일)에는 묵상을 쉬고 안내만 보여 줍니다
-    if(new Date(today+'T00:00:00Z').getUTCDay()===0&&want!==today){$('sunday').hidden=false;$('dLabel').textContent=kd(today);$('prev').hidden=$('next').hidden=true;
+    if(new Date(today+'T00:00:00Z').getUTCDay()===0&&want!==today&&!qd){$('sunday').hidden=false;$('dLabel').textContent=kd(today);$('prev').hidden=$('next').hidden=true;
       $('sunPast').onclick=()=>{$('sunday').hidden=true;$('prev').hidden=$('next').hidden=false;$('body').hidden=false;render(want)};return}
-    if(want!==today){$('notice').hidden=false;$('notice').textContent='오늘 묵상은 준비 중이에요. 가장 최근 묵상을 보여 드려요.'}
+    if(want!==today&&!qd){$('notice').hidden=false;$('notice').textContent='오늘 묵상은 준비 중이에요. 가장 최근 묵상을 보여 드려요.'}
     $('body').hidden=false;render(want)}).catch(()=>{$('notice').hidden=false;$('notice').textContent='묵상을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'});
 })();
 </script>
