@@ -62,20 +62,21 @@ legend{font-size:15px;font-weight:700;margin-bottom:10px;padding:0}
 .tip{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.7}
 .tip b{display:block;margin-bottom:4px}.tip a{color:var(--hi);font-weight:700}
 /* 진행 화면: 큰 화면용 */
-#play{position:fixed;inset:0;background:var(--ground);display:flex;flex-direction:column;z-index:1000;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
+#play{position:fixed;inset:0;background:var(--ground);display:flex;flex-direction:column;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:12px;font-size:clamp(14px,1.6vw,20px);color:var(--mute)}
 .top .sp{flex:1}
 .top button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer}
 .tbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 0}
 .tbar i{display:block;height:100%;width:100%;background:var(--deep);transform-origin:left;transition:transform .25s linear}
 .tbar.low i{background:#d9534f}
-.stage{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1200px;width:100%;margin:0 auto;padding:10px 0}
+.stage{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-width:1200px;width:100%;margin:0 auto;padding:10px 0}
 .emo{font-size:clamp(64px,11vw,150px);line-height:1;text-align:center;margin-bottom:10px}
 .qt{font-size:clamp(26px,4.4vw,60px);font-weight:900;line-height:1.35;text-align:center;margin:0 0 clamp(18px,3vh,36px)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
 .opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opt{border:0;border-radius:12px;min-height:clamp(70px,13vh,150px);font:inherit;font-weight:700;font-size:clamp(20px,3vw,44px);color:#fff;display:flex;align-items:center;gap:clamp(10px,1.4vw,18px);padding:10px clamp(14px,2vw,28px);cursor:pointer;text-align:left;line-height:1.3;transition:opacity .2s,transform .2s}
 .opt .sh{font-size:.9em;flex:none;width:1.3em;text-align:center}
+.qt.long{font-size:clamp(22px,3.3vw,44px)}.opts.long .opt{font-size:clamp(17px,2.2vw,30px);min-height:clamp(60px,10vh,110px)}.ctl{position:sticky;bottom:0;background:var(--ground);padding-top:8px}
 .opt.c0{background:#d64550}.opt.c1{background:#2f6fd0}.opt.c2{background:#2e9b5f}.opt.c3{background:#d99a12}
 .opt.off{opacity:.22}
 .opt.ans{transform:scale(1.03);box-shadow:0 0 0 6px var(--ground),0 0 0 11px #2e9b5f}
@@ -185,8 +186,8 @@ legend{font-size:15px;font-weight:700;margin-bottom:10px;padding:0}
     const it=Q[I];shown=false;got=Array(C.m).fill(false);stopT();
     $('pInfo').textContent=G.name+' · '+LV.name+' · '+(I+1)+' / '+Q.length;
     const n=it.o.length;
-    $('stage').innerHTML=(it.e?'<div class="emo" aria-hidden="true">'+it.e+'</div>':'')+'<h2 class="qt serif" tabindex="-1" id="qt">'+esc(it.q)+'</h2>'
-      +'<div class="opts'+(n===3?' n3':'')+'">'+it.ord.map((oi,k)=>'<button type="button" class="opt c'+k+'" data-k="'+k+'" aria-label="'+CN[k]+' '+esc(it.o[oi])+'"><span class="sh" aria-hidden="true">'+SH[k]+'</span><span>'+esc(it.o[oi])+'</span></button>').join('')+'</div>'
+    $('stage').innerHTML=(it.e?'<div class="emo" aria-hidden="true">'+it.e+'</div>':'')+'<h2 class="qt serif'+(it.q.length>34?' long':'')+'" tabindex="-1" id="qt">'+esc(it.q)+'</h2>'
+      +'<div class="opts'+(n===3?' n3':'')+(Math.max(...it.o.map(x=>x.length))>16?' long':'')+'">'+it.ord.map((oi,k)=>'<button type="button" class="opt c'+k+'" data-k="'+k+'" aria-label="'+CN[k]+' '+esc(it.o[oi])+'"><span class="sh" aria-hidden="true">'+SH[k]+'</span><span>'+esc(it.o[oi])+'</span></button>').join('')+'</div>'
       +'<div class="reveal" id="rv" hidden></div>';
     $('stage').querySelectorAll('.opt').forEach(b=>b.onclick=reveal);
     $('score').hidden=true;
@@ -207,7 +208,7 @@ legend{font-size:15px;font-weight:700;margin-bottom:10px;padding:0}
     const last=I===Q.length-1;
     $('ctl').innerHTML='<button type="button" class="btn" id="nxBtn">'+(last?'결과 보기':'다음 문제')+'</button>';$('nxBtn').onclick=next;
     $('hint').textContent=(C.m?'맞힌 팀을 누르면 1점이 올라가요. ':'')+'스페이스바: '+(last?'결과 보기':'다음 문제');
-    $('nxBtn').focus({preventScroll:true});
+    $('nxBtn').focus({preventScroll:true});$('rv').scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function next(){if(I<Q.length-1){I++;q()}else end()}
 
