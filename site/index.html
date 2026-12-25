@@ -120,6 +120,10 @@ h2{margin:0;font-size:22px}
 .list .t{flex:1;display:flex;flex-direction:column;gap:2px}.list .t b{font-size:16px}.list .t small{font-size:13px;color:var(--mute)}
 .list .go{color:var(--mute);font-size:20px}
 .sec{scroll-margin-top:84px}
+.today{display:inline-flex!important;align-items:center;gap:6px;align-self:flex-start;font-size:14px!important;font-weight:700;line-height:1.4;padding:3px 10px;border-radius:99px;margin:2px 0}
+.today::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.today.tb{color:#1f5fbf!important;background:#e8f0fc}.today.tg{color:#1f7a4a!important;background:#e5f4ea}
+@media (prefers-color-scheme:dark){.today.tb{color:#9cc2ff!important;background:#1b2a40}.today.tg{color:#8fdcaf!important;background:#17301f}}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .soon{background:var(--soonBg);border:1px dashed var(--soonLine);border-radius:8px;padding:18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--soonTx);cursor:default}
 a.soon.open{text-decoration:none;border-style:solid;cursor:pointer;color:var(--ink)}a.soon.open:hover{border-color:var(--aline)}a.soon.open .pill{color:var(--hi);font-weight:700}
@@ -223,9 +227,9 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
 
     <section class="sec" id="word" aria-labelledby="h-word">
       <div class="hd2"><h2 class="serif" id="h-word">성경말씀</h2></div>
-      <a class="card" href="/verse" style="margin-bottom:12px"><b style="font-size:16px">성경암송</b><span class="s">오늘의 암송 말씀 · 반복 듣기 · 단계별 외우기 · 암송 퀴즈</span></a>
+      <a class="card" href="/verse" style="margin-bottom:12px"><b style="font-size:16px">성경암송</b><span class="today tb" id="wVerse" hidden></span><span class="s">오늘의 암송 말씀 · 반복 듣기 · 단계별 외우기 · 암송 퀴즈</span></a>
       <div class="two">
-        <a class="soon open" href="/meditate"><b>말씀묵상</b><span>세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로</span><span class="pill">오늘의 묵상 ›</span></a>
+        <a class="soon open" href="/meditate"><b>말씀묵상</b><span class="today tg" id="wMed" hidden></span><span>세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로</span><span class="pill">오늘의 묵상 ›</span></a>
         <div class="soon"><b>성경통독</b><span>날마다 정한 분량을 읽으며 성경 일독</span><span class="pill">준비중</span></div>
       </div>
     </section>
@@ -263,7 +267,11 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
     $('vText').textContent=v.text;$('vName').textContent=v.name;$('vVer').textContent=v.ver||'개역개정';
     if(v.theme&&v.theme.name)$('vLbl').textContent=v.theme.name+' · 오늘의 암송 말씀';
     rxLoad();
+    $('wVerse').textContent='오늘 · '+v.name;$('wVerse').hidden=false;
   }).catch(()=>{$('vText').textContent='오늘의 말씀을 불러오지 못했어요.';});
+  // 성경말씀 묶음: 오늘의 묵상 본문(주일은 쉼)
+  fetch('/meditate.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{const td=new Date(Date.now()+324e5),d=td.toISOString().slice(0,10),it=m.days&&m.days[d];
+    if(td.getUTCDay()===0){$('wMed').textContent='오늘은 주일 · 쉬어요';$('wMed').hidden=false}else if(it){$('wMed').textContent='오늘 · '+it.ref;$('wMed').hidden=false}}).catch(()=>{});
   fetch('/api/daily').then(r=>r.json()).then(d=>{if(d.theme&&d.theme.name)$('dKey').textContent=d.theme.name+' · 매일 3문제'}).catch(()=>{});
 
   // ---- 🙏 아멘과 공유 횟수 (오늘의 말씀 · 성경암송 화면과 같은 숫자) ----
