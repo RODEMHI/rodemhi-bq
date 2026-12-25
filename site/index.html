@@ -118,6 +118,7 @@ h2{margin:0;font-size:22px}
 .list .go{color:var(--mute);font-size:20px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .soon{background:var(--soonBg);border:1px dashed var(--soonLine);border-radius:8px;padding:18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--soonTx);cursor:default}
+a.soon.open{text-decoration:none;border-style:solid;cursor:pointer;color:var(--ink)}a.soon.open:hover{border-color:var(--aline)}a.soon.open .pill{color:var(--hi);font-weight:700}
 .soon b{font-size:16px}.soon span{font-size:13px;line-height:1.5;color:var(--mute)}
 .pill{align-self:flex-start;margin-top:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--pill);color:var(--pillTx)}
 .live{background:var(--dark);color:var(--darkInk);border-radius:8px;padding:22px 20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:background .3s}
@@ -223,7 +224,7 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
       <a class="live" href="/live"><span class="k">실시간 · 무료</span><b class="serif">성경퀴즈대회</b><span class="s">앞 화면에 문제, 성도는 휴대폰으로 답해요. 구역·청년부 대항도 됩니다.</span><span class="btn">방 만들기 · 참가</span></a>
       <div class="two">
         <div class="soon"><b>성경퀴즈 골든벨</b><span>끝까지 남는 한 사람에게 골든벨</span><span class="pill">준비중</span></div>
-        <div class="soon"><b>교회학교 퀴즈</b><span>어린이·청소년 눈높이 문제</span><span class="pill">준비중</span></div>
+        <a class="soon open" href="/school"><b>교회학교 퀴즈</b><span>유치부·초등부·중고등부 눈높이 문제. 큰 화면에 띄우고 팀 대항으로!</span><span class="pill">시작하기 ›</span></a>
       </div>
     </section>
   </div>

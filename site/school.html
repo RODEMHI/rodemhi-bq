@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko" data-color="rose">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>교회학교 퀴즈 · 바이블허브</title>
+<meta name="description" content="유치부·초등부·중고등부 눈높이 성경퀴즈. 예배와 분반 시간에 큰 화면에 띄우고 다 같이 풀어요. 팀 점수판과 제한 시간도 있어요.">
+<meta name="theme-color" content="#fdf9f8">
+<link rel="canonical" href="https://bq.biblehub.co.kr/school">
+<link rel="manifest" href="/manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="바이블허브">
+<meta property="og:url" content="https://bq.biblehub.co.kr/school">
+<meta property="og:title" content="교회학교 퀴즈 · 바이블허브">
+<meta property="og:description" content="유치부·초등부·중고등부 눈높이 성경퀴즈. 큰 화면에 띄우고 팀 대항으로 다 같이 풀어요.">
+<meta property="og:image" content="https://bq.biblehub.co.kr/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
+<script src="/js/color.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --ink:#1d1416;--mute:#6d6064;--card:#fff;--line:#ece4e0;--soonBg:#f4efea;--soonLine:#d9cdc8;--soonTx:#4d4245;--pill:#e9e0dc;--pillTx:#5c5053;
+  --gospel:#fbf3e2;--gospelLine:#e2cfa6;--gospelLabel:#8a6a1f}
+[data-color=rose]{--accent:#f2d4d7;--onAccent:#3a1a20;--hi:#8c2f3d;--soft:#6e4f55;--aline:#d9a9b0;--deep:#93364a;--ground:#fdf9f8;--foot:#f6eeee;--dark:#dfe8d3;--darkInk:#23301f;--darkSub:#46553f;--darkHi:#3d5a35}
+[data-color=sky]{--accent:#d6e4f5;--onAccent:#16263f;--hi:#2f5287;--soft:#50627c;--aline:#a9c0e0;--deep:#2f5287;--ground:#f8fafc;--foot:#eef2f7;--dark:#f5e6c8;--darkInk:#3b2c12;--darkSub:#64502a;--darkHi:#7d5a14}
+[data-color=mint]{--accent:#d5eadb;--onAccent:#173226;--hi:#2e6a4a;--soft:#4d6659;--aline:#a6ceb2;--deep:#2e6a4a;--ground:#f8fbf8;--foot:#edf4ee;--dark:#f3d9de;--darkInk:#3f1b24;--darkSub:#6a4350;--darkHi:#8c2f45}
+[data-color=lavender]{--accent:#e3dcf2;--onAccent:#261d3d;--hi:#5b4692;--soft:#625a7a;--aline:#c4b8e3;--deep:#5b4692;--ground:#faf9fc;--foot:#f1eff6;--dark:#fbe0cf;--darkInk:#4a2410;--darkSub:#74462a;--darkHi:#a24b1c}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#f1e9e6;--mute:#b3a5a8;--card:#1c1719;--line:#33292c;--soonBg:#1a1517;--soonLine:#3d3336;--soonTx:#d8cdd0;--pill:#2e2528;--pillTx:#cfc3c6;--gospel:#241f15;--gospelLine:#4a3d22;--gospelLabel:#d9b46a}
+  [data-color]{--ground:#141012;--foot:#1a1517}
+  [data-color=rose]{--accent:#3a2328;--onAccent:#fbe9ec;--hi:#f0a9b5;--soft:#d2b6bb;--aline:#6e4650;--deep:#f0a9b5;--dark:#26301f;--darkInk:#eef4e8;--darkSub:#c3cfbb;--darkHi:#b9d3a8}
+  [data-color=sky]{--accent:#1f2b3d;--onAccent:#e9f1fc;--hi:#9fc0ef;--soft:#b5c3d8;--aline:#3e5677;--deep:#9fc0ef;--dark:#352b18;--darkInk:#fbf2df;--darkSub:#ddc99f;--darkHi:#e8c675}
+  [data-color=mint]{--accent:#1d3026;--onAccent:#e6f4ea;--hi:#9ad3b0;--soft:#b2cbbd;--aline:#3d5e4b;--deep:#9ad3b0;--dark:#3a2229;--darkInk:#fbe9ee;--darkSub:#dcb7c2;--darkHi:#f0a3b6}
+  [data-color=lavender]{--accent:#2a2440;--onAccent:#efeafb;--hi:#c3b2f0;--soft:#c2bad8;--aline:#4d4470;--deep:#c3b2f0;--dark:#3a2619;--darkInk:#fdeee3;--darkSub:#e3c0a6;--darkHi:#f3a777}
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;word-break:keep-all;background:var(--ground);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.serif{font-family:'Gowun Batang',serif}
+main{max-width:760px;margin:0 auto;padding:22px 18px 48px}
+.k{font-size:13px;font-weight:500;color:var(--hi)}
+h1{margin:6px 0 8px;font-size:28px;line-height:1.35}
+.lead{margin:0;font-size:15px;line-height:1.7;color:var(--mute)}
+fieldset{border:0;margin:22px 0 0;padding:0}
+legend{font-size:15px;font-weight:700;margin-bottom:10px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:48px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
+.seg button small{font-size:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--aline);color:var(--onAccent);font-weight:700}
+.seg.grp button{flex:1 1 180px}
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.teams input{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 12px;width:130px}
+.btn{min-height:52px;border-radius:8px;font:inherit;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 22px;cursor:pointer;border:1px solid var(--aline);background:var(--accent);color:var(--onAccent);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.wide{width:100%}
+.btn:focus-visible,.seg button:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.go{margin-top:26px}
+.note{margin:14px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+.tip{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.7}
+.tip b{display:block;margin-bottom:4px}.tip a{color:var(--hi);font-weight:700}
+/* 진행 화면: 큰 화면용 */
+#play{position:fixed;inset:0;background:var(--ground);display:flex;flex-direction:column;z-index:1000;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;font-size:clamp(14px,1.6vw,20px);color:var(--mute)}
+.top .sp{flex:1}
+.top button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer}
+.tbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 0}
+.tbar i{display:block;height:100%;width:100%;background:var(--deep);transform-origin:left;transition:transform .25s linear}
+.tbar.low i{background:#d9534f}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1200px;width:100%;margin:0 auto;padding:10px 0}
+.emo{font-size:clamp(64px,11vw,150px);line-height:1;text-align:center;margin-bottom:10px}
+.qt{font-size:clamp(26px,4.4vw,60px);font-weight:900;line-height:1.35;text-align:center;margin:0 0 clamp(18px,3vh,36px)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{border:0;border-radius:12px;min-height:clamp(70px,13vh,150px);font:inherit;font-weight:700;font-size:clamp(20px,3vw,44px);color:#fff;display:flex;align-items:center;gap:clamp(10px,1.4vw,18px);padding:10px clamp(14px,2vw,28px);cursor:pointer;text-align:left;line-height:1.3;transition:opacity .2s,transform .2s}
+.opt .sh{font-size:.9em;flex:none;width:1.3em;text-align:center}
+.opt.c0{background:#d64550}.opt.c1{background:#2f6fd0}.opt.c2{background:#2e9b5f}.opt.c3{background:#d99a12}
+.opt.off{opacity:.22}
+.opt.ans{transform:scale(1.03);box-shadow:0 0 0 6px var(--ground),0 0 0 11px #2e9b5f}
+.reveal{margin-top:clamp(14px,2.4vh,28px);text-align:center;font-size:clamp(18px,2.4vw,32px);line-height:1.5}
+.reveal b{color:var(--hi)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.ctl .btn{min-height:56px;font-size:clamp(17px,1.8vw,22px)}
+.score{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+.tbtn{min-height:54px;min-width:120px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:clamp(16px,1.8vw,22px);font-weight:700;padding:4px 16px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tbtn .p{font-size:1.25em;color:var(--hi)}
+.tbtn[aria-pressed=true]{border-color:#2e9b5f;background:#eaf5ec;color:#173226}
+.tbtn[aria-pressed=true] .p{color:#2e9b5f}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+/* 결과 */
+.end{text-align:center}.end h2:focus,.qt:focus{outline:none}
+.end h2{font-size:clamp(30px,5vw,64px);margin:0 0 10px}
+.end p{font-size:clamp(18px,2.4vw,28px);margin:0 0 24px;color:var(--mute)}
+.rank{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto 28px}
+.rank div{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 20px;font-size:clamp(20px,2.6vw,32px);font-weight:700}
+.rank div .n{flex:1;text-align:left}
+.rank div.win{border:3px solid #d99a12;background:#fff8e6;color:#3a2a00}
+@media (prefers-color-scheme:dark){.tbtn[aria-pressed=true]{background:#1d3026;color:#e6f4ea}.rank div.win{background:#3a2f12;color:#fff1cc}}
+@media (max-width:640px){.opts,.opts.n3{grid-template-columns:minmax(0,1fr)}.opt{min-height:62px}}
+</style>
+<!--bh-head--><link rel="stylesheet" href="/site.css"><!--/bh-head-->
+</head>
+<body>
+<!--bh-top--><div class="bh-top"><div class="bh-in">
+  <a class="bh-logo" href="/" aria-label="바이블허브 처음으로"><span class="bh-mark" aria-hidden="true"></span>바이블허브</a>
+  <nav class="bh-nav" aria-label="주 메뉴"><a href="/quiz">성경퀴즈</a><a href="/verse">말씀 암송</a><a href="/#word">말씀묵상</a><a href="/live">교회와 함께</a></nav>
+  <div class="bh-themes" role="radiogroup" aria-label="화면 색상 고르기"><span class="lb">색상</span><button type="button" role="radio" data-t="rose" aria-label="로즈 핑크"><i style="background:#f2d4d7"></i></button><button type="button" role="radio" data-t="sky" aria-label="하늘색"><i style="background:#d6e4f5"></i></button><button type="button" role="radio" data-t="mint" aria-label="민트"><i style="background:#d5eadb"></i></button><button type="button" role="radio" data-t="lavender" aria-label="라벤더"><i style="background:#e3dcf2"></i></button></div>
+  <a class="bh-cta" href="/quiz#go-all">나의 BQ 테스트</a>
+</div></div><!--/bh-top-->
+<main id="main">
+  <section id="setup" aria-labelledby="hTitle">
+    <span class="k">교회와 함께 · 큰 화면용</span>
+    <h1 class="serif" id="hTitle">교회학교 퀴즈</h1>
+    <p class="lead">TV나 프로젝터에 이 화면을 띄우고 다 같이 풀어요. 아이들은 손을 들거나 색깔을 외치고, 선생님이 정답을 보여 줍니다.</p>
+
+    <fieldset><legend>부서</legend><div class="seg grp" id="gSel"></div></fieldset>
+    <fieldset><legend>난이도</legend><div class="seg" id="lSel"></div></fieldset>
+    <fieldset><legend>문제 수</legend><div class="seg" id="nSel"></div></fieldset>
+    <fieldset><legend>제한 시간</legend><div class="seg" id="tSel"></div></fieldset>
+    <fieldset><legend>팀 대항</legend><div class="seg" id="mSel"></div><div class="teams" id="tNames" hidden></div></fieldset>
+
+    <div class="go"><button type="button" class="btn wide" id="start">시작하기</button></div>
+    <p class="note" id="msg" role="status"></p>
+    <div class="tip"><b>진행 요령</b>보기는 빨강 ●, 파랑 ▲, 초록 ■, 노랑 ★ 색깔과 모양으로 구분돼요. 글을 못 읽는 유치부 아이들도 "빨강!"처럼 외치면 됩니다. 키보드로는 스페이스바를 누르면 정답 보기와 다음 문제로 넘어가요. 휴대폰으로 각자 답하는 대회는 <a href="/live">성경퀴즈대회</a>를 이용하세요.</div>
+  </section>
+</main>
+
+<section id="play" hidden aria-live="polite">
+  <div class="top"><span id="pInfo"></span><span class="sp"></span><button type="button" id="fs">전체 화면</button><button type="button" id="quit">그만하기</button></div>
+  <div class="tbar" id="tbar" hidden><i id="tfill"></i></div>
+  <div class="stage" id="stage"></div>
+  <div class="score" id="score" hidden></div>
+  <div class="ctl" id="ctl"></div>
+  <p class="hint" id="hint"></p>
+</section>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const SH=['●','▲','■','★'],CN=['빨강','파랑','초록','노랑'];
+  let D=null;const C=Object.assign({g:'kid',l:'easy',n:10,t:0,m:0,names:['1팀','2팀','3팀','4팀']},store.get('sc-cfg',{}));
+
+  function seg(id,list,key){const box=$(id);box.innerHTML=list.map(([v,l,s])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(String(C[key])===String(v))+'">'+esc(l)+(s?'<small>'+esc(s)+'</small>':'')+'</button>').join('');
+    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;C[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(key==='m')names();store.set('sc-cfg',C)}}
+  function names(){const t=$('tNames');t.hidden=!C.m;t.innerHTML=Array.from({length:C.m},(_,i)=>'<input aria-label="'+(i+1)+'번째 팀 이름" maxlength="10" data-i="'+i+'" value="'+esc(C.names[i]||((i+1)+'팀'))+'">').join('');
+    t.querySelectorAll('input').forEach(x=>x.oninput=()=>{C.names[+x.dataset.i]=x.value.trim()||((+x.dataset.i+1)+'팀');store.set('sc-cfg',C)})}
+  function setup(){
+    seg('gSel',D.groups.map(g=>[g.k,g.name,g.sub]),'g');
+    seg('lSel',[['easy','쉬움'],['mid','보통'],['hard','어려움']],'l');
+    seg('nSel',[[5,'5문제'],[10,'10문제'],[15,'15문제'],[20,'20문제']],'n');
+    seg('tSel',[[0,'없음'],[10,'10초'],[20,'20초'],[30,'30초']],'t');
+    seg('mSel',[[0,'없음'],[2,'2팀'],[3,'3팀'],[4,'4팀']],'m');names();
+  }
+
+  // ---- 문제 준비 ----
+  let Q=[],I=0,pts=[],got=[],shown=false,timer=null,left=0,G=null,LV=null;
+  async function load(){
+    G=D.groups.find(g=>g.k===C.g);LV=G.lv.find(l=>l.k===C.l);const key='sc-seen-'+G.k+'-'+LV.k;let seen=store.get(key,[]);
+    if(LV.qs){ // 직접 만든 문제: 안 본 문제부터
+      let pool=LV.qs.map((q,i)=>({...q,id:G.k+LV.k+i}));let fresh=pool.filter(q=>!seen.includes(q.id));if(fresh.length<C.n){seen=[];fresh=pool}
+      Q=shuffle(fresh).slice(0,C.n);
+      // 문제가 모자라면 같은 부서 다른 난이도에서 채움
+      if(Q.length<C.n){const more=G.lv.filter(l=>l.qs&&l!==LV).flatMap(l=>l.qs.map((q,i)=>({...q,id:G.k+l.k+i})));Q=Q.concat(shuffle(more).slice(0,C.n-Q.length))}
+    }else{ // 문제은행(성경퀴즈와 같은 문제)
+      const out=[];for(let t=0;t<3&&out.length<C.n;t++){const r=await fetch('/api/set',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:LV.api,seen:seen.concat(out.map(x=>x.id)).slice(-3000)})});const j=await r.json();if(!j.ok)throw new Error('set');
+        for(const it of j.items){if(out.length>=C.n)break;if(!out.some(x=>x.id===it.id))out.push({id:it.id,q:it.q,o:it.opts,r:it.ref})}}
+      Q=out;
+    }
+    store.set(key,seen.concat(Q.map(q=>q.id)).slice(-3000));
+    Q=Q.map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return {...q,ord,ans:ord.indexOf(0)}});
+  }
+
+  $('start').onclick=async()=>{$('start').disabled=true;$('msg').textContent='문제를 준비하는 중…';
+    try{await load();if(!Q.length)throw 0;$('msg').textContent='';I=0;pts=Array(C.m).fill(0);show('play');q()}
+    catch(e){$('msg').textContent='문제를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}finally{$('start').disabled=false}};
+
+  const show=id=>{$('setup').hidden=id!=='setup';$('play').hidden=id!=='play';document.body.style.overflow=id==='play'?'hidden':''};
+
+  function q(){
+    const it=Q[I];shown=false;got=Array(C.m).fill(false);stopT();
+    $('pInfo').textContent=G.name+' · '+LV.name+' · '+(I+1)+' / '+Q.length;
+    const n=it.o.length;
+    $('stage').innerHTML=(it.e?'<div class="emo" aria-hidden="true">'+it.e+'</div>':'')+'<h2 class="qt serif" tabindex="-1" id="qt">'+esc(it.q)+'</h2>'
+      +'<div class="opts'+(n===3?' n3':'')+'">'+it.ord.map((oi,k)=>'<button type="button" class="opt c'+k+'" data-k="'+k+'" aria-label="'+CN[k]+' '+esc(it.o[oi])+'"><span class="sh" aria-hidden="true">'+SH[k]+'</span><span>'+esc(it.o[oi])+'</span></button>').join('')+'</div>'
+      +'<div class="reveal" id="rv" hidden></div>';
+    $('stage').querySelectorAll('.opt').forEach(b=>b.onclick=reveal);
+    $('score').hidden=true;
+    $('ctl').innerHTML='<button type="button" class="btn" id="rvBtn">정답 보기</button>';$('rvBtn').onclick=reveal;
+    $('hint').textContent='스페이스바: 정답 보기';
+    $('qt').focus({preventScroll:true});
+    if(C.t){left=C.t;$('tbar').hidden=false;$('tbar').classList.remove('low');$('tfill').style.transform='scaleX(1)';timer=setInterval(()=>{left-=.25;$('tfill').style.transform='scaleX('+Math.max(0,left/C.t)+')';if(left<=C.t*.3)$('tbar').classList.add('low');if(left<=0){stopT();beep()}},250)}else $('tbar').hidden=true;
+  }
+  const stopT=()=>{if(timer){clearInterval(timer);timer=null}};
+  let ac=null;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+
+  function reveal(){
+    if(shown)return;shown=true;stopT();const it=Q[I];
+    $('stage').querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.add(+b.dataset.k===it.ans?'ans':'off')});
+    $('rv').hidden=false;$('rv').innerHTML='정답은 <b>'+CN[it.ans]+' '+SH[it.ans]+' '+esc(it.o[0])+'</b>'+(it.r?' <span style="color:var(--mute)">('+esc(it.r)+')</span>':'');
+    if(C.m){$('score').hidden=false;$('score').innerHTML=pts.map((p,i)=>'<button type="button" class="tbtn" data-i="'+i+'" aria-pressed="false">'+esc(C.names[i])+' <span class="p">'+p+'</span></button>').join('');
+      $('score').querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;got[i]=!got[i];pts[i]+=got[i]?1:-1;b.setAttribute('aria-pressed',got[i]);b.querySelector('.p').textContent=pts[i]})}
+    const last=I===Q.length-1;
+    $('ctl').innerHTML='<button type="button" class="btn" id="nxBtn">'+(last?'결과 보기':'다음 문제')+'</button>';$('nxBtn').onclick=next;
+    $('hint').textContent=(C.m?'맞힌 팀을 누르면 1점이 올라가요. ':'')+'스페이스바: '+(last?'결과 보기':'다음 문제');
+    $('nxBtn').focus({preventScroll:true});
+  }
+  function next(){if(I<Q.length-1){I++;q()}else end()}
+
+  function end(){
+    stopT();$('tbar').hidden=true;$('score').hidden=true;window.bhEv&&bhEv('done',G.k);
+    $('pInfo').textContent=G.name+' · '+LV.name+' · 끝';
+    let html='<div class="end"><h2 class="serif" tabindex="-1" id="eh">'+(C.m?'🎉 수고했어요!':'🎉 다 풀었어요!')+'</h2>';
+    if(C.m){const mx=Math.max(...pts),order=pts.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]);
+      html+='<p>'+(order.filter(x=>x[0]===mx).length>1?'공동 1등이 나왔어요!':esc(C.names[order[0][1]])+' 우승!')+'</p><div class="rank">'+order.map(([p,i],r)=>'<div class="'+(p===mx?'win':'')+'"><span>'+(p===mx?'🏆':(r+1)+'등')+'</span><span class="n">'+esc(C.names[i])+'</span><span>'+p+'점</span></div>').join('')+'</div>';}
+    else html+='<p>'+Q.length+'문제를 함께 풀었어요. 말씀 안에서 자라는 우리!</p>';
+    $('stage').innerHTML=html+'</div>';
+    $('ctl').innerHTML='<button type="button" class="btn" id="again">같은 설정으로 다시</button><button type="button" class="btn ghost" id="back">설정 바꾸기</button>';
+    $('again').onclick=()=>$('start').click();$('back').onclick=quit;$('hint').textContent='';$('eh').focus({preventScroll:true});
+  }
+  function quit(){stopT();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});show('setup')}
+  $('quit').onclick=quit;
+  $('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+  document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면'});
+  document.addEventListener('keydown',e=>{if($('play').hidden)return;if(e.key===' '||e.key==='ArrowRight'){if(e.key===' '&&e.target.closest&&e.target.closest('button'))return;e.preventDefault();if($('again'))return;shown?next():reveal()}else if(e.key==='Escape'&&!document.fullscreenElement)quit()});
+
+  fetch('/school.json').then(r=>r.json()).then(d=>{D=d;setup()}).catch(()=>{$('msg').textContent='화면을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'});
+})();
+</script>
+<!--bh-ft--><div class="bh-ft" role="contentinfo"><div class="bh-in">
+  <div class="n"><b>바이블허브</b><span>말씀을 알고, 외우고, 나누는 곳 · @biblehubro</span></div>
+  <div class="bh-sns"><a href="https://www.youtube.com/@biblehubro" target="_blank" rel="noopener">유튜브</a><a href="https://www.tiktok.com/@biblehubro" target="_blank" rel="noopener">틱톡</a><a href="https://www.instagram.com/biblehubro/" target="_blank" rel="noopener">인스타그램</a><a href="https://www.threads.net/@biblehubro" target="_blank" rel="noopener">스레드</a></div>
+</div></div><!--/bh-ft-->
+<!--bh-js--><script src="/js/site.js"></script><!--/bh-js-->
+</body>
+</html>

@@ -18,7 +18,7 @@ def put(s, mark, block, anchor, after):
     if pat.search(s): return pat.sub(lambda m: block, s, 1)
     i = s.index(anchor)
     return s[:i+len(anchor)] + '\n' + block + s[i+len(anchor):] if after else s[:i] + block + '\n' + s[i:]
-for name in ['index', 'quiz', 'verse', 'live', 'basics']:
+for name in ['index', 'quiz', 'verse', 'live', 'basics', 'school']:
     p = pathlib.Path('site/%s.html' % name); s = p.read_text()
     s = put(s, 'bh-head', HEAD, '</head>', False)
     s = put(s, 'bh-top', TOP, '<body>', True)

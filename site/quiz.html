@@ -651,8 +651,8 @@ const renderStats=j=>{const t=j.total||{},d=j.todayStat||{},tb2=(g,h,rows)=>'<di
   +'<h3>유입 경로</h3><p class="note" style="margin:0 0 6px">처음 유입: 그 경로로 처음 들어온 사람 · 참여자: 그 경로로 한 번이라도 푼 사람</p>'+tb2([['오늘',3],['누계',3]],['경로','처음 유입','참여자','응시','처음 유입','참여자','응시'],(j.src||[]).map(x=>tr([SRCN[x.s]||x.s,nf(x.tfirst),nf(x.tpeople),nf(x.truns),nf(x.first),nf(x.people),nf(x.runs)])))
   +'<h3>메뉴별</h3><p class="note" style="margin:0 0 6px">BQ 테스트는 하루 1회 공식 BQ 평균, 나머지는 정답률 평균입니다.</p>'+tb2([['오늘',3],['누계',3]],['메뉴','참여자','응시','평균','참여자','응시','평균'],(j.mode||[]).slice().sort((a,b)=>(MORD.indexOf(a.m)+99)%99-(MORD.indexOf(b.m)+99)%99).map(x=>{const bq=x.m==='all',f=v=>v==null?'–':bq?'BQ '+Math.round(v):Math.round(v)+'%',g=v=>v==null?'–':Math.round(v);return tr([MODEN[x.m]||x.m,nf(x.tpeople),nf(x.truns),x.tpeople?(bq?f(x.tbq):pc(x.tacc)):'–',nf(x.people),nf(x.runs),bq?f(x.bq):pc(x.acc)])}))+pageStats(j,tb,tr)};
 /* 메뉴별 이용(성경상식·말씀 암송·성경퀴즈대회 등): 같은 사람이 하루에 여러 번 와도 1명 */
-const PGN={main:'메인',quiz:'성경퀴즈',today:'오늘의 퀴즈',verse:'말씀 암송',live:'성경퀴즈대회',basics:'성경상식'},PGO=['main','quiz','today','basics','verse','live'];
-const ACN={study:'말씀 학습 완료',done:'완료',share:'보내기',listen:'듣기',host:'방 만들기',join:'참가'},ACD={basics:{done:'한 부 끝까지 풀기'},verse:{done:'암송 완료'}};
+const PGN={main:'메인',quiz:'성경퀴즈',today:'오늘의 퀴즈',verse:'말씀 암송',live:'성경퀴즈대회',basics:'성경상식',school:'교회학교 퀴즈'},PGO=['main','quiz','today','basics','verse','live','school'];
+const ACN={study:'말씀 학습 완료',done:'완료',share:'보내기',listen:'듣기',host:'방 만들기',join:'참가'},ACD={basics:{done:'한 부 끝까지 풀기'},verse:{done:'암송 완료'},school:{done:'끝까지 진행'}};
 const pageStats=(j,tb,tr)=>{const P=j.pages||[],by=(pg,a)=>P.find(x=>x.p===pg&&x.a===a),srcOf=pg=>(j.pageSrc||[]).filter(x=>x.p===pg).slice(0,3).map(x=>(SRCN[x.s]||x.s)+' '+x.people).join(' · ')||'–';
   const views=PGO.filter(pg=>by(pg,'view')).map(pg=>{const v=by(pg,'view');return tr([PGN[pg],nf(v.td),nf(v.w),nf(v.m),nf(v.people),nf((j.pageRet||{})[pg]||0),srcOf(pg)])});
   const acts=P.filter(x=>x.a!=='view').sort((a,b)=>PGO.indexOf(a.p)-PGO.indexOf(b.p)).map(x=>tr([PGN[x.p]+' · '+((ACD[x.p]||{})[x.a]||ACN[x.a]||x.a),nf(x.td),nf(x.w),nf(x.m),nf(x.people),nf(x.n)]));
