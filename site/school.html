@@ -220,7 +220,7 @@ legend{font-size:15px;font-weight:700;margin-bottom:10px;padding:0}
       html+='<p>'+(order.filter(x=>x[0]===mx).length>1?'공동 1등이 나왔어요!':esc(C.names[order[0][1]])+' 우승!')+'</p><div class="rank">'+order.map(([p,i],r)=>'<div class="'+(p===mx?'win':'')+'"><span>'+(p===mx?'🏆':(r+1)+'등')+'</span><span class="n">'+esc(C.names[i])+'</span><span>'+p+'점</span></div>').join('')+'</div>';}
     else html+='<p>'+Q.length+'문제를 함께 풀었어요. 말씀 안에서 자라는 우리!</p>';
     $('stage').innerHTML=html+'</div>';
-    $('ctl').innerHTML='<button type="button" class="btn" id="again">같은 설정으로 다시</button><button type="button" class="btn ghost" id="back">설정 바꾸기</button>';
+    $('ctl').innerHTML='<button type="button" class="btn" id="again">새 문제 도전</button><button type="button" class="btn ghost" id="back">처음으로</button>';
     $('again').onclick=()=>$('start').click();$('back').onclick=quit;$('hint').textContent='';$('eh').focus({preventScroll:true});
   }
   function quit(){stopT();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});show('setup')}
