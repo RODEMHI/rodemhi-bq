@@ -95,6 +95,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
   <h1 class="serif">오늘의 말씀묵상</h1>
   <div class="date"><button type="button" id="prev" aria-label="이전 묵상">‹</button><span id="dLabel" aria-live="polite"></span><button type="button" id="next" aria-label="다음 묵상">›</button></div>
   <p class="notice" id="notice" hidden></p>
+  <section class="card sun" id="sunday" hidden aria-labelledby="sunT"><h2 id="sunT"><span class="n" aria-hidden="true">⛪</span>오늘은 주일입니다</h2><p class="sub" style="margin:6px 0 12px;font-size:16px;line-height:1.75;color:var(--ink)">주일에는 말씀묵상을 쉽니다. 교회에서 예배로 말씀을 받고, 성도들과 함께 은혜를 나누는 하루 되세요. 묵상은 내일 다시 이어집니다.</p><button type="button" class="btn ghost wide" id="sunPast">지난 묵상 다시 보기</button></section>
 
   <div id="body" hidden>
     <section class="card" aria-labelledby="s0">
@@ -162,7 +163,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
     $('finish').textContent=done.includes(d)?'묵상 마침 ✓':'오늘 묵상 마침';
     $('src').innerHTML='성경 본문: 개역한글 · 본문 일정: '+esc(D.source)+'과 같은 본문 · 묵상 가이드: 바이블허브<br>적은 내용은 이 휴대폰에만 저장되고 어디에도 보내지 않아요.';
   }
-  function streak(){const s=new Set(store.get('md-done',[]));let n=0;const t=new Date(today+'T00:00:00Z');if(!s.has(today))t.setUTCDate(t.getUTCDate()-1);while(s.has(t.toISOString().slice(0,10))){n++;t.setUTCDate(t.getUTCDate()-1)}return n}
+  function streak(){const s=new Set(store.get('md-done',[]));let n=0;const t=new Date(today+'T00:00:00Z');if(!s.has(today))t.setUTCDate(t.getUTCDate()-1);for(;;){if(t.getUTCDay()===0){t.setUTCDate(t.getUTCDate()-1);continue}if(!s.has(t.toISOString().slice(0,10)))break;n++;t.setUTCDate(t.getUTCDate()-1)}return n}
   $('finish').onclick=()=>{const done=store.get('md-done',[]);if(!done.includes(cur)){done.push(cur);store.set('md-done',done.slice(-400));window.bhEv&&bhEv('done');toast('수고하셨어요. 오늘도 말씀과 함께!')}render(cur)};
   $('prev').onclick=()=>{const i=dates.indexOf(cur);if(i>0)render(dates[i-1])};
   $('next').onclick=()=>{const i=dates.indexOf(cur);if(i<dates.length-1)render(dates[i+1])};
@@ -173,6 +174,9 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
   fetch('/meditate.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;dates=Object.keys(d.days).filter(x=>x<=today).sort();
     if(!dates.length){$('notice').hidden=false;$('notice').textContent='첫 묵상을 준비하고 있어요. 곧 만나요!';$('prev').hidden=$('next').hidden=true;$('dLabel').textContent=kd(today);return}
     const want=dates.includes(today)?today:dates[dates.length-1];
+    // 주일(일요일)에는 묵상을 쉬고 안내만 보여 줍니다
+    if(new Date(today+'T00:00:00Z').getUTCDay()===0&&want!==today){$('sunday').hidden=false;$('dLabel').textContent=kd(today);$('prev').hidden=$('next').hidden=true;
+      $('sunPast').onclick=()=>{$('sunday').hidden=true;$('prev').hidden=$('next').hidden=false;$('body').hidden=false;render(want)};return}
     if(want!==today){$('notice').hidden=false;$('notice').textContent='오늘 묵상은 준비 중이에요. 가장 최근 묵상을 보여 드려요.'}
     $('body').hidden=false;render(want)}).catch(()=>{$('notice').hidden=false;$('notice').textContent='묵상을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'});
 })();
