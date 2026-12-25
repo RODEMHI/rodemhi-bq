@@ -259,7 +259,7 @@ async function kakaoShare(o,fallbackText){
   catch(_){try{if(navigator.share){await navigator.share({title:o.title,text:fallbackText});return true}await navigator.clipboard.writeText(fallbackText);alertNote('카카오톡을 열 수 없어 공유 문구를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',fallbackText)}return false}
 }
 const alertNote=t=>{const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),3200)};
-const kDate=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?(+m[1])+'월 '+(+m[2])+'일':''};
+const kDate=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[1]+'년 '+(+m[2])+'월 '+(+m[3])+'일':''};
 const offRecs=()=>{const a=LS.get('bq-official',[]);return Array.isArray(a)?a.filter(x=>x&&Number.isFinite(+x.score)):[]};
 const officialToday=()=>offRecs().some(x=>x.d===today());
 const myBQ=()=>{const a=offRecs();if(a.length)return{score:Math.round(a.reduce((t,x)=>t+(+x.score),0)/a.length),n:a.length};const v=LS.get('bq-my',null);return v&&Number.isFinite(+v.score)?{score:+v.score,n:1}:null};

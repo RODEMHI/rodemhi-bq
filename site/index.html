@@ -246,7 +246,7 @@ footer{margin-top:44px;background:var(--foot);transition:background .3s}
 
   const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
   const now=new Date(Date.now()+9*3600e3), W='일월화수목금토';
-  $('date').textContent=(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일 '+W[now.getUTCDay()]+'요일';
+  $('date').textContent=now.getUTCFullYear()+'년 '+(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일 '+W[now.getUTCDay()]+'요일';
 
   /* 나의 BQ: 퀴즈 화면과 같은 방식(공식 기록 평균, 없으면 마지막 점수) */
   try{const a=JSON.parse(localStorage.getItem('bq-official')||'[]'),ok=Array.isArray(a)?a.filter(x=>x&&isFinite(+x.score)):[];let q=null;
