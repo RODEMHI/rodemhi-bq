@@ -72,7 +72,7 @@ async function saveRun(db, b) {
 }
 
 const EV_P = ['main', 'quiz', 'today', 'verse', 'live', 'basics'];
-const EV_A = ['view', 'done', 'share', 'listen', 'host', 'join'];
+const EV_A = ['view', 'done', 'share', 'listen', 'host', 'join', 'study'];
 async function ev(db, b) {
   const p = String(b.p), a = String(b.a);
   if (!EV_P.includes(p) || !EV_A.includes(a)) return { ok: false, error: 'ev' };
