@@ -138,19 +138,19 @@ async function stats(db) {
     q('SELECT COUNT(*) n FROM (SELECT dev FROM runs GROUP BY dev HAVING COUNT(DISTINCT kday) >= 2)'),
     q(`SELECT COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = ?1 THEN r.dev END) new FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.kday = ?1`, today),
     q(`SELECT r.kday d, COUNT(*) runs, COUNT(DISTINCT r.dev) people, COUNT(DISTINCT CASE WHEN ${KD} = r.kday THEN r.dev END) new, ROUND(AVG(r.right_n * 100.0 / r.n), 1) acc FROM runs r JOIN devices v ON v.dev = r.dev WHERE r.ts >= ?1 GROUP BY r.kday ORDER BY r.kday DESC`, since),
-    q('SELECT src s, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc FROM runs GROUP BY src ORDER BY people DESC, runs DESC'),
-    q('SELECT s, COUNT(*) people FROM (SELECT src s, ROW_NUMBER() OVER (PARTITION BY dev ORDER BY ts) rn FROM runs) WHERE rn = 1 GROUP BY s ORDER BY people DESC'),
-    q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq, MAX(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmax, MIN(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmin, ROUND(MAX(right_n * 100.0 / n)) accmax, ROUND(MIN(right_n * 100.0 / n)) accmin FROM runs GROUP BY mode ORDER BY runs DESC"),
+    q('SELECT src s, COUNT(*) runs, COUNT(DISTINCT dev) people, ROUND(AVG(right_n * 100.0 / n), 1) acc, SUM(CASE WHEN kday = ?1 THEN 1 ELSE 0 END) truns, COUNT(DISTINCT CASE WHEN kday = ?1 THEN dev END) tpeople FROM runs GROUP BY src ORDER BY people DESC, runs DESC', today),
+    q('SELECT s, COUNT(*) people, SUM(CASE WHEN d = ?1 THEN 1 ELSE 0 END) today FROM (SELECT src s, kday d, ROW_NUMBER() OVER (PARTITION BY dev ORDER BY ts) rn FROM runs) WHERE rn = 1 GROUP BY s ORDER BY people DESC', today),
+    q("SELECT mode m, COUNT(*) runs, COUNT(DISTINCT dev) people, SUM(CASE WHEN kday = ?1 THEN 1 ELSE 0 END) truns, COUNT(DISTINCT CASE WHEN kday = ?1 THEN dev END) tpeople, ROUND(AVG(CASE WHEN kday = ?1 THEN right_n * 100.0 / n END), 1) tacc, ROUND(AVG(CASE WHEN kday = ?1 AND mode = 'all' AND official = 1 THEN score END), 1) tbq, ROUND(AVG(right_n * 100.0 / n), 1) acc, ROUND(AVG(CASE WHEN mode = 'all' AND official = 1 THEN score END), 1) bq, MAX(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmax, MIN(CASE WHEN mode = 'all' AND official = 1 THEN score END) bqmin, ROUND(MAX(right_n * 100.0 / n)) accmax, ROUND(MIN(right_n * 100.0 / n)) accmin FROM runs GROUP BY mode ORDER BY runs DESC", today),
     q('SELECT p, a, COUNT(DISTINCT CASE WHEN kday = ?1 THEN dev END) td, COUNT(DISTINCT CASE WHEN kday >= ?2 THEN dev END) w, COUNT(DISTINCT CASE WHEN kday >= ?3 THEN dev END) m, COUNT(DISTINCT dev) people, SUM(cnt) n FROM ev GROUP BY p, a', today, d7, d30),
     q("SELECT p, COUNT(*) n FROM (SELECT p, dev FROM ev WHERE a = 'view' GROUP BY p, dev HAVING COUNT(DISTINCT kday) >= 2) GROUP BY p"),
     q("SELECT p, src s, COUNT(DISTINCT dev) people FROM ev WHERE a = 'view' AND kday >= ?1 GROUP BY p, src ORDER BY people DESC", d30),
     q("SELECT x, COUNT(DISTINCT dev) people, SUM(cnt) n FROM ev WHERE p = 'basics' AND a = 'done' GROUP BY x ORDER BY CAST(x AS INTEGER)"),
   ]);
   const one = r => r.results[0] || {};
-  const firstBy = Object.fromEntries(first.results.map(x => [x.s, x.people]));
+  const firstBy = Object.fromEntries(first.results.map(x => [x.s, x])); 
   return {
     ok: true, today, total: { ...one(tot), returning: one(rep).n || 0 }, todayStat: one(td),
-    daily: daily.results, src: src.results.map(x => ({ ...x, first: firstBy[x.s] || 0 })), mode: mode.results,
+    daily: daily.results, src: src.results.map(x => ({ ...x, first: (firstBy[x.s] || {}).people || 0, tfirst: (firstBy[x.s] || {}).today || 0 })), mode: mode.results,
     pages: pg.results, pageRet: Object.fromEntries(pgRet.results.map(x => [x.p, x.n])), pageSrc: pgSrc.results, basicsParts: bsPart.results,
   };
 }
