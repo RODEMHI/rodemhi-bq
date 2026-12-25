@@ -683,7 +683,9 @@ if(ADMIN){$('admin').hidden=false;
   $('xruns').onclick=()=>xdl('runs');$('xreports').onclick=()=>xdl('reports');
   // ---- 말씀묵상 본문 일정: 장로님이 장절을 넣으면, 묵상 가이드가 준비된 날짜를 함께 보여 줌 ----
   const medShow=async plan=>{const o=$('medOut');o.hidden=false;let ready={};try{ready=(await (await fetch('/meditate.json',{cache:'no-store'})).json()).days||{}}catch(_){}
-    const ds=Object.keys(plan).sort();o.textContent=ds.length?ds.map(d=>d+'  '+plan[d]+(ready[d]?'  ✅ 가이드 있음':'  ⏳ 가이드 준비 전')).join('\n'):'아직 저장된 일정이 없습니다.'};
+    const ds=Object.keys(plan).sort(),td=new Date(Date.now()+324e5).toISOString().slice(0,10),am={};
+    await Promise.all(ds.filter(d=>d<=td).map(async d=>{try{am[d]=(await (await fetch('/api/meditate/amen?d='+d,{cache:'no-store'})).json()).n}catch(_){}}));
+    o.textContent=ds.length?ds.map(d=>d+'  '+plan[d]+(ready[d]?'  ✅ 가이드 있음':'  ⏳ 가이드 준비 전')+(am[d]!=null?'  🙏 아멘 '+am[d]+'명':'')).join('\n'):'아직 저장된 일정이 없습니다.'};
   $('medList').onclick=async()=>{try{const j=await (await fetch('/api/meditate/plan',{cache:'no-store'})).json();await medShow(j.plan||{})}catch(_){$('medOut').hidden=false;$('medOut').textContent='불러오지 못했습니다.'}};
   $('medSave').onclick=async()=>{const k=$('akey').value,o=$('medOut');o.hidden=false;if(!k){o.textContent='관리자 키를 먼저 넣어 주세요.';return}
     try{const r=await fetch('/api/meditate/plan?key='+encodeURIComponent(k),{method:'POST',body:$('medIn').value}),j=await r.json();if(j.error==='key'){o.textContent='관리자 키가 맞지 않습니다.';return}

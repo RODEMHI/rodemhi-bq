@@ -75,6 +75,10 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
 .btn.wide{width:100%}
 .acts{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.amen{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;border-radius:12px;border:2px solid var(--aline);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;padding:8px 16px;transition:transform .15s}
+.amen .ai{font-size:28px;transition:transform .2s}.amen .at{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3}.amen b{font-size:18px}.amen small{font-size:13px;color:var(--mute)}
+.amen[aria-pressed=true]{background:var(--accent);color:var(--onAccent)}.amen[aria-pressed=true] small{color:var(--onAccent)}.amen[aria-pressed=true] .ai{transform:scale(1.15)}
+.amen:focus-visible{outline:2px solid var(--deep);outline-offset:2px}.amen:active{transform:scale(.98)}
 .done{margin-top:14px;text-align:center;font-size:15px;color:var(--hi);font-weight:700}
 .shwrap{position:relative}
 .shmenu{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -123,7 +127,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
     <div id="qs"></div>
 
     <div class="acts">
-      <button type="button" class="btn ghost wide" id="finish">오늘 묵상 마침</button>
+      <button type="button" class="amen" id="amen" aria-pressed="false"><span class="ai" aria-hidden="true">🙏</span><span class="at"><b>아멘</b><small id="amenN">함께 묵상한 사람</small></span></button>
       <div class="shwrap">
         <button type="button" class="btn wide" id="shareBtn" aria-expanded="false" aria-controls="shmenu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4.5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15.5" r="2.3"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/></svg>묵상 가이드 공유하기</button>
         <div class="shmenu" id="shmenu" hidden>
@@ -175,12 +179,20 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
         +'<div class="glab">바이블허브 묵상 가이드</div><div class="guide" id="g'+q.n+'">'+g+'</div></section>'}).join('');
     if(NOTES)$('qs').querySelectorAll('textarea').forEach(t=>{let h;t.oninput=()=>{clearTimeout(h);h=setTimeout(()=>{const o=store.get('md-'+d,{});o[t.dataset.k]=t.value;store.set('md-'+d,o);const s=t.nextElementSibling;s.textContent='저장했어요';setTimeout(()=>{s.textContent=''},1500)},400)}});
     $('qs').querySelectorAll('.help').forEach(b=>b.onclick=()=>{const g=$(b.getAttribute('aria-controls')),o=g.hidden;g.hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?'묵상 도우미 접기 ▴':'묵상 도우미 보기 ▾'});
-    const done=store.get('md-done',[]);$('doneMsg').hidden=!done.includes(d);if(done.includes(d))$('doneMsg').textContent='🙏 이 날의 묵상을 마쳤어요. 연속 '+streak()+'일째 묵상 중';
-    $('finish').textContent=done.includes(d)?'묵상 마침 ✓':'오늘 묵상 마침';
+    const done=store.get('md-done',[]);$('doneMsg').hidden=!done.includes(d);if(done.includes(d))$('doneMsg').textContent='연속 '+streak()+'일째 함께 묵상 중이에요';
+    amenLoad(d);
     $('src').innerHTML='성경 본문: 개역한글 · 본문 일정: '+esc(D.source)+'과 같은 본문 · 묵상 가이드: 바이블허브';
   }
   function streak(){const s=new Set(store.get('md-done',[]));let n=0;const t=new Date(today+'T00:00:00Z');if(!s.has(today))t.setUTCDate(t.getUTCDate()-1);for(;;){if(t.getUTCDay()===0){t.setUTCDate(t.getUTCDate()-1);continue}if(!s.has(t.toISOString().slice(0,10)))break;n++;t.setUTCDate(t.getUTCDate()-1)}return n}
-  $('finish').onclick=()=>{const done=store.get('md-done',[]);if(!done.includes(cur)){done.push(cur);store.set('md-done',done.slice(-400));window.bhEv&&bhEv('done');toast('수고하셨어요. 오늘도 말씀과 함께!')}render(cur)};
+  // ---- 아멘: 함께 묵상한 사람 수(이 휴대폰의 무작위 번호로 한 번만 셈, 다시 누르면 취소) ----
+  let DEV='';try{DEV=localStorage.getItem('bq-dev')||'';if(!DEV){DEV='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bq-dev',DEV)}}catch(_){DEV=''}
+  const amenShow=j=>{$('amen').setAttribute('aria-pressed',String(!!j.me));$('amenN').textContent=j.n?j.n.toLocaleString('ko-KR')+'명이 함께 아멘했어요':'첫 번째로 아멘해 주세요'};
+  async function amenLoad(d){const mine=store.get('md-done',[]).includes(d);amenShow({me:mine,n:0});$('amenN').textContent='…';
+    try{const j=await (await fetch('/api/meditate/amen?d='+d+'&dev='+encodeURIComponent(DEV),{cache:'no-store'})).json();if(j.ok&&cur===d)amenShow({...j,me:j.me||mine})}catch(_){$('amenN').textContent='함께 묵상한 사람'}}
+  $('amen').onclick=async()=>{const d=cur,done=store.get('md-done',[]),on=!done.includes(d);
+    store.set('md-done',(on?done.concat(d):done.filter(x=>x!==d)).slice(-400));if(on){window.bhEv&&bhEv('done');toast('아멘! 오늘도 말씀과 함께해요')}
+    $('amen').setAttribute('aria-pressed',String(on));$('doneMsg').hidden=!on;if(on)$('doneMsg').textContent='연속 '+streak()+'일째 함께 묵상 중이에요';
+    try{const j=await (await fetch('/api/meditate/amen',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d,dev:DEV,on})})).json();if(j.ok&&cur===d)amenShow(j)}catch(_){}};
   $('prev').onclick=()=>{const i=dates.indexOf(cur);if(i>0)render(dates[i-1])};
   $('next').onclick=()=>{const i=dates.indexOf(cur);if(i<dates.length-1)render(dates[i+1])};
   // ---- 공유하기: 카카오톡 / 다른 앱 / 복사 (나의 묵상 내용은 보내지 않고, 본문과 링크만) ----

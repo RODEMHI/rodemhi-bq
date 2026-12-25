@@ -343,6 +343,19 @@ function livePick(scope, book, level, n) {
 
 async function api(req, url, env) {
   const p = url.pathname;
+  if (p === '/api/meditate/amen') { // 말씀묵상 참여(아멘) 수: GET ?d=&dev=, POST {d, dev} 누르기/취소
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS amen (d TEXT, dev TEXT, ts INTEGER, PRIMARY KEY (d, dev))').run();
+    let d = url.searchParams.get('d') || '', dev = url.searchParams.get('dev') || '', on = null;
+    if (req.method === 'POST') { let b = {}; try { b = await req.json(); } catch (_) {} d = String(b.d || ''); dev = String(b.dev || ''); on = !!b.on; }
+    d = /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= kstDate() ? d : ''; dev = dev.replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    if (!d) return json({ ok: false, error: 'date' }, 400);
+    if (on !== null && dev) {
+      if (on) await env.DB.prepare('INSERT OR IGNORE INTO amen (d, dev, ts) VALUES (?1, ?2, ?3)').bind(d, dev, Date.now()).run();
+      else await env.DB.prepare('DELETE FROM amen WHERE d = ?1 AND dev = ?2').bind(d, dev).run();
+    }
+    const c = await env.DB.prepare('SELECT COUNT(*) n, MAX(CASE WHEN dev = ?2 THEN 1 ELSE 0 END) me FROM amen WHERE d = ?1').bind(d, dev).first();
+    return json({ ok: true, d, n: c ? c.n : 0, me: !!(c && c.me) });
+  }
   if (p === '/api/meditate/plan') { // 말씀묵상 본문 일정(장절만): GET 누구나, POST 관리자
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run();
     const row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'medplan'").first();
