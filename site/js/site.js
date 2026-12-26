@@ -43,3 +43,17 @@
   /* 퀴즈 화면에서 'BQ 테스트'를 누르면 바로 시작되도록 새로 불러오기 */
   var cta=document.querySelector('.bh-cta');if(cta&&p==='/quiz')cta.onclick=function(e){e.preventDefault();location.href='/quiz#go-all';location.reload()};
 })();
+
+// ---- 휴대폰 홈 화면에 바이블허브 아이콘 추가 (메인 화면 버튼) ----
+(function(){
+  var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
+  var b=document.getElementById('bhAddHome');if(!b)return;
+  var ua=navigator.userAgent,mobile=/Android|iPhone|iPad|iPod/i.test(ua);
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!mobile||standalone)return;b.hidden=false;
+  b.onclick=async function(){
+    if(ev){ev.prompt();try{var r=await ev.userChoice;if(r.outcome==='accepted')alert('홈 화면에 추가됐어요. 이제 바이블허브 아이콘을 눌러 바로 여세요!')}catch(_){}ev=null;return}
+    if(/KAKAOTALK/i.test(ua)){alert('휴대폰 기본 브라우저로 여는 중이에요. 열리면 이 버튼을 한 번 더 눌러 주세요.');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/?from=kakao');return}
+    if(/iPhone|iPad|iPod/i.test(ua)){alert('사파리 아래쪽 공유 버튼(네모에 위 화살표) → "홈 화면에 추가"를 누르세요.');return}
+    alert('브라우저 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가" 또는 "앱 설치"를 누르세요.')};
+})();
