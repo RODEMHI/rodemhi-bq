@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!--bh-mig--><script>(function(){var h=location.hash;if(h.indexOf("#bhmv=")!==0)return;try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b)))),d=j.s||{};for(var k in d)localStorage.setItem(k,d[k]);history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}})()</script><!--/bh-mig-->
+<!--bh-mig--><script>(function(){var L=localStorage,h=location.hash;function put(d){var n=0;for(var k in d){if(L.getItem(k)!==d[k]){L.setItem(k,d[k]);n++}}return n}try{if(h.indexOf("#bhmv=")===0){try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b))));put(j.s||{});L.setItem("bh-migd","1");history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}return}if(L.getItem("bh-migd")||location.hostname!=="www.biblehub.co.kr")return;addEventListener("message",function(e){if(e.origin!=="https://bq.biblehub.co.kr"||!e.data||e.data.bhmig!==1)return;L.setItem("bh-migd","1");var f=document.getElementById("bhmigf");if(f)f.remove();if(put(e.data.s||{}))location.reload()});addEventListener("DOMContentLoaded",function(){var f=document.createElement("iframe");f.id="bhmigf";f.src="https://bq.biblehub.co.kr/_bhmig";f.style.display="none";f.setAttribute("aria-hidden","true");document.body.appendChild(f)})}catch(e){}})()</script><!--/bh-mig-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성경 퀴즈, 나의 BQ는?</title>

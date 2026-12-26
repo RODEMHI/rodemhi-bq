@@ -474,6 +474,13 @@ function oldHost(req, url) {
   const host = url.hostname;
   if (host !== 'bq.biblehub.co.kr' && host !== 'biblehub.co.kr') return null;
   if (url.pathname.startsWith('/api/') || url.pathname === '/googlef11515b2e5eae057.html') return null;
+  // 새 주소 화면이 숨은 창으로 불러 옛 주소의 기록을 받아 가는 곳(바이블허브 새 주소에만 전달)
+  if (url.pathname === '/_bhmig' && host === 'bq.biblehub.co.kr') {
+    const page = '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>(function(){var s={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);s[k]=localStorage.getItem(k)}}catch(e){}'
+      + 'document.cookie="bhmv=1;max-age=31536000;path=/;secure;samesite=lax";'
+      + 'if(parent!==window)parent.postMessage({bhmig:1,s:s},"https://www.biblehub.co.kr")})()</script>';
+    return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+  }
   // ?move=1 : 이미 한 번 넘어갔더라도 옛 주소의 기록을 다시 옮겨 줌
   const force = url.searchParams.has('move'); if (force) url.searchParams.delete('move');
   const to = NEW_ORIGIN + url.pathname + url.search;
