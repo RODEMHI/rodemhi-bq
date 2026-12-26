@@ -183,7 +183,7 @@ body.admin-only #admin{margin-top:24px}
 <section class="wrap" id="admin" hidden data-nosnippet>
   <h2>관리자 통계</h2>
   <p class="note">관리자용 화면(www.biblehub.co.kr/admin)입니다. Cloudflare에 넣어 둔 관리자 키(ADMIN_KEY)를 넣으면 참여 현황과 문항별 정답률을 불러옵니다. 이 기기에서는 키를 기억해 두었다가 다음부터 바로 보여 줍니다.</p>
-  <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
+  <div class="row" style="margin:10px 0 18px"><input id="akey" type="password" placeholder="관리자 키" autocomplete="off"><button type="button" id="akeyShow" aria-pressed="false" onclick="var i=document.getElementById('akey'),s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'🙈 키 숨기기':'👁 키 보기';this.setAttribute('aria-pressed',s)">👁 키 보기</button><button type="button" class="primary" id="aload">통계 불러오기</button><button type="button" id="csv">문항 통계 CSV 복사</button></div>
   <div class="row" style="margin:-8px 0 18px"><button type="button" id="xruns">응시 기록 엑셀(CSV) 받기</button><button type="button" id="xreports">오류 신고 엑셀(CSV) 받기</button></div>
   <p class="note" id="impMsg"></p>
   <div id="astats"></div>
