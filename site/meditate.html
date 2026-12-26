@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="ko" data-color="rose">
 <head>
+<!--bh-mig--><script>(function(){var h=location.hash;if(h.indexOf("#bhmv=")!==0)return;try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b)))),d=j.s||{};for(var k in d)if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k]);history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}})()</script><!--/bh-mig-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오늘의 말씀묵상 · 바이블허브</title>
 <meta name="description" content="오늘의 본문을 세 번 읽고, 말씀 속 하나님과 내 모습을 묵상하고, 적용·결단·기도로 마무리하는 바이블허브 말씀묵상.">
 <meta name="theme-color" content="#fdf9f8">
-<link rel="canonical" href="https://bq.biblehub.co.kr/meditate">
+<link rel="canonical" href="https://www.biblehub.co.kr/meditate">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="바이블허브">
-<meta property="og:url" content="https://bq.biblehub.co.kr/meditate">
+<meta property="og:url" content="https://www.biblehub.co.kr/meditate">
 <meta property="og:title" content="오늘의 말씀묵상 · 바이블허브">
 <meta property="og:description" content="세 번 읽고, 하나님과 나를 보고, 적용·결단·기도로. 오늘의 말씀묵상을 함께해요.">
-<meta property="og:image" content="https://bq.biblehub.co.kr/og.png?v=2">
+<meta property="og:image" content="https://www.biblehub.co.kr/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
@@ -219,7 +220,7 @@ textarea:focus-visible,.btn:focus-visible,.reads button:focus-visible,.help:focu
   const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
   $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');medShare();const it=D.days[cur],l=shLink('kakao');
     try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
-      K.Share.sendDefault({objectType:'feed',content:{title:'🙏 오늘의 말씀묵상 · '+it.ref,description:(it.title?it.title+' · ':'')+'배경과 4가지 묵상 가이드를 함께 보세요',imageUrl:'https://bq.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'함께 묵상하기',link:{mobileWebUrl:l,webUrl:l}}]})}
+      K.Share.sendDefault({objectType:'feed',content:{title:'🙏 오늘의 말씀묵상 · '+it.ref,description:(it.title?it.title+' · ':'')+'배경과 4가지 묵상 가이드를 함께 보세요',imageUrl:'https://www.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'함께 묵상하기',link:{mobileWebUrl:l,webUrl:l}}]})}
     catch(e){if(navigator.share){try{await navigator.share({title:'오늘의 말씀묵상',text:shText('kakao')})}catch(_){}return}shCopy('kakao')}};
 
   fetch('/meditate.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;dates=Object.keys(d.days).filter(x=>x<=today).sort();

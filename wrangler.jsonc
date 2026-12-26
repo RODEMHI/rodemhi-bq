@@ -10,7 +10,7 @@
   "keep_vars": true,
   // 매일 22:00 UTC = 07:00 KST: 스레드 자동 게시(src/threads.js)
   "triggers": { "crons": ["0 22 * * *"] },
-  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/google*.html", "/verse", "/verse/"] },
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true },
   "durable_objects": {
     "bindings": [{ "name": "LIVE", "class_name": "LiveRoom" }]
   },

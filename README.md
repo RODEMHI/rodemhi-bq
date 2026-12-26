@@ -1,7 +1,7 @@
 # 성경 퀴즈, 나의 BQ는?
 
-- 공개 주소: https://bq.biblehub.co.kr
-- 관리자 통계: https://bq.biblehub.co.kr/#admin
+- 공개 주소: https://www.biblehub.co.kr
+- 관리자 통계: https://www.biblehub.co.kr/#admin
 
 ## 폴더 구성
 - `site/` — 퀴즈 화면(index.html)과 이미지. 누구나 내려받을 수 있는 공개 파일입니다.

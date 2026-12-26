@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="ko" data-color="rose">
 <head>
+<!--bh-mig--><script>(function(){var h=location.hash;if(h.indexOf("#bhmv=")!==0)return;try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b)))),d=j.s||{};for(var k in d)if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k]);history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}})()</script><!--/bh-mig-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>재미로 풀어보는 성경상식 · 바이블허브</title>
 <meta name="description" content="교회에 다니지 않아도 재미있게 풀 수 있는 성경상식 90문제. 한 번에 10문제씩, 해설과 함께 성경 이야기를 만나 보세요.">
 <meta name="theme-color" content="#fdf9f8">
-<link rel="canonical" href="https://bq.biblehub.co.kr/basics">
+<link rel="canonical" href="https://www.biblehub.co.kr/basics">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="바이블허브">
-<meta property="og:url" content="https://bq.biblehub.co.kr/basics">
+<meta property="og:url" content="https://www.biblehub.co.kr/basics">
 <meta property="og:title" content="재미로 풀어보는 성경상식 ✨">
 <meta property="og:description" content="성경의 첫 문장은? 교회에 다니지 않아도 풀 수 있는 10문제, 몇 개나 맞힐까요?">
-<meta property="og:image" content="https://bq.biblehub.co.kr/og.png?v=2">
+<meta property="og:image" content="https://www.biblehub.co.kr/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -275,7 +276,7 @@ h1{margin:6px 0 8px;font-size:28px;line-height:1.35;letter-spacing:-.5px}
   $('shKakao').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();
     try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);const l=link('kakao');
       if(mode==='reply')K.Share.sendDefault({objectType:'text',text:text('kakao').replace(/\n[^\n]*$/,''),link:{mobileWebUrl:l,webUrl:l},buttonTitle:'나도 풀어 보기'});
-      else{const n=clean($('myName').value);K.Share.sendDefault({objectType:'feed',content:{title:'✨ 재미로 풀어보는 성경상식',description:(n?n+'님이 보낸 퀴즈 · ':'')+'교회에 다니지 않아도 풀 수 있는 10문제, 몇 개나 맞힐까요?',imageUrl:'https://bq.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'풀어 보기',link:{mobileWebUrl:l,webUrl:l}}]})}
+      else{const n=clean($('myName').value);K.Share.sendDefault({objectType:'feed',content:{title:'✨ 재미로 풀어보는 성경상식',description:(n?n+'님이 보낸 퀴즈 · ':'')+'교회에 다니지 않아도 풀 수 있는 10문제, 몇 개나 맞힐까요?',imageUrl:'https://www.biblehub.co.kr/og.png?v=2',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:l,webUrl:l}},buttons:[{title:'풀어 보기',link:{mobileWebUrl:l,webUrl:l}}]})}
     }catch(e){if(navigator.share){try{await navigator.share({title:'재미로 풀어보는 성경상식',text:text('kakao')});return}catch(_){return}}copy('kakao')}};
 
   fetch('/basics.json').then(r=>r.json()).then(d=>{D=d;home()}).catch(()=>{$('parts').innerHTML='<p style="padding:16px">문제를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'});

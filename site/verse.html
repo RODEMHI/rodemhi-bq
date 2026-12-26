@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko" class="vp">
 <head>
+<!--bh-mig--><script>(function(){var h=location.hash;if(h.indexOf("#bhmv=")!==0)return;try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b)))),d=j.s||{};for(var k in d)if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k]);history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}})()</script><!--/bh-mig-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 암송 말씀 · 바이블허브</title>
 <meta name="description" content="매일 한 구절, 듣고 따라 하며 외우는 오늘의 암송 말씀. 반복 듣기와 단계별 외우기로 말씀을 마음에 새겨요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="바이블허브 성경퀴즈">
-<meta property="og:url" content="https://bq.biblehub.co.kr/verse">
+<meta property="og:url" content="https://www.biblehub.co.kr/verse">
 <meta property="og:title" content="📜 오늘의 암송 말씀">
 <meta property="og:description" content="매일 한 구절, 듣고 따라 하며 외워요.">
-<meta property="og:image" content="https://bq.biblehub.co.kr/og-verse.png?v=1">
+<meta property="og:image" content="https://www.biblehub.co.kr/og-verse.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta name="twitter:card" content="summary_large_image">
@@ -293,11 +294,11 @@ $('done').onclick=()=>{window.bhEv&&bhEv('done');if(V&&window.bhReact)bhReact.se
 const KAKAO_KEY='e8bf64faaebb3d22733cdd26d7272f27';
 let kakaoReady=null;
 const loadKakao=()=>kakaoReady||(kakaoReady=new Promise((ok,no)=>{if(window.Kakao){try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}return}const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!window.Kakao.isInitialized())window.Kakao.init(KAKAO_KEY);ok(window.Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}).catch(e=>{kakaoReady=null;throw e}));
-const link=()=>'https://bq.biblehub.co.kr/verse?r='+encodeURIComponent(V.ref)+'&from=kakao';
+const link=()=>'https://www.biblehub.co.kr/verse?r='+encodeURIComponent(V.ref)+'&from=kakao';
 const plain=()=>'📜 오늘의 암송 말씀 · '+V.name+'\n「'+V.text+'」\n\n함께 듣고 외워요 👉 '+link();
 $('kakao').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();
   try{const K=await Promise.race([loadKakao(),new Promise((_,no)=>setTimeout(no,8000))]);
-    K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀 · '+V.name,description:V.text.length>60?V.text.slice(0,58)+'…':V.text,imageUrl:'https://bq.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link(),webUrl:link()}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:link(),webUrl:link()}}]});
+    K.Share.sendDefault({objectType:'feed',content:{title:'📜 오늘의 암송 말씀 · '+V.name,description:V.text.length>60?V.text.slice(0,58)+'…':V.text,imageUrl:'https://www.biblehub.co.kr/og-verse.png?v=1',imageWidth:1200,imageHeight:600,link:{mobileWebUrl:link(),webUrl:link()}},buttons:[{title:'듣고 외우기',link:{mobileWebUrl:link(),webUrl:link()}}]});
   }catch(_){try{if(navigator.share){await navigator.share({title:'오늘의 암송 말씀',text:plain()});return}await navigator.clipboard.writeText(plain());toast('카카오톡을 열 수 없어 말씀과 링크를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(__){prompt('아래 문구를 복사하세요',plain())}}
 };
 $('copy').onclick=async()=>{window.bhEv&&bhEv('share');rxShare();try{await navigator.clipboard.writeText(plain());toast('말씀과 링크를 복사했어요.')}catch(_){prompt('아래 문구를 복사하세요',plain())}};

@@ -463,6 +463,35 @@ async function api(req, url, env) {
   return json({ ok: false, error: 'not_found' }, 404);
 }
 
+// ---- 대표 주소 www.biblehub.co.kr 로 이전 ----
+// biblehub.co.kr → www 로 바로 이동(301).
+// bq.biblehub.co.kr: 처음 오는 휴대폰·PC는 이 주소에 저장된 기록(BQ 기록, 묵상 연속일 등)을
+// 주소 뒤 # 부분에 담아 www 로 넘깁니다(# 부분은 서버로 전송되지 않음). 한 번 넘어간 뒤와
+// 검색 로봇·미리보기 수집기는 바로 301 이동. 옛 화면이 부르는 /api/ 는 그대로 처리합니다.
+const NEW_ORIGIN = 'https://www.biblehub.co.kr';
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|kakaotalk-scrap|Threads|Twitterbot|Yeti|Daum|preview/i;
+function oldHost(req, url) {
+  const host = url.hostname;
+  if (host !== 'bq.biblehub.co.kr' && host !== 'biblehub.co.kr') return null;
+  if (url.pathname.startsWith('/api/') || url.pathname === '/googlef11515b2e5eae057.html') return null;
+  const to = NEW_ORIGIN + url.pathname + url.search;
+  const go = () => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'no-store' } });
+  if (host === 'biblehub.co.kr' || req.method !== 'GET') return go();
+  const ua = req.headers.get('user-agent') || '';
+  const nav = (req.headers.get('sec-fetch-dest') || 'document') === 'document' && (req.headers.get('accept') || '').includes('text/html');
+  if (!nav || BOT.test(ua) || /(^|;\s*)bhmv=1/.test(req.headers.get('cookie') || '')) return go();
+  const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>바이블허브 새 주소로 이동 중</title>'
+    + '<noscript><meta http-equiv="refresh" content="0;url=' + to.replace(/"/g, '&quot;') + '"></noscript></head>'
+    + '<body style="font-family:sans-serif;text-align:center;padding:40px;color:#555">바이블허브가 새 주소 <b>www.biblehub.co.kr</b> 로 옮겼어요. 잠시만요…'
+    + '<script>(function(){var to=' + JSON.stringify(to) + ',s={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k==="bq-akey")continue;s[k]=localStorage.getItem(k);n++}}catch(e){}'
+    + 'document.cookie="bhmv=1;max-age=31536000;path=/;secure;samesite=lax";'
+    + 'var h=location.hash||"";if(!n){location.replace(to+h);return}'
+    + 'var b=btoa(unescape(encodeURIComponent(JSON.stringify({s:s,h:h})))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");'
+    + 'location.replace(to+"#bhmv="+b)})()</script></body></html>';
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+
 export default {
   // 매일 07:00(한국 시간) 스레드에 오늘의 성경퀴즈 1문제 게시
   async scheduled(ev, env, ctx) {
@@ -470,6 +499,7 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const moved = oldHost(req, url); if (moved) return moved;
     if (url.pathname === '/api/store') return store(req, url, env, ctx);
     // 구글 서치콘솔 소유 확인 파일 (정적 파일로 두면 .html 주소가 다른 주소로 넘어가서 여기서 직접 응답)
     if (url.pathname === '/googlef11515b2e5eae057.html') return new Response('google-site-verification: googlef11515b2e5eae057.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });

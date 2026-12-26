@@ -4,7 +4,7 @@
 //   THREADS_APP_SECRET  (선택) 짧은 토큰(1시간짜리)을 넣었을 때 60일 토큰으로 바꾸는 데 씁니다
 // 관리자 확인: /api/threads?key=관리자키&action=preview | status | post
 const API = 'https://graph.threads.net';
-const SITE = 'https://bq.biblehub.co.kr';
+const SITE = 'https://www.biblehub.co.kr';
 const NUM = ['①', '②', '③', '④'];
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

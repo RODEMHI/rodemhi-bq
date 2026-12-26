@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!--bh-mig--><script>(function(){var h=location.hash;if(h.indexOf("#bhmv=")!==0)return;try{var b=h.slice(6).replace(/-/g,"+").replace(/_/g,"/"),j=JSON.parse(decodeURIComponent(escape(atob(b)))),d=j.s||{};for(var k in d)if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k]);history.replaceState(null,"",location.pathname+location.search+(j.h||""))}catch(e){history.replaceState(null,"",location.pathname+location.search)}})()</script><!--/bh-mig-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>성경퀴즈 대회 · 바이블허브</title>
@@ -9,7 +10,7 @@
 <meta property="og:site_name" content="성경 퀴즈">
 <meta property="og:title" content="성경퀴즈 대회에 참가하세요">
 <meta property="og:description" content="방 번호를 넣고 휴대폰으로 함께 풀어요. 바이블허브 성경퀴즈">
-<meta property="og:image" content="https://bq.biblehub.co.kr/og.png?v=2">
+<meta property="og:image" content="https://www.biblehub.co.kr/og.png?v=2">
 <link rel="icon" href="/img/favicon.png">
 <meta name="theme-color" content="#6b1d2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,7 +248,7 @@ function drawHost(){
     const pod=[1,0,2].map(i=>v.rank[i]?'<div class="p'+(i+1)+'">'+['🥇','🥈','🥉'][i]+'<b>'+esc(v.rank[i].nick)+'</b><small>'+(team?esc(v.rank[i].team)+' · ':'')+v.rank[i].score+'문제</small></div>':'<div></div>').join('');
     app.innerHTML='<div class="card"><h2>🏆 '+esc(c.title)+' 최종 결과</h2><p class="note">'+sum+' · 참가 '+v.total+'명</p>'+(team&&v.teams.length?'<h2 style="font-size:18px">팀 순위</h2>'+teamTable(v.teams)+'<h2 style="font-size:18px;margin-top:18px">개인 순위</h2>':'')+'<div class="podium">'+pod+'</div>'+rankTable(v.rank,999,team)+'</div>'
      +'<div class="row"><button class="primary" id="copy">결과 복사</button><button id="qs">문제별 정답률</button><button id="again">새 대회 열기</button></div><div id="qlist"></div>';
-    $('copy').onclick=async()=>{const t='🏆 '+c.title+' 결과 ('+v.n+'문제, '+v.total+'명)\n'+(team&&v.teams.length?'[팀] '+v.teams.map((x,i)=>(i+1)+'위 '+x.name+' '+x.avg+'점').join(', ')+'\n':'')+v.rank.slice(0,10).map(x=>x.rank+'위 '+x.nick+' '+x.score+'문제').join('\n')+'\n— 바이블허브 성경퀴즈 bq.biblehub.co.kr';try{await navigator.clipboard.writeText(t);toast('결과를 복사했습니다')}catch(_){toast('복사할 수 없습니다')}};
+    $('copy').onclick=async()=>{const t='🏆 '+c.title+' 결과 ('+v.n+'문제, '+v.total+'명)\n'+(team&&v.teams.length?'[팀] '+v.teams.map((x,i)=>(i+1)+'위 '+x.name+' '+x.avg+'점').join(', ')+'\n':'')+v.rank.slice(0,10).map(x=>x.rank+'위 '+x.nick+' '+x.score+'문제').join('\n')+'\n— 바이블허브 성경퀴즈 www.biblehub.co.kr';try{await navigator.clipboard.writeText(t);toast('결과를 복사했습니다')}catch(_){toast('복사할 수 없습니다')}};
     $('qs').onclick=()=>{$('qlist').innerHTML='<div class="card">'+v.qs.map((q,i)=>{const n=q.counts.reduce((a,b)=>a+b,0);return '<div class="rq"><b>'+(i+1)+'. '+esc(q.q)+'</b><div class="a">정답: '+esc(q.opts[q.ans])+' · 정답률 '+(n?Math.round(q.counts[q.ans]/n*100):0)+'% ('+q.counts[q.ans]+'/'+n+'명)'+(q.ref?' · 📖 '+esc(q.ref):'')+'</div></div>'}).join('')+'</div>'};
     $('again').onclick=()=>{location.href='/live?new=1'};
   }

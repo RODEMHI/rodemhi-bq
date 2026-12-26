@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /promo/
 
-Sitemap: https://bq.biblehub.co.kr/sitemap.xml
+Sitemap: https://www.biblehub.co.kr/sitemap.xml
