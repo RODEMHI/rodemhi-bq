@@ -480,8 +480,11 @@ function oldHost(req, url) {
   const go = () => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'no-store' } });
   if (host === 'biblehub.co.kr' || req.method !== 'GET') return go();
   const ua = req.headers.get('user-agent') || '';
-  const nav = (req.headers.get('sec-fetch-dest') || 'document') === 'document' && (req.headers.get('accept') || '').includes('text/html');
-  if (!nav || BOT.test(ua) || (!force && /(^|;\s*)bhmv=1/.test(req.headers.get('cookie') || ''))) return go();
+  // 화면 이동인지: 앱용 서비스 워커를 거치면 sec-fetch-dest 가 document 가 아닐 수 있어 넓게 봅니다.
+  const dest = req.headers.get('sec-fetch-dest') || '';
+  const nav = (req.headers.get('accept') || '').includes('text/html') && ['', 'document', 'empty', 'iframe'].includes(dest);
+  if (BOT.test(ua)) return go();
+  if (!force && (!nav || /(^|;\s*)bhmv=1/.test(req.headers.get('cookie') || ''))) return go();
   const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>바이블허브 새 주소로 이동 중</title>'
     + '<noscript><meta http-equiv="refresh" content="0;url=' + to.replace(/"/g, '&quot;') + '"></noscript></head>'
