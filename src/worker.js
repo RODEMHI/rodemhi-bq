@@ -474,12 +474,14 @@ function oldHost(req, url) {
   const host = url.hostname;
   if (host !== 'bq.biblehub.co.kr' && host !== 'biblehub.co.kr') return null;
   if (url.pathname.startsWith('/api/') || url.pathname === '/googlef11515b2e5eae057.html') return null;
+  // ?move=1 : 이미 한 번 넘어갔더라도 옛 주소의 기록을 다시 옮겨 줌
+  const force = url.searchParams.has('move'); if (force) url.searchParams.delete('move');
   const to = NEW_ORIGIN + url.pathname + url.search;
   const go = () => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'no-store' } });
   if (host === 'biblehub.co.kr' || req.method !== 'GET') return go();
   const ua = req.headers.get('user-agent') || '';
   const nav = (req.headers.get('sec-fetch-dest') || 'document') === 'document' && (req.headers.get('accept') || '').includes('text/html');
-  if (!nav || BOT.test(ua) || /(^|;\s*)bhmv=1/.test(req.headers.get('cookie') || '')) return go();
+  if (!nav || BOT.test(ua) || (!force && /(^|;\s*)bhmv=1/.test(req.headers.get('cookie') || ''))) return go();
   const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>바이블허브 새 주소로 이동 중</title>'
     + '<noscript><meta http-equiv="refresh" content="0;url=' + to.replace(/"/g, '&quot;') + '"></noscript></head>'
