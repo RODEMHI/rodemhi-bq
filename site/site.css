@@ -49,7 +49,7 @@
 .bh-sns{gap:10px}
 .bh-sns a{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;text-decoration:none;transition:transform .15s,filter .15s}
 .bh-sns a:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.bh-sns img{display:block;width:40px;height:40px;border-radius:10px}
+.bh-sns img{display:block;width:32px;height:32px;border-radius:8px}
 .bh-sns a:focus-visible{outline:2px solid var(--bh-deep);outline-offset:1px}
 @media (min-width:900px){.bh-in{padding:12px 32px}.bh-cta{display:flex}.bh-themes{margin-left:auto}.bh-themes .lb{display:inline}.bh-ft{margin-top:80px}.bh-ft .bh-in{padding:24px 32px}}
 @media (min-width:1080px){.bh-nav{display:flex}.bh-themes{margin-left:0}}
