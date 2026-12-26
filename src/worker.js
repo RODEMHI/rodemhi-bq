@@ -489,7 +489,7 @@ function oldHost(req, url) {
     + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>바이블허브 새 주소로 이동 중</title>'
     + '<noscript><meta http-equiv="refresh" content="0;url=' + to.replace(/"/g, '&quot;') + '"></noscript></head>'
     + '<body style="font-family:sans-serif;text-align:center;padding:40px;color:#555">바이블허브가 새 주소 <b>www.biblehub.co.kr</b> 로 옮겼어요. 잠시만요…'
-    + '<script>(function(){var to=' + JSON.stringify(to) + ',s={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k==="bq-akey")continue;s[k]=localStorage.getItem(k);n++}}catch(e){}'
+    + '<script>(function(){var to=' + JSON.stringify(to) + ',s={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);s[k]=localStorage.getItem(k);n++}}catch(e){}'
     + 'document.cookie="bhmv=1;max-age=31536000;path=/;secure;samesite=lax";'
     + 'var h=location.hash||"";if(!n){location.replace(to+h);return}'
     + 'var b=btoa(unescape(encodeURIComponent(JSON.stringify({s:s,h:h})))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");'
