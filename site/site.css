@@ -56,5 +56,5 @@
 @media (prefers-reduced-motion:reduce){.bh-themes button i{transition:none}}
 
 /* 홈 화면에 아이콘 추가 버튼(메인, 휴대폰에서만) */
-.bh-addhome{display:block;width:100%;margin:22px 0 6px;min-height:48px;border-radius:12px;border:1px solid var(--pastelLine,var(--bh-line));background:var(--pastel,#f2d4d7);color:var(--bh-ink);font:600 15px/1.3 inherit;cursor:pointer}
+.bh-addhome{display:block;width:100%;grid-column:1/-1;margin:22px 0 6px;min-height:48px;border-radius:12px;border:1px solid var(--pastelLine,var(--bh-line));background:var(--pastel,#f2d4d7);color:var(--bh-ink);font:600 15px/1.3 inherit;cursor:pointer}
 .bh-addhome:active{color:var(--bh-deep)}

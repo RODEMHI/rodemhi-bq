@@ -50,10 +50,13 @@
   var b=document.getElementById('bhAddHome');if(!b)return;
   var ua=navigator.userAgent,mobile=/Android|iPhone|iPad|iPod/i.test(ua);
   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(!mobile||standalone)return;b.hidden=false;
+  if(standalone)return;b.hidden=false;
+  if(!mobile)b.textContent='💻 PC 바탕화면에 바이블허브 아이콘 추가하기';
   b.onclick=async function(){
     if(ev){ev.prompt();try{var r=await ev.userChoice;if(r.outcome==='accepted')alert('홈 화면에 추가됐어요. 이제 바이블허브 아이콘을 눌러 바로 여세요!')}catch(_){}ev=null;return}
     if(/KAKAOTALK/i.test(ua)){alert('휴대폰 기본 브라우저로 여는 중이에요. 열리면 이 버튼을 한 번 더 눌러 주세요.');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/?from=kakao');return}
     if(/iPhone|iPad|iPod/i.test(ua)){alert('사파리 아래쪽 공유 버튼(네모에 위 화살표) → "홈 화면에 추가"를 누르세요.');return}
+    if(!mobile){if(/Safari/i.test(ua)&&!/Chrome|Edg/i.test(ua)){alert('사파리 위쪽 메뉴의 [파일] → "Dock에 추가"를 누르세요.');return}
+      alert(/Edg/i.test(ua)?'엣지 오른쪽 위 … 메뉴 → [앱] → "이 사이트를 앱으로 설치"를 누르세요.':'크롬 주소창 오른쪽의 설치 아이콘(모니터에 아래 화살표)을 누르거나, 오른쪽 위 ⋮ 메뉴 → [전송, 저장, 공유] → "바로가기 만들기"를 누르세요.');return}
     alert('브라우저 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가" 또는 "앱 설치"를 누르세요.')};
 })();
